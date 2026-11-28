@@ -57,6 +57,7 @@ export default function SignUpForm() {
                             className={`Input ${emailClass}`} 
                             id="signup-email" 
                             placeholder="Enter Your Email..." value={email} 
+                            autoComplete="email"
                             // onChange={(e) => setSignUpData({...signUpData, email: e.target.value})}  
                             onChange={(e) => validateEmail(e.target.value)} />  
                         {/* <div className="Password-Icon-Btn"></div> */}

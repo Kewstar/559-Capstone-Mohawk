@@ -2,7 +2,7 @@
 import { useState } from "react";
 // import { useNavigate } from 'react-router-dom';
 import supabase from "@/lib/frontend-supabase";
-import { API_URL } from "@/lib/api";
+// import { API_URL } from "@/lib/api";
 
 
 /**
@@ -34,33 +34,13 @@ export function useSignIn() {
     async function handleUserSignIn(e: React.FormEvent) {
         e.preventDefault();
         
-        if ( checkSigninDataIsEmpty(/*signInData*/) ) {
-            // console.log("ERROR: Missing data fields");
+        if ( checkSigninDataIsEmpty() ) {
             return;
         }
         
         
-        // console.log("attempting signin");
-        let loginName = "";
-        
-        const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-        if ( signInData.email && emailRegex.test(signInData.email) ) {
-            // user signs in with email 
-            loginName = signInData.email;
-        } else {
-
-            try {
-                // user signs in with username
-                loginName = await getEmailFromUsername(signInData.email);
-            } catch (error) {
-                // console.error(`ERROR: Could not resolve username ${error}`);
-                return;
-            }
-
-        }
-        
         const {/* data, */ error} = await supabase.auth.signInWithPassword({
-            email: loginName,
+            email: signInData.email,
             password: signInData.password
         });
         
@@ -88,36 +68,6 @@ export function useSignIn() {
     function checkSigninDataIsEmpty(/*signInData: Record<string, string>*/): boolean {
         return Object.values(signInData).some( value => value.length === 0 || value === null );
     }
-
-
-
-
-
-    /**
-     * Retrives a user's email from the database in the event they attempt to sign in with their username. 
-     * 
-     * @remarks Supabase requires email (or phone) as a credential sign in for `signInWithPassword`. 
-     * 
-     * @param username A string representing the user's username which they entered to sign in. 
-     * @returns The Promise for the async await that contains the retrieved email. 
-     */
-    async function getEmailFromUsername(username: string) {
-        // console.log("getemailfromusername");
-        
-        const res = await fetch(`${API_URL}/getEmail?username=${encodeURIComponent(username)}`);
-
-        if (!res.ok) {
-            throw new Error(`ERROR: User not found: ${username}`);
-        }
-
-        const userEmail = await res.json();
-        // console.log(`signinWithUsername Response: ${userEmail}`);
-        
-        return userEmail;
-    }
-
-
-
 
     
     return { 

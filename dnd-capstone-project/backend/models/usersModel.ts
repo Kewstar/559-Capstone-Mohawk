@@ -16,40 +16,9 @@ export interface UserProfile {
 
 //#region — CREATE —
 
-/**
- * Stores a new user's profile.
- *
- * @param supabase the client to query with.
- * @param profile the profile to insert.
- *
- * @returns Supabase's `{ data, error }`.
- */
-export async function insertUserProfile(supabase: SupabaseClient, profile: UserProfile) {
-    return supabase.from('users').insert(profile);
-}
-
-//#endregion
-
 
 
 //#region — READ —
-
-/**
- * Finds the email for a username.
- *
- * @param supabase the client to query with.
- * @param username the username to look up.
- *
- * @returns Supabase's `{ data, error }`, where data is `{ email }` or null.
- */
-export async function getEmailByUsername(supabase: SupabaseClient, username: string) {
-    return supabase
-        .from('users')
-        .select('email')
-        .eq('username', username)
-        .single();
-}
-
 
 /**
  * Reads a user's profile.

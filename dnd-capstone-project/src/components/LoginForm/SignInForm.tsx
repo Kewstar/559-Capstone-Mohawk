@@ -13,15 +13,16 @@ export default function SignInForm() {
     
             <div className="InputBox_Outer">
                 <label className="Label" htmlFor="login-username">
-                    <span className="Label_Text Outline Stylized">Username / Email</span>
+                    <span className="Label_Text Outline Stylized">Email</span>
                 </label>
     
                 <div className="InputBox_Inner"> 
                     <img src={imagePaths["nameplate"]} alt="A Nameplate" className="Nameplate" />
                     <div className="Input_Wrapper">
                         <input 
-                            type="text" className="Input" id="login-username" 
-                            placeholder="Username or Email..." value={email}
+                            type="email" className="Input" id="login-username" 
+                            placeholder="Email..." value={email}
+                            autoComplete="email"
                             onChange={(e) => setEmail(e.target.value)} /> 
                         {/* <div className="Password-Icon-Btn"></div> */}
                     </div>
