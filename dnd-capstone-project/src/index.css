@@ -82,7 +82,29 @@
     --sidebar-border: oklch(0.922 0 0);
     --sidebar-ring: oklch(0.708 0 0);
 
-    --paper-color: #F1E9D2;
+    --desk-color: #6E4B2E;
+    --desk-texture:
+        radial-gradient(ellipse at 50% 45%, rgba(255, 220, 170, 0.16), rgba(0, 0, 0, 0.45) 78%),
+        repeating-linear-gradient(91deg, rgba(0, 0, 0, 0.07) 0 2px, transparent 2px 11px, rgba(255, 255, 255, 0.03) 11px 13px, transparent 13px 23px);
+
+    
+    --paper-color: #F6EEDA;
+    --ink: #2A1D08;
+    --ink-soft: #4A3B22;
+    --heading-outline: #0077C0;
+
+    /* Sticker fills */
+    --sticker-cream:  #FFFDF6;
+    --sticker-butter: #F8E7A6;
+    --sticker-sky:    #CFE1F5;
+    --sticker-mint:   #CDEBD6;
+    --sticker-lilac:  #E0D5F2;
+    --sticker-peach:  #F9D9B8;
+    --sticker-pink:   #F7D3E6;
+    --sticker-rose:   #F6C9C4;
+    --sticker-lime:   #D8E8B0;
+    --sticker-teal:   #C9EDEA;
+    
     --platinum-coin: #D9D9D9;
     --gold-coin: #D4AF37;
     --electrum-coin: #E7C697;

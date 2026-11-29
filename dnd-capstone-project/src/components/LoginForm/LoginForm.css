@@ -1,386 +1,559 @@
+/* LoginForm.css */
 @scope (#LoginFormRoot) {
 
-	/* reset */
-	button,
-	fieldset,
-	input {
-		/* all: unset; */
-	}
+	/* —— Root, Shared Values & Desk —— */
+	:scope {
+		/* Gold nameplate inputs */
+		--plate-gold-light: #E9C85A;
+		--plate-gold:       #D4AF37;
+		--plate-gold-dark:  #B98E00;
+		--plate-trim:       #F3D77A;
+		--plate-ink:        #2A1D08;
+		--plate-field:      #FBF5E4;
 
+		/* Leather texture shared by both book covers (front cover and back book) */
+		--leather-shading:
+			radial-gradient(circle at 70% 15%, rgba(255, 255, 255, 0.13), transparent 50%),
+			radial-gradient(circle at 20% 90%, rgba(0, 0, 0, 0.25), transparent 60%),
+			linear-gradient(90deg, rgba(0, 0, 0, 0.38) 0 36px, rgba(255, 255, 255, 0.08) 36px 39px, transparent 39px);
 
-	/* —— Tabs Section —— */
-
-	.TabsRoot {
-		/* was missing */
-		display: flex;              
+		/* Centres the book stack on the desk */
+		display: flex;
 		flex-direction: column;
-		/* fixed, not min-height, so it doesn't grow */
-		height: 100vh;               
 		justify-content: center;
 		align-items: center;
+		width: 100%;
+		height: 100vh;
+
+		background-color: var(--desk-color);
+		background-image: var(--desk-texture);
 	}
 
 	.TabsScrollWrapper {
 		display: flex;
 		flex-direction: column;
-		max-height: 100vh;        
-		/* the cap that makes scrolling kick in */
-		
+		box-sizing: border-box;
 		width: 100%;
-		/* max-width: 500px;          */
-		/* match your form's max-width */
-		
+		max-height: 100vh;
+		padding: 84px 48px 56px; 
 		overflow-y: auto;
-		border-radius: 6px;            
 	}
 
-	.TabsList {
-		position: sticky;
-		top: 0;
-		z-index: 3;
-		flex-shrink: 0;
-		background: white;
-		/* flex-shrink: 0;
-		display: flex;
+	.BookStack {
 		position: relative;
-		z-index: 1; */
+		width: 100%;
+		max-width: 580px;
+		margin-inline: auto;
 	}
 
-	.TabsTrigger {
-		font-family: inherit;
-		background-color: white;
-		padding: 0 20px;
-		height: 45px;
-		flex: 1;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		font-size: 15px;
-		line-height: 1;
-		user-select: none;
+	/* The list only holds the back book: it covers the stack and sits behind the front cover */
+	.TabsList {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		display: block;
+		background: none;
+		pointer-events: none;
+	}
 
-		position: relative;         
-		border: 1px solid #ccc;      
-		border-bottom: none;         
-		background-color: #e0e0e0;	
-	}
-	.TabsTrigger:first-child {
-		/* border-top-left-radius: 6px; */
-	}
-	.TabsTrigger:last-child {
-		/* border-top-right-radius: 6px; */
-	}
-	.TabsTrigger:hover {
-	}
-	.TabsTrigger[data-state="active"] {
-		background-color: white;     
-		z-index: 3;                  
-		margin-bottom: -1px;        
-	}
-	.TabsTrigger:focus {
-		/* position: relative; */
-		/* box-shadow: 0 0 0 2px black; */
+	.TabsContents {
+		position: relative;
+		z-index: 1;
 	}
 
 	.TabsContent {
-		flex-grow: 1;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		/* padding: 20px; */
-		background-color: white;
-		border-bottom-left-radius: 6px;
-		border-bottom-right-radius: 6px;
+		padding: 0 40px 64px 0;
+		background: none;
+		border: none;
 		outline: none;
-		border: 1px solid #ccc;      
-		position: relative;         
-		z-index: 2;                  
-	}
-	.TabsContent:focus {
-		box-shadow: 0 0 0 2px black;
 	}
 
-	/* —— Form Area Section —— */
+
+	/* —— Back Book (Tab Triggers) Section —— */
+	/* Each trigger carries its own book's colours */
+	.TabsTrigger {
+		--cover:      #1F4A73;
+		--cover-ink:  #2A1D08;
+		--cover-trim: #D4AF37;
+	}
+
+	.SignUpTab {
+		--cover:      #2F5D3A;
+		--cover-ink:  #1E2A14;
+		--cover-trim: #C9A646;
+	}
+
+	/* Front book: its cover already shows the title, so hide this trigger visually.
+	   Screen readers and tests can still find it. */
+	.TabsTrigger[data-state="active"] {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		border: 0;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	/* Back book: peeks out above and behind the front cover */
+	.TabsTrigger[data-state="inactive"] {
+		position: absolute;
+		top: -64px;
+		left: 8%;
+		box-sizing: border-box;
+		width: 92%;
+		height: 100%;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: flex-start;
+		padding: 12px 24px 0 60px; 
+
+		border: none;
+		border-radius: 6px 14px 14px 6px;
+		background-color: var(--cover);
+		background-image: var(--leather-shading);
+		box-shadow:
+			5px 5px 0 #EFE6CC,  6px 6px 0 #BFAF8A,
+			10px 10px 0 #EFE6CC, 11px 11px 0 #BFAF8A,
+			14px 18px 26px rgba(0, 0, 0, 0.45);
+
+		transform: rotate(4deg);
+		transform-origin: bottom left;
+		pointer-events: auto;
+		cursor: pointer;
+		transition: transform 0.2s ease;
+	}
+
+	.TabsTrigger[data-state="inactive"]:hover {
+		transform: rotate(3deg) translateY(-8px);
+	}
+
+	.TabsTrigger[data-state="inactive"]:focus-visible {
+		outline: 3px solid #0096FF;
+		outline-offset: 4px;
+	}
+
+	.BackCover_Plate {
+		padding: 8px 28px;
+		border: 3px solid var(--cover-ink);
+		border-radius: 8px;
+		background: linear-gradient(180deg, #E9C85A, #B98E00);
+		box-shadow: inset 0 0 0 3px #F3D77A, inset 0 0 0 5px var(--cover-ink);
+		color: var(--cover-ink);
+		font-size: 1.2em;
+		font-weight: 800;
+		letter-spacing: 0.2em;
+		text-transform: uppercase;
+	}
+
+
+	/* —— Front Cover (Form) Section —— */
+	/* Every form is a book cover. Blue is the default (Sign In); .SignUpBook swaps in green. */
 	.LoginFormBox {
+		--cover:      #1F4A73;
+		--cover-ink:  #2A1D08;
+		--cover-text: #FBF5E4;
+		--cover-trim: #D4AF37;
+
+		position: relative;
+		box-sizing: border-box;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		/* gap: 16px; */
+		gap: 2px;
+		min-height: min(620px, calc(100vh - 160px));
 		width: 100%;
+		max-width: 580px;
+		margin-inline: auto;
+		padding: 22px 32px 24px 64px;
 
-		border: 1px solid black;
+		border-radius: 6px 14px 14px 6px;
+		background-color: var(--cover);
+		background-image: var(--leather-shading);
+		box-shadow: 
+			5px 5px 0 #F3EAD2,  6px 6px 0 #BFAF8A,
+			10px 10px 0 #F3EAD2, 11px 11px 0 #BFAF8A,
+			20px 24px 36px rgba(0, 0, 0, 0.45);
 	}
 
-	.InputBox_Outer {
+	/* The gold frame embossed on the cover */
+	.LoginFormBox::before {
+		content: "";
+		position: absolute;
+		inset: 16px 20px 16px 50px;
+		border: 2px solid var(--cover-trim);
+		border-radius: 6px;
+		box-shadow:
+			inset 0 0 0 4px var(--cover),
+			inset 0 0 0 5px color-mix(in srgb, var(--cover-trim) 60%, transparent);
+		pointer-events: none;
+	}
+
+	.SignUpBook {
+		--cover:      #2F5D3A;
+		--cover-ink:  #1E2A14;
+		--cover-trim: #C9A646;
+	}
+
+
+	/* —— Title Plate Section —— */
+	.TitlePlate {
+		box-sizing: border-box;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
 		width: 100%;
-		max-width: 500px;
+		padding: 6px 16px 8px;
+		margin-bottom: 4px;
 
-		border: 1px solid red;
+		border: 3px solid var(--cover-ink);
+		border-radius: 10px;
+		background: linear-gradient(180deg, #E9C85A, #B98E00);
+		box-shadow:
+			inset 0 0 0 3px #F3D77A,
+			inset 0 0 0 5px var(--cover-ink),
+			0 4px 0 rgba(0, 0, 0, 0.35);
 	}
 
-	/* —— Text Section —— */
+	.TitlePlate_Kicker {
+		font-size: 0.75rem;
+		font-weight: 700;
+		letter-spacing: 0.28em;
+		color: var(--cover-ink);
+	}
+
 	.heading {
-		margin: 0 0 8px 0;
+		margin: 0;
 		font-size: 1.5em;
-		color: #E6E6E6;
-		-webkit-text-stroke-width: 5px;
-		-webkit-text-stroke-color: #0077C0;
-		paint-order: stroke fill;
+		font-weight: 800;
+		color: var(--cover-ink);
 	}
 
 	.Stylized {
 		font-family: "Garamond", "Georgia";
 	}
 
-	.Label {
-		/* font-size: 13px; */
-		line-height: 1;
-		
-		margin: 25px 0px 1px 0px;
-		padding: 0px 0px 0px 25px;
 
+	/* —— Field Section —— */
+	.InputBox_Outer {
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
 		width: 100%;
-		display: block;
-		user-select: none;
+		min-width: 0;
+	}
 
-		border: 1px solid black;
+	.Label {
+		display: block;
+		width: 100%;
+		margin: 6px 0 3px; 
+		padding-left: 6px;
+		line-height: 1;
+		user-select: none;
 	}
 
 	.Label_Text {
-		margin-top: 0;
-		font-size: 1.25em;
-		color: #E6E6E6;
-	}
-	/* #0077C0 */
-	.Outline {
-		-webkit-text-stroke-width: 2px;
-		-webkit-text-stroke-color: #0077C0;
-		paint-order: stroke fill;
+		font-size: 1.1em;
+		font-weight: 700;
+		letter-spacing: 0.03em;
+		color: var(--cover-text);
 	}
 
-	/* .Fieldset {
-		margin-bottom: 15px;
+	.Input_Error_Message {
+		align-self: flex-start;
+		min-height: 1.2em;
+		margin: 2px 0 0; 
+		font-size: 0.8em; 
+		padding: 1px 10px;
+		border-radius: 6px;
+		background: #FBE3E3;
+		color: #A4161A;
+		font-weight: 600;
+	}
+
+	/* No pink pill when there's no message, but the row keeps its height so nothing jumps */
+	.Input_Error_Message:empty {
+		background: none;
+	}
+
+	.PasswordRow {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 14px;
 		width: 100%;
-		display: flex;
-		flex-direction: column;
-		justify-content: flex-start;
-
-		border: 1px solid black;
-	} */
-
-
-	/* —— Inputs Section —— */
-	.InputBox_Inner {
-		position: relative;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
 	}
 
-	.Input_Wrapper {
-		position: absolute;
-		top: 20%;
-		/* left: 15%; */
-		width: 70%;
-		height: 60%;
-
-		display: flex;
-		align-items: center;
-
-	}
-	
-	input {
-		border: 1px solid black;
-		border-radius: 3px;
+	@media (max-width: 560px) {
+		.PasswordRow {
+			grid-template-columns: 1fr;
+		}
 	}
 
-	.Input_Wrapper .Input {
-		width: 100%;
-		/* padding-right: 2.5rem; */
 
-		/* border: 1px solid red; */
-	}
-
+	/* —— Nameplate Section —— */
 	.Nameplate {
-		display: block;
-		width: 100%;          
-		height: auto;
-		pointer-events: none; 
-		user-select: none;
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		box-sizing: border-box;
+		width: 100%;
+		height: 46px;  
+		padding: 0 32px;
+
+		background: linear-gradient(180deg, var(--plate-gold-light) 0%, var(--plate-gold) 55%, var(--plate-gold-dark) 100%);
+		border: 3px solid var(--plate-ink);
+		border-radius: 8px;
+		box-shadow:
+			inset 0 0 0 3px var(--plate-trim),
+			inset 0 0 0 5px var(--plate-ink),
+			0 3px 0 rgba(0, 0, 0, 0.35);
 	}
+
+	/* The two rivets at the ends of the plate */
+	.Nameplate::before,
+	.Nameplate::after {
+		content: "";
+		position: absolute;
+		top: 50%;
+		width: 10px;
+		height: 10px;
+		margin-top: -5px;
+		border-radius: 50%;
+		background: var(--plate-ink);
+		box-shadow: inset 0 0 0 2px var(--plate-trim);
+		pointer-events: none;
+	}
+	.Nameplate::before { left: 11px; }
+	.Nameplate::after  { right: 11px; }
 
 	.Input {
-		font-size: 0.8rem;
-		/* width: 100%; */
-		height: 100%;
-		/* padding-right: 2rem;  */
-
-		background: transparent;
-		/* border: 1px solid black; */
-		outline: none;
+		flex: 1;
+		min-width: 0;
+		height: 28px; 
+		padding: 0 8px;
+		border: 2px solid var(--plate-ink);
+		border-radius: 4px;
+		background: var(--plate-field);
+		color: var(--plate-ink);
+		font-size: 1rem;
 		text-align: center;
-		border: 1.5px solid black;
+		outline: none;
 	}
-	.Input:focus {
-		outline: 3px solid #0096FF40;
-	}
+	.Input::placeholder { color: #8A7A5C; }
+	.Input:focus        { outline: 3px solid #0096FF40; }
 
+	/* Validation states (classes come from inputClassMap in constants.ts) */
 	.Input_Error {
-		border: 1.5px solid #ff0033;
+		border: 2px solid #ff0033;
 	}
 	.Input_Error:focus {
 		outline: 3px solid #ff003340;
 	}
 
 	.Input_Success {
-		border: 1.5px solid #4bb543;
+		border: 2px solid #4bb543;
 	}
 	.Input_Success:focus {
 		outline: 3px solid #4bb54340;
 	}
 
-	.Input_Error_Message {
-		margin: 0;
-		color: #ff0033;
-		width: 100%;
-		padding-left: 25px;
-    	min-height: 1.75em;
-		font-size: 0.9em;
+	/* The whole plate follows the input's validation state */
+	.Nameplate:has(.Input_Error)   { border-color: #ff0033; }
+	.Nameplate:has(.Input_Success) { border-color: #4bb543; }
 
-		border: 1px solid green;
-
-		/* margin-top: -10px; */
-
-		-webkit-text-stroke-width: 1px;
-		-webkit-text-stroke-color: black;
-		paint-order: stroke fill;
-	}
 
 	/* —— Eye Button Section —— */
 	.Password_Icon_Btn {
-		position: absolute;
-		right: 0rem;
-		/* height: 100%; */
-		top: 50%;
-		transform: translateY(-50%);
-
-		width: 1.2rem;
-		/* height: 100%; */
-
-		background: none;
-		/* border: none; */
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 32px;
+		height: 32px;
 		padding: 0;
+		border: none;
+		background: none;
 		cursor: pointer;
-
-		display: flex;
-		align-items: center;
-		justify-content: center;
-
-		border: 1px solid black;
 	}
 
 	.Password_Icon_Btn img {
-		/* height: 100%; */
-		border: 2px solid black;
-		opacity: 0.6;
+		width: 22px;
+		height: 22px;
+		opacity: 0.7;
 		transition: opacity 0.2s ease;
 	}
 
-	.Password_Icon_Btn:hover img {
+	.Password_Icon_Btn:hover img,
+	.Password_Icon_Btn:focus-visible img {
 		opacity: 1;
 	}
 
 
-
-
-	.Input::placeholder {
-
-	}
-
-
-	 /* Role Select Section  */
+	/* —— Role Select Section —— */
 	.RoleSelectGroup {
-		display: flex;
-		flex-direction: row;
-		gap: 3;
-	}
-	.RoleSelectGroup [data-state="unchecked"] {
-		background-color: #B98E00;
-		/* border: 2px solid black; */
-	}
-	
-	.RoleSelectGroup [data-state="checked"] {
-		background-color: #D4AF37; 
-		/* border: 2px solid black; */
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 16px;
+		margin-top: 4px; 
 	}
 
-	.RoleSelectGroup [role="radio"] {
-		border: 2px solid black;
-		/* border-radius: 50%; */
+	.RoleSticker {
+		display: block;
+		padding: 8px 12px;
+		border: 5px solid #FFFFFF;
+		border-radius: 18px;
+		background: #E8E1D0;
+		box-shadow: 0 0 0 2px #FFFFFF, 0 3px 6px rgba(0, 0, 0, 0.25);
+		cursor: pointer;
+		transition: transform 0.15s ease, background-color 0.15s ease;
 	}
-	
-	.RoleSelect_Outer {
-		border: 3px solid black;
-		background-color: #B98E00;
-		color: black;
+
+	.RoleSticker:nth-child(odd)  { transform: rotate(-1.5deg); }
+	.RoleSticker:nth-child(even) { transform: rotate(1deg); }
+
+	.RoleSticker:hover {
+		transform: rotate(0deg) scale(1.03);
 	}
-	
-	.RoleSelect_Inner {    
-		flex-direction: column;
+
+	.RoleSticker:has([data-state="checked"]) {
+		background: #F8E7A6;
+		box-shadow: 0 0 0 2px #FFFFFF, 0 6px 12px rgba(0, 0, 0, 0.4);
+	}
+
+	.RoleSticker:has(:focus-visible) {
+		outline: 3px solid #0096FF;
+		outline-offset: 3px;
+	}
+
+	.RoleSticker [data-slot="field"] {
+		gap: 10px;
+		padding: 0;
 		align-items: center;
-		
-		background-color: #D4AF37;
-		border: 2px solid black;
-		border-radius: 5px;
-		padding: 5px 10px 5px 10px;
 	}
 
-	.Description {
-		color: black;
-	}
-	
-
-
-
-	/* .ToggleRoleGroup {
-		background-color: #B98E00;
-		border: 2px solid black;
-	}
-	.ToggleRoleItem[data-state="on"] {
-		background-color: #D4AF37;
-	} */
-
-
-	.rhombus_outer {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-
-		height: 75px; 
-		width: 300px;
-		transform: scale(1.1);
-		aspect-ratio: 1;
-		clip-path: polygon(50% 0,100% 50%,50% 100%,0 50%);
-		background: #D4AF37;
+	.RoleSticker [role="radio"] {
+		border: 2px solid #2A1D08;
+		background: #FFFFFF;
 	}
 
-	.rhombus_inner {
-		height: 75px; 
-		width: 300px;
-		aspect-ratio: 1;
-		transform: scale(0.9);
-		clip-path: polygon(50% 0,100% 50%,50% 100%,0 50%);
-		background: #D9D9D9;
+	.RoleSticker_Title {
+		font-size: 1.1em;
+		font-weight: 700;
+		color: #2A1D08;
 	}
 
-	.Btn_Text {
-		color: #FFFFFF;
-		font-size: 2em;
-		-webkit-text-stroke-width: 7px;
-		pointer-events: none; 
+	.RoleSticker_Description {
+		margin: 0;
+		font-size: 0.85em;
+		color: #4A3B22;
+	}
+
+
+	/* —— Submit Section —— */
+	.StickerSubmit {
+		align-self: center;
+		min-width: 220px;
+		height: 52px;
+		margin-top: auto;
+
+		border: 6px solid #FFFFFF;
+		border-radius: 40px;
+		background: var(--cover-trim);
+		box-shadow: 0 0 0 2px #FFFFFF, 0 6px 12px rgba(0, 0, 0, 0.45);
+
+		color: var(--cover-ink);
+		font-size: 1.4em;
+		font-weight: 800;
+		letter-spacing: 0.08em;
+
+		transform: rotate(-2deg);
+		cursor: pointer;
+		transition: transform 0.15s ease;
+	}
+
+	.StickerSubmit:hover {
+		transform: rotate(0deg) scale(1.04);
+	}
+
+	.StickerSubmit:focus-visible {
+		outline: 3px solid #0096FF;
+		outline-offset: 4px;
+	}
+
+
+
+	/* —— Small Screens Section —— */
+	@media (max-width: 520px) {
+
+		/* Narrower spine on both covers */
+		:scope {
+			--leather-shading:
+				radial-gradient(circle at 70% 15%, rgba(255, 255, 255, 0.13), transparent 50%),
+				radial-gradient(circle at 20% 90%, rgba(0, 0, 0, 0.25), transparent 60%),
+				linear-gradient(90deg, rgba(0, 0, 0, 0.38) 0 18px, rgba(255, 255, 255, 0.08) 18px 20px, transparent 20px);
+		}
+
+		.TabsScrollWrapper {
+			padding: 60px 10px 28px;
+		}
+
+		.TabsContent {
+			padding: 0 12px 24px 0;
+		}
+
+		/* Back book */
+		.TabsTrigger[data-state="inactive"] {
+			top: -48px;
+			left: 4%;
+			width: 96%;
+			padding: 10px 12px 0 30px;
+			transform: rotate(3deg);
+		}
+
+		.BackCover_Plate {
+			padding: 5px 14px;
+			font-size: 0.9em;
+			letter-spacing: 0.12em;
+			white-space: nowrap;
+		}
+
+		/* Front cover */
+		.LoginFormBox {
+			padding: 16px 14px 18px 32px;
+		}
+
+		.LoginFormBox::before {
+			inset: 8px 8px 8px 26px;
+		}
+
+		.heading {
+			font-size: 1.25em;
+		}
+
+		.TitlePlate_Kicker {
+			font-size: 0.65rem;
+		}
+
+		.Nameplate {
+			height: 42px;
+			padding: 0 22px;
+		}
+
+		.Nameplate::before { left: 7px; }
+		.Nameplate::after  { right: 7px; }
+
+		.RoleSelectGroup {
+			grid-template-columns: 1fr;
+			gap: 12px;
+		}
+
+		.StickerSubmit {
+			min-width: 170px;
+			height: 48px;
+			font-size: 1.2em;
+		}
 	}
 
 }

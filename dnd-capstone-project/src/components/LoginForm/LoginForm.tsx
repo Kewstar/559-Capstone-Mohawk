@@ -10,11 +10,15 @@ export default function LoginForm() {
 
             <div className="TabsScrollWrapper">
 
-                <Tabs defaultValue="sign-in">
-                
-                    <TabsList className="login">
-                        <TabsTrigger className="TabsTrigger" value="sign-in">Sign In</TabsTrigger>
-                        <TabsTrigger className="TabsTrigger" value="sign-up">Sign Up</TabsTrigger>
+                <Tabs defaultValue="sign-in" className="BookStack">
+
+                    <TabsList className="TabsList">
+                        <TabsTrigger className="TabsTrigger SignInTab" value="sign-in">
+                            <span className="BackCover_Plate">Sign In</span>
+                        </TabsTrigger>
+                        <TabsTrigger className="TabsTrigger SignUpTab" value="sign-up">
+                            <span className="BackCover_Plate">Sign Up</span>
+                        </TabsTrigger>
                     </TabsList>
 
                     <TabsContents className='TabsContents'>
