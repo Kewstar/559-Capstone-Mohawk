@@ -3,8 +3,10 @@ import { Router } from 'express';
 import type { Request, Response } from 'express';
 import { requireAuth } from '../middleware/requireAuth';
 import { postNewCharacter } from '../models/charactersModel';
-// import type { CharacterPayload } from "@shared/types.ts"
 import type { CharacterPayload } from "@shared/characterPayload/types";
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { validateCharacterPayload } from '../validators/characterPayloadValidator';
+import { validateBody } from '../middleware/validateBody';
 
 const charactersController = Router();
 
@@ -14,32 +16,32 @@ charactersController.use(requireAuth);
 
 
 /**
- * Placeholder until the character model is written.
-//  *
+ * Registers a new character to the database 
+ *
  * @param req unused.
  * @param res responds with 501 Not Implemented.
  */
-async function createNewCharacter(req: Request, res: Response) {
-    const characterPayload = req.body as CharacterPayload | undefined;
-
-    if (!characterPayload?.character) {
-        res.status(400).json({ message: 'ERROR: Character Missing Data!' });
+async function createNewCharacter(_req: Request, res: Response) {
+    const characterPayload = res.locals.payload as CharacterPayload;
+ 
+    const supabase = res.locals.supabase as SupabaseClient;
+ 
+    const { data: characterId, error } = await postNewCharacter(supabase, characterPayload);
+ 
+    if (error) {
+        console.error("ERROR: Could not save character:", error);
         return;
     }
-
-    console.log(characterPayload.character.name);
-
-    res.status(501).json({ message: 'ERROR: Saving characters is not implemented yet.' });
+ 
+    res.status(201).json({ id: characterId });
 }
 
 
 
 // TO IMPLEMENT: 
 //  GET  /characters 
-//          retrieve signed in user's characters
-//  POST /characters 
-//          save a new character
+//          retrieve all characters for signed in user
 // charactersController.get('/', notImplemented);
-charactersController.post('/', createNewCharacter);
+charactersController.post('/', validateBody(validateCharacterPayload), createNewCharacter );
 
 export default charactersController;

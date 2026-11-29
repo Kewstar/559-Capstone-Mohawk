@@ -103,7 +103,9 @@ export function useSaveCharacter() {
                 return;
             }
 
-            setSavedCharacterId(getSavedId(body));
+            const savedId = getSavedId(body);
+            setSavedCharacterId(savedId);
+            return savedId;
         } 
         catch {
             setError(NETWORK_ERROR);

@@ -94,7 +94,7 @@ function BookContainer() {
                 </div>
 
                 <div className="BookInner" ref={bookInnerRef}>
-                    <BookModeContextProvider bookMode={bookMode}>
+                    <BookModeContextProvider bookMode={bookMode} setBookMode={setBookMode}>
                         <HTMLFlipBook  
                             ref={bookRef}
                             key={`${bookMode}-${singlePageFlag}`}

@@ -6,6 +6,7 @@ import { describeBuild } from "./createCharacterHelpers";
 import type { ChecklistItem } from "./createCharacterHelpers";
 import type { FormEvent } from "react";
 import { useSaveCharacter } from "./useSaveCharacter";
+import { useBookMode } from '@/components/BookContainer/BookModeContextProvider';
 
 
 /**
@@ -51,6 +52,7 @@ export function CreateCharacterBlockLeft() {
 export function CreateCharacterBlockRight() {
     const { canCreateCharacter, characterPayload } = useNewCharacterData();
     const { saveCharacter, isSaving, error, savedCharacterId } = useSaveCharacter();
+    const { setBookMode } = useBookMode()
 
     const isSaved: boolean = savedCharacterId !== null;
 
@@ -60,7 +62,10 @@ export function CreateCharacterBlockRight() {
         if ( (!canCreateCharacter) || (isSaved) )
             return;
 
-        await saveCharacter(characterPayload)
+        const savedId = await saveCharacter(characterPayload);
+
+        if (savedId !== null)
+            setBookMode("loadCharacter");
     }
 
     return <NoFlip>
