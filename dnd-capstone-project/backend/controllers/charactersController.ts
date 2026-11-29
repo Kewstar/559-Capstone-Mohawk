@@ -2,9 +2,9 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import { requireAuth } from '../middleware/requireAuth';
-import { postNewCharacter } from '../models/charactersModel';
+import { getUserCharactersSummary, postNewCharacter } from '../models/charactersModel';
 import type { CharacterPayload } from "@shared/characterPayload/types";
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { validateCharacterPayload } from '../validators/characterPayloadValidator';
 import { validateBody } from '../middleware/validateBody';
 
@@ -15,15 +15,16 @@ charactersController.use(requireAuth);
 
 
 
+
+
 /**
  * Registers a new character to the database 
  *
  * @param req unused.
- * @param res responds with 501 Not Implemented.
+ * @param res the payload data, processed through validator middleware. 
  */
 async function createNewCharacter(_req: Request, res: Response) {
     const characterPayload = res.locals.payload as CharacterPayload;
- 
     const supabase = res.locals.supabase as SupabaseClient;
  
     const { data: characterId, error } = await postNewCharacter(supabase, characterPayload);
@@ -38,10 +39,36 @@ async function createNewCharacter(_req: Request, res: Response) {
 
 
 
+
+
+/**
+ * Lists the signed-in user's characters as summaries.
+ *
+ * @param _req unused.
+ * @param res carries the user and client from requireAuth. Responds with an array of CharacterSummary.
+ */
+async function loadCharactersSummary(_req: Request, res: Response) {
+    const user = res.locals.user as User;
+    const supabase = res.locals.supabase as SupabaseClient;
+
+    const { data, error } = await getUserCharactersSummary(supabase, user.id);
+
+    if (error) {
+        res.status(400).json({ message: 'ERROR: Could Retrieve User Character Summary Data.', error: error?.message });
+        return;
+    }
+
+    res.json(data);
+}
+
+
+
+
+
 // TO IMPLEMENT: 
 //  GET  /characters 
 //          retrieve all characters for signed in user
-// charactersController.get('/', notImplemented);
+charactersController.get('/allCharactersSummary', loadCharactersSummary);
 charactersController.post('/', validateBody(validateCharacterPayload), createNewCharacter );
 
 export default charactersController;

@@ -1,4 +1,4 @@
-//#region TYPES
+// shared/characterPayload/types.ts
 import type { AbilityScorePayload, BackgroundChoicePayload, CharacterRowPayload, ClassPayload, EquippedItemPayload, InventoryPayload, RaceChoicePayload, StartingPickItemPayload, StartingPickPayload } from "@/components/BookContainer/Pages/NewCharacterPages/CreateCharacter/types";
 
 /** Everything sent to POST /characters: one object or list per table. character_id is added by the database. */
