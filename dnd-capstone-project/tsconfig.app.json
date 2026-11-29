@@ -27,10 +27,9 @@
       "vite/client"
     ],
     "paths": {
-      "@/*": [
-        "./src/*"
-      ]
+      "@/*": ["./src/*"],
+      "@shared/*": ["./shared/*"]
     }
   },
-  "include": ["src", "tests/setup.ts"]
+  "include": ["src", "tests/setup.ts", "shared"]
 }

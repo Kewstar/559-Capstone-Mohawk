@@ -6,7 +6,7 @@ import cors from 'cors';
 
 import authController from './controllers/authController';
 import usersController from './controllers/usersController';
-// import charactersController from './controllers/charactersController';
+import charactersController from './controllers/charactersController';
 
 
 const PORT = Number(process.env.PORT) || 8000;
@@ -48,7 +48,7 @@ app.use(express.json());
 // —— CONTROLLERS —— //
 app.use('/', authController);                   
 app.use('/user', usersController);              
-// app.use('/characters', charactersController);   
+app.use('/characters', charactersController);   
 
 
 app.listen(PORT, logServerStart);

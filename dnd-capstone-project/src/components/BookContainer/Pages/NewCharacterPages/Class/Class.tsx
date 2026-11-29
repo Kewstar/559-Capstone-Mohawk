@@ -6,7 +6,7 @@ import type { ClassDetails, FeatureView, LevelFeatures, ProficiencyChoice, Profi
 import type { CharacterClass } from "@/components/BookContainer/types";
 import { useNewCharacterData } from "../useNewCharacterData";
 import { LEVEL_MAX } from "../constants";
-import { getAvailableClasses, getMaxLevelForClass, getTotalLevel, CalculateMaxHP, getSubclassUnlockLevel, getFeaturesByLevel, getLeafProficiencies } from "./classHelpers";
+import { getAvailableClasses, getMaxLevelForClass, getTotalLevel, getSubclassUnlockLevel, getFeaturesByLevel, getLeafProficiencies } from "./classHelpers";
 import { useId } from 'react';
 import { preventSubmit, renderParagraph } from '../../HTMLRenderHelpers';
 

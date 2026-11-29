@@ -202,9 +202,9 @@ function InventoryRow({ stack }: InventoryRowProps) {
  */
 function renderInventoryRow(stack: InventoryStack) {
     return (
-        <div className="ClassSpellDisplay">
+        <div key={stack.itemIndex} className="ClassSpellDisplay">
             <div className="RaceBubble Stylized Sticker">
-                <InventoryRow key={stack.itemIndex} stack={stack} />
+                <InventoryRow stack={stack} />
             </div>
         </div>
     );

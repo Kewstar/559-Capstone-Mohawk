@@ -1,4 +1,4 @@
-// users.controller.ts
+// usersController.ts
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import type { SupabaseClient, User } from '@supabase/supabase-js';

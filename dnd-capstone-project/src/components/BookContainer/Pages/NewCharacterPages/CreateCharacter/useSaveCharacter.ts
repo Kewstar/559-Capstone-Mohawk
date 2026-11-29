@@ -99,7 +99,7 @@ export function useSaveCharacter() {
             const body = await readJsonSafely(res);
 
             if (!res.ok) {
-                setError(getErrorMessage(body));
+                setError(getErrorMessage(body) ?? `${DEFAULT_ERROR} (${res.status})`);
                 return;
             }
 

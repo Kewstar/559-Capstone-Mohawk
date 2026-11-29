@@ -1,4 +1,4 @@
-// users.model.ts
+// usersModel.ts
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 
