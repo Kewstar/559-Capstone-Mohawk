@@ -15,4 +15,8 @@
         opacity: 0.6;
     }
 
+    .SubmitCharacterBtn {
+        padding: 8px 14px;
+    }
+
 }

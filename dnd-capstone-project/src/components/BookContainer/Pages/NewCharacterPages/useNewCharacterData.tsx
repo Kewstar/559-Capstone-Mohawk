@@ -10,7 +10,7 @@ import type { AbilitiesWithCalcFields, CharacterData, Abilities, DieResult, Roll
 
 import { getClass, type ClassName } from "@/data/dnd5e_2014/classes";
 import {
-    addClassEntry, changeClassInClasses, getTotalLevel, removeClassInClasses, 
+    addClassEntry, CalculateMaxHP, changeClassInClasses, getTotalLevel, removeClassInClasses, 
     setClassLevelInClasses, setClassSubclass,
     toggleClassProficiency, 
 } from "./Class/classHelpers"
@@ -29,6 +29,7 @@ import { getPurse } from "./wealthHelpers";
 import { calculateArmorClass, type ArmorClassResult } from "./armorClassHelpers";
 import { getBuildChecklist, isBuildReady, type ChecklistItem } from "./CreateCharacter/createCharacterHelpers";
 import { getASIBonuses, setClassASIChoice } from "./asiHelpers";
+import { toCharacterPayload } from "./CreateCharacter/characterPayload";
 
 //#region ABILITIES
 /**
@@ -443,6 +444,19 @@ function useNewCharacterDataState() {
         buildAbilitiesWithCalculatedFields, 
         [newCharacterData.abilities, racialBonuses, proficiencies, totalSelectedLevel] 
     );
+    
+    
+    /**
+     * Calculates the character's max HP from their classes, CON modifier, and racial HP bonus.
+     *
+     * @returns the max HP, using the average hit die roll.
+     */
+    function computeMaxHp(): number {
+        return CalculateMaxHP(newCharacterData.classes, abilitiesWithCalculatedFields.con.mod, "average", hpBonusPerLevel);
+    }
+
+    const maxHp = useMemo(computeMaxHp, [newCharacterData.classes, abilitiesWithCalculatedFields, hpBonusPerLevel]);
+
 
     //#endregion
 
@@ -524,6 +538,18 @@ function useNewCharacterDataState() {
     );
 
     const canCreateCharacter = isBuildReady(checklist);
+
+    //#endregion
+
+    //#region ASSEMBLED CHARACTER MEMO 
+
+    function computeCharacterPayload() {
+        return toCharacterPayload(newCharacterData, maxHp)
+    }
+    const characterPayload = useMemo(
+        computeCharacterPayload,
+        [newCharacterData, maxHp]
+    );
 
     //#endregion
 
@@ -1119,7 +1145,8 @@ function useNewCharacterDataState() {
         rolledAbilityAssignments,
         background: newCharacterData.background,
         race: newCharacterData.race,
-        hpBonusPerLevel, 
+        hpBonusPerLevel,
+        maxHp, 
         proficiencies,
         fullInventory, 
         startingPicks, 
@@ -1128,6 +1155,7 @@ function useNewCharacterDataState() {
         journal: newCharacterData.journal,
         checklist, 
         canCreateCharacter,
+        characterPayload,
 
         setIdentityField,
 

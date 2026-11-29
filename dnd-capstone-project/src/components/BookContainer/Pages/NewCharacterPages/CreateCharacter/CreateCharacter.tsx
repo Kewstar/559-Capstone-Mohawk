@@ -1,6 +1,11 @@
+// CreateCharacter.tsx
+import './CreateCharacter.css'
+import { NoFlip } from "../../hooks/NoFlip";
 import { useNewCharacterData } from "../useNewCharacterData";
 import { describeBuild } from "./createCharacterHelpers";
 import type { ChecklistItem } from "./createCharacterHelpers";
+import type { FormEvent } from "react";
+import { useSaveCharacter } from "./useSaveCharacter";
 
 
 /**
@@ -43,10 +48,38 @@ export function CreateCharacterBlockLeft() {
 }
 
 
-// TO ADD: 
-//      Submit button: once everything is checked off, allows creating character,
-//      collects all the character data, and sends it to the backend. 
 export function CreateCharacterBlockRight() {
-    return <>
-    </>;
+    const { canCreateCharacter, characterPayload } = useNewCharacterData();
+    const { saveCharacter, isSaving, error, savedCharacterId } = useSaveCharacter();
+
+    const isSaved: boolean = savedCharacterId !== null;
+
+    async function handleSubmitCharacter(e: FormEvent<HTMLFormElement>) {
+        e.preventDefault();
+
+        if ( (!canCreateCharacter) || (isSaved) )
+            return;
+
+        await saveCharacter(characterPayload)
+    }
+
+    return <NoFlip>
+        <h1 className="OutlineBlue Stylized">CREATE CHARACTER</h1>
+        <p className="UnderlineGray">When ready, submit your character...</p>
+
+        <form className="PageForm" onSubmit={handleSubmitCharacter}>
+            {canCreateCharacter && 
+                <button 
+                    type="submit" 
+                    className='SubmitCharacterBtn StickerBtn Stylized'
+                    disabled={isSaving || isSaved}
+                >
+                    {isSaving ? "Saving..." : "Submit Your Character!"}
+                </button>
+            }
+
+            {error && <p role="alert">{error}</p>}
+            {isSaved && <p role="status">Character Saved!</p>}
+        </form>
+    </NoFlip>;
 }

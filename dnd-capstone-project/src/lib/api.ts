@@ -19,7 +19,7 @@ export async function authFetch(path: string, init: RequestInit = {}) {
     return fetch(`${API_URL}${path}`, {
         ...init, 
         headers: {
-            'Content-Type': 'applications/json',
+            'Content-Type': 'application/json',
             ...init.headers,
             Authorization: `Bearer ${session?.access_token ?? ''}`,
         },
