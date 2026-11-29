@@ -1,0 +1,92 @@
+@scope (.CharacterSummaryCard) {
+
+    :scope {
+        --summary-blue: #2f80c3;
+        --summary-red: #d62828;
+        --summary-gray: #707070;
+
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        box-sizing: border-box;
+        width: 100%;
+    }
+
+    .SummaryPortrait {
+        flex: none;
+        width: 72px;
+        height: 72px;
+        border: 3px solid var(--summary-blue);
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .SummaryPortraitEmpty {
+        display: grid;
+        place-items: center;
+        background: #e8f1fa;
+        color: var(--summary-blue);
+        font-size: 1.75rem;
+        font-weight: 700;
+    }
+
+    .SummaryInfo {
+        flex: 1;
+        min-width: 0;   /* lets long names wrap instead of stretching the card */
+    }
+
+    .SummaryName {
+        margin: 0;
+        font-size: 1.15rem;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .SummaryDetails {
+        margin: 2px 0 6px;
+        color: var(--summary-gray);
+        font-size: 0.85rem;
+    }
+
+    .SummaryPartyRow,
+    .SummaryActions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .SummaryParty {
+        margin: 0;
+        font-size: 0.9rem;
+    }
+
+    .SummaryPartyName {
+        color: var(--summary-blue);
+        font-weight: 600;
+    }
+
+    .SummaryActions {
+        margin-top: 8px;
+    }
+
+    /* Looks like a link, but stays a real button for keyboards and screen readers. */
+    .SummaryAction {
+        padding: 2px 0;
+        border: none;
+        background: none;
+        color: var(--summary-blue);
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .SummaryAction:hover,
+    .SummaryAction:focus-visible {
+        text-decoration: underline;
+    }
+
+    .SummaryDanger {
+        color: var(--summary-red);
+    }
+
+}

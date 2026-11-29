@@ -1,0 +1,19 @@
+@scope (.Page) {
+    .CharacterList {
+        width: 90%;
+        margin: 0 auto;
+        padding: 0;
+        list-style: none;
+
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    /* .CharacterDisplay {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    } */
+}

@@ -44,7 +44,7 @@ export async function getUserCharactersSummary(supabase: SupabaseClient, userId:
             `race_id, subrace_id,` + 
             `background_id,` + 
             `profile_picture_url, updated_at,` + 
-            `character_classes, (` +
+            `character_classes (` +
                 `position, class_id, subclass_id, level` + 
             `)` 
         )
@@ -52,4 +52,22 @@ export async function getUserCharactersSummary(supabase: SupabaseClient, userId:
         .order('updated_at', { ascending: false })
         .order('position', { referencedTable: 'character_classes' })
         .returns<CharacterSummary[]>();
+}
+
+
+
+/**
+ * Deletes one of the user's characters. Its child rows are removed by ON DELETE CASCADE.
+ *
+ * @param supabase the client acting as the signed-in user, so RLS only allows their own characters.
+ * @param characterId the character to delete.
+ *
+ * @returns Supabase's `{ data, error }`. `data` is empty when no character was deleted.
+ */
+export async function deleteCharacter(supabase: SupabaseClient, characterId: number) {
+    return supabase
+        .from('characters')
+        .delete()
+        .eq('id', characterId)
+        .select('id');
 }

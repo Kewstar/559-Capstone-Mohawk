@@ -2,7 +2,7 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import { requireAuth } from '../middleware/requireAuth';
-import { getUserCharactersSummary, postNewCharacter } from '../models/charactersModel';
+import { deleteCharacter, getUserCharactersSummary, postNewCharacter } from '../models/charactersModel';
 import type { CharacterPayload } from "@shared/characterPayload/types";
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { validateCharacterPayload } from '../validators/characterPayloadValidator';
@@ -65,10 +65,46 @@ async function loadCharactersSummary(_req: Request, res: Response) {
 
 
 
+/**
+ * Deletes one of the signed-in user's characters.
+ *
+ * @param req params contain the character's `id`.
+ * @param res responds 204 when deleted, 400 for a bad id, or 404 when there is no such character.
+ */
+async function removeCharacter(req: Request, res: Response) {
+    const characterId = Number(req.params.id);
+
+    if (!Number.isInteger(characterId) || characterId <= 0) {
+        res.status(400).json({ message: 'ERROR: Invalid Character Id.' });
+        return;
+    }
+
+    const supabase = res.locals.supabase as SupabaseClient;
+    const { data, error } = await deleteCharacter(supabase, characterId);
+
+    if (error) {
+        res.status(400).json({ message: 'ERROR: Could Not Delete Character.', error: error?.message });
+        return;
+    }
+
+    if (data.length === 0) {
+        res.status(404).json({ message: 'ERROR: Character Not Found.' });
+        return;
+    }
+
+    res.status(204).end();
+}
+
+
+
+
+
+
 // TO IMPLEMENT: 
-//  GET  /characters 
-//          retrieve all characters for signed in user
+//  GET  /characters/getCharacterData/:id
+//          retrieve all data for ONE character for signed in user
 charactersController.get('/allCharactersSummary', loadCharactersSummary);
 charactersController.post('/', validateBody(validateCharacterPayload), createNewCharacter );
+charactersController.delete('/:id', removeCharacter);
 
 export default charactersController;
