@@ -1,12 +1,63 @@
-@scope (.Page) {
+/* Abilities.css — styles for the ABILITIES pages only (includes ASIPicker.tsx) */
+@scope (.new_character_abilities) {
+
+    :scope {
+        --tape: var(--sticker-sky);
+    }
+
+    /* —— Ability Colours —— */
+    /* One colour per ability, in ABILITY_KEYS order: str, dex, con, int, wis, cha.
+       Only manual inputs and the final score tables get them; rolled boxes stay neutral,
+       since roll #1 isn't Strength. */
+    .AbilityBubbleBox > :is(.AbilityInput, .AbilityDisplay):nth-child(1) { --ability-fill: var(--sticker-rose);  --ability-ink: #8E2620; }
+    .AbilityBubbleBox > :is(.AbilityInput, .AbilityDisplay):nth-child(2) { --ability-fill: var(--sticker-mint);  --ability-ink: #1F5E35; }
+    .AbilityBubbleBox > :is(.AbilityInput, .AbilityDisplay):nth-child(3) { --ability-fill: var(--sticker-peach); --ability-ink: #7A3F12; }
+    .AbilityBubbleBox > :is(.AbilityInput, .AbilityDisplay):nth-child(4) { --ability-fill: var(--sticker-sky);   --ability-ink: #1D4C80; }
+    .AbilityBubbleBox > :is(.AbilityInput, .AbilityDisplay):nth-child(5) { --ability-fill: var(--sticker-lilac); --ability-ink: #4B2F86; }
+    .AbilityBubbleBox > :is(.AbilityInput, .AbilityDisplay):nth-child(6) { --ability-fill: var(--sticker-pink);  --ability-ink: #8A2457; }
+
+    .AbilityInput {
+        --sticker-fill: var(--ability-fill, var(--sticker-sky));
+    }
+
+    .AbilityInput .PageInput {
+        border-bottom-color: var(--ability-ink, var(--ink));
+    }
+
+    .RolledInputBox {
+        --sticker-fill: var(--sticker-cream);
+    }
+
+
+    /* —— Method Select (Manual / Rolled) —— */
+    .AbilitySelectionBox {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .AbilitySelect {
+        min-width: 150px;
+        min-height: 50px;
+    }
+
+    .AbilitySelect.selected {
+        --sticker-fill: #2A6FAE;
+        color: #FFFFFF;
+        transform: rotate(-2deg);
+    }
+
+
+    /* —— Ability Stickers —— */
     .AbilityBubbleBox {
         width: 100%;
         display: flex;
-        flex-direction: row; 
+        flex-direction: row;
         flex-wrap: wrap;
-        align-items: center;
+        align-items: stretch;
         justify-content: center;
-        gap: 7px
+        gap: 10px;
     }
 
     .AbilityInput {
@@ -14,13 +65,78 @@
         min-width: 125px;
     }
 
-    .AbilityDisplay {
-        /* padding: 0 5px 15px 5px; */
-        width: 150px;
+    .AbilityInput .PageInput {
+        width: 70%;
+        text-align: center;
+        font-size: 1.2rem;
+        font-weight: bold;
     }
 
-    .LabelInputBox {
-        padding: 0 5px 15px 5px;
+
+    /* —— Rolled Abilities —— */
+    .RolledInputBox {
+        padding: 5px 5px 15px 5px;
+        min-width: 125px;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .RollAbilitiesBtn {
+        --sticker-fill: var(--sticker-butter);
+        padding: 5px 14px;
+    }
+
+    .RolledDiceBox {
+        display: flex;
+        flex-direction: row;
+        justify-content: center;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .RolledAbility {
+        font-size: 1.25rem;
+        font-weight: bold;
+    }
+
+    .RolledDice {
+        font-size: 0.9rem;
+        font-weight: bold;
+        text-align: center;
+        align-content: center;
+        min-width: 25px;
+        min-height: 25px;
+        border: 1px solid var(--ink);
+        border-radius: 5px;
+    }
+
+    .RolledDice.Kept {
+        color: #FFFFFF;
+        background: #2A6FAE;
+    }
+
+    .RolledDice.Dropped {
+        color: var(--ink);
+        background: var(--sticker-rose);
+        text-decoration: line-through;
+    }
+
+    .RolledDice.Unrolled {
+        background: #B5AC98;
+    }
+
+    .RolledSelect {
+        padding-left: 5px;
+        width: 100%;
+    }
+
+
+    /* —— Final Score Tables —— */
+    /* The table is a cream sticker with a coloured band for its ability */
+    .AbilityDisplay {
+        width: 150px;
+        overflow: hidden;
     }
 
     .AbilityDisplay table {
@@ -31,12 +147,18 @@
     .AbilityDisplay th {
         padding: 4px 4px;
         text-align: center;
-        border-bottom: 2px solid currentColor;
+        letter-spacing: 0.06em;
+        background: var(--ability-fill, var(--sticker-sky));
+        color: var(--ability-ink, var(--ink));
     }
 
     .AbilityDisplay td {
-        padding: 4px 4px;
+        padding: 4px 6px;
         font-size: 0.80rem;
+    }
+
+    .AbilityDisplay tbody tr:nth-child(even) {
+        background-color: rgba(0, 0, 0, 0.05);
     }
 
     .AbilityDisplay p {
@@ -50,6 +172,7 @@
     .AbilityTableRight {
         text-align: right;
         white-space: nowrap;
+        font-weight: bold;
     }
 
     .AbilityNote {
@@ -60,16 +183,18 @@
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        opacity: 0.8;
+        color: var(--ink-soft);
     }
 
     .CappedTag {
         font-size: 0.7em;
         font-weight: normal;
         text-transform: uppercase;
-        opacity: 0.8;
+        color: var(--ink-soft);
     }
 
+
+    /* —— ASI Picker —— */
     .AsiPicker {
         box-sizing: border-box;
         width: 100%;
@@ -89,18 +214,21 @@
         min-width: 0;
         margin: 0;
         padding: 8px 10px 10px;
-        border: 2px solid rgba(0, 0, 0, 0.25);
+        border: 2px solid rgba(75, 47, 134, 0.35);
         border-radius: 12px;
-        background: rgba(0, 0, 0, 0.04);
+        background: rgba(255, 255, 255, 0.55);
     }
 
     .AsiSlot.AsiIncomplete {
-        border-color: #c2762b;
+        border-color: #7B5CB8;
         border-style: dashed;
     }
 
     .AsiSlot legend {
-        padding: 0 6px;
+        padding: 2px 10px;
+        border-radius: 10px;
+        background: #FFFFFF;
+        color: #4B2F86;
         font-weight: bold;
     }
 
@@ -116,8 +244,9 @@
         align-items: center;
         gap: 6px;
         padding: 6px 8px;
-        border: 2px solid rgba(0, 0, 0, 0.2);
+        border: 2px solid rgba(75, 47, 134, 0.25);
         border-radius: 10px;
+        background: rgba(255, 255, 255, 0.55);
         line-height: 1.2;
         cursor: pointer;
     }
@@ -125,16 +254,17 @@
     .AsiModeOption input {
         margin: 0;
         flex-shrink: 0;
+        accent-color: #4B2F86;
     }
 
     .AsiModeOption:has(input:checked) {
-        border-color: #2f6fed;
-        background: rgba(47, 111, 237, 0.12);
+        border-color: #7B5CB8;
+        background: #FFFFFF;
         font-weight: bold;
     }
 
     .AsiModeOption:focus-within {
-        outline: 2px solid #2f6fed;
+        outline: 2px solid #4B2F86;
         outline-offset: 2px;
     }
 
@@ -153,5 +283,13 @@
         min-width: 0;
         padding: 4px 6px;
         font: inherit;
+    }
+
+
+
+    @media (prefers-reduced-motion: reduce) {
+        .AbilitySelect.selected:hover {
+            transform: rotate(-2deg);
+        }
     }
 }

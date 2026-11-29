@@ -119,7 +119,7 @@ function handleSinglePage(
     pages.push(
         <Page 
             key={pageSectionSingle.key} 
-            className="Page stacked"
+            className={`stacked ${pageSectionSingle.key}`}
         >
             {pageSectionSingle.blocks.map((block, i) => (
                 <div className="StackedBlock" key={i}>{block}</div>
@@ -146,10 +146,12 @@ function handleTwoPages(
     pageSectionDouble: PageSection
 ) {
     pageSectionDouble.blocks.forEach((block, i) => {
+        const side = i === 0 ? "PageLeft" : "PageRight";
+
         pages.push(
             <Page 
                 key={`${pageSectionDouble.key}_${i}`}
-                className="Page"
+                className={`${pageSectionDouble.key} ${side}`}
             >
                 {block}
             </Page>

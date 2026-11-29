@@ -1,4 +1,18 @@
-@scope (.Page) {
+/* Core.css — styles for the CORE pages only */
+@scope (.new_character_core) {
+
+    :scope {
+        --tape: var(--sticker-butter);
+    }
+
+    /* —— Sticker Colours —— */
+    /* Grouped by meaning: the name stands out, identity fields share one colour, details another */
+    .FieldSpan6 { --sticker-fill: var(--sticker-butter); }   /* character name */
+    .FieldSpan3 { --sticker-fill: var(--sticker-sky); }      /* alignment, player, pronouns, deity */
+    .FieldSpan2 { --sticker-fill: var(--sticker-mint); }     /* age, height, eyes, ... */
+
+
+    /* —— Field Grid —— */
     /* The form is the grid: six columns, so fields can take a third, a half or a whole row. */
     .PageForm.CoreFieldGrid {
         width: 90%;
@@ -17,7 +31,8 @@
         min-width: 0;
         width: auto;
         margin: 0;
-        padding-inline: 14px;      /* keeps the underline away from the rounded corners */
+        padding: 0 14px 15px;      /* keeps the underline away from the rounded corners */
+        text-align: left;
     }
 
     .CoreFieldGrid .PageInput {
@@ -30,7 +45,19 @@
     .FieldSpan3 { grid-column: span 3; }
     .FieldSpan6 { grid-column: span 6; }
 
+
+    /* —— Portrait —— */
     /* The portrait circle: centered in its row, with the plus centered inside it. */
+    .CharacterImgBox {
+        --sticker-fill: var(--sticker-cream);
+
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        rotate: 0deg;
+        color: var(--heading-outline);
+    }
+
     .CoreFieldGrid .CharacterImgBox {
         justify-self: center;
         display: grid;
@@ -42,7 +69,7 @@
         line-height: 1;
     }
 
-    /* Only takes effect if an ancestor has container-type: inline-size (for example .PageScroll).
+    /* Works because .PageScroll has container-type: inline-size (Page.css).
        On a very narrow page, every field takes a full row. */
     @container (max-width: 14rem) {
         .FieldSpan2,

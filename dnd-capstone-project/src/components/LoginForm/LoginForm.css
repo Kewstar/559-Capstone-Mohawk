@@ -556,4 +556,31 @@
 		}
 	}
 
+
+
+	/* —— Reduced Motion Section —— */
+	@media (prefers-reduced-motion: reduce) {
+		.TabsTrigger[data-state="inactive"],
+		.RoleSticker,
+		.StickerSubmit,
+		.Password_Icon_Btn img {
+			transition: none;
+		}
+
+		/* Keep the resting tilt; drop the hover lift and wobble */
+		.TabsTrigger[data-state="inactive"]:hover {
+			transform: rotate(4deg);
+		}
+
+		.RoleSticker:hover {
+			transform: none;
+		}
+		.RoleSticker:nth-child(odd):hover  { transform: rotate(-1.5deg); }
+		.RoleSticker:nth-child(even):hover { transform: rotate(1deg); }
+
+		.StickerSubmit:hover {
+			transform: rotate(-2deg);
+		}
+	}
+
 }

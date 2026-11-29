@@ -1,4 +1,21 @@
-@scope (.Page) {
+/* Race.css — styles for the RACE pages only.
+ * RaceBubble and DisplayBubble moved to Page.css because other pages use them too.
+ */
+@scope (.new_character_race) {
+
+    :scope {
+        --tape: var(--sticker-peach);
+    }
+
+    /* —— Sticker Colours —— */
+    .RaceSelectBubble                 { --sticker-fill: var(--sticker-butter); }   /* the race / subrace you picked */
+    .RaceChoiceBubble                 { --sticker-fill: var(--sticker-lilac); }    /* choices still to make */
+    .BackgroundGrid > .DisplayBubble,
+    .BackgroundGrid > .RaceBubble     { --sticker-fill: var(--sticker-peach); }    /* speed, size, ... */
+    .RaceBubble                       { --sticker-fill: var(--sticker-pink); }     /* traits and descriptions */
+
+
+    /* —— Layout —— */
     .RaceSelectBubble {
         padding: 8px 14px;
     }
@@ -7,24 +24,32 @@
         padding: 8px 14px;
         width: 80%;
     }
-    
-    .RaceBubble {
-        padding: 8px 14px;
-        width: 90%;
-    }
-    
-    .DisplayBubble {
-        padding: 8px 8px;
-        display: flex;
-        flex-direction: row;
-        flex-wrap: wrap;
-        gap: 0px;
+
+}/* Race.css — styles for the RACE pages only.
+ * RaceBubble and DisplayBubble moved to Page.css because other pages use them too.
+ */
+@scope (.new_character_race) {
+
+    :scope {
+        --tape: var(--sticker-peach);
     }
 
-    .DisplayBubble h1,
-    .DisplayBubble h2 {
-        margin: 0;
-        padding: 0;
+    /* —— Sticker Colours —— */
+    .RaceSelectBubble                 { --sticker-fill: var(--sticker-butter); }   /* the race / subrace you picked */
+    .RaceChoiceBubble                 { --sticker-fill: var(--sticker-lilac); }    /* choices still to make */
+    .BackgroundGrid > .DisplayBubble,
+    .BackgroundGrid > .RaceBubble     { --sticker-fill: var(--sticker-peach); }    /* speed, size, ... */
+    .RaceBubble                       { --sticker-fill: var(--sticker-pink); }     /* traits and descriptions */
+
+
+    /* —— Layout —— */
+    .RaceSelectBubble {
+        padding: 8px 14px;
+    }
+
+    .RaceChoiceBubble {
+        padding: 8px 14px;
+        width: 80%;
     }
 
 }

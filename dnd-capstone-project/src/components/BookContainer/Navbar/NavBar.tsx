@@ -1,5 +1,6 @@
 // NavBar.tsx 
 import './NavBar.css';
+import { NavScrollGroup } from './NavScrollGroup';
 import type { NavRowProps, NavSlot } from "./types";
 
 export function NavBar({ buttons, singlePageFlag, splitEvenly, position }: NavRowProps) {
@@ -7,6 +8,7 @@ export function NavBar({ buttons, singlePageFlag, splitEvenly, position }: NavRo
         navButton ? (
             <button
                 key={navButton.key}
+                data-tab={navButton.key}
                 className={`NavigationButton ${position}${navButton.isActive ? ' active' : ''}`}
                 style={{ zIndex: list.length - i }}
                 onClick={navButton.onClick}
@@ -44,9 +46,9 @@ export function NavBar({ buttons, singlePageFlag, splitEvenly, position }: NavRo
 
     if (singlePageFlag) {
         return (
-            <div className={`NavBar single ${position}`} onWheel={handleWheel}>
+            <NavScrollGroup className={`NavBar single ${position}`} onWheel={handleWheel}>
                 {renderButtons(buttons)}
-            </div>
+            </NavScrollGroup>
         )
     }
 
@@ -65,8 +67,8 @@ export function NavBar({ buttons, singlePageFlag, splitEvenly, position }: NavRo
 
     return (
         <div className={`NavBar double ${position}`}>
-            <div className="NavGroup" onWheel={handleWheel}>{renderButtons(left)}</div>
-            <div className="NavGroup" onWheel={handleWheel}>{renderButtons(right)}</div>
+            <NavScrollGroup className="NavGroup" onWheel={handleWheel}>{renderButtons(left)}</NavScrollGroup>
+            <NavScrollGroup className="NavGroup" onWheel={handleWheel}>{renderButtons(right)}</NavScrollGroup>
         </div>
     );
 

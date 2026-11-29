@@ -1,0 +1,26 @@
+/* Settings.css — styles for the USER SETTINGS pages only. */
+@scope (.user_settings_settings) {
+
+    :scope {
+        --tape: var(--sticker-butter);
+    }
+
+    .ChangeRoleButton,
+    .SignOutButton {
+        width: fit-content;
+        margin-inline: auto;
+        padding: 6px 18px;
+        font-size: 1.2rem;
+    }
+
+    .ChangeRoleButton {
+        --sticker-fill: var(--sticker-sky);
+        color: #1D4C80;
+    }
+
+    .SignOutButton {
+        --sticker-fill: var(--sticker-rose);
+        color: #8E2620;
+    }
+
+}

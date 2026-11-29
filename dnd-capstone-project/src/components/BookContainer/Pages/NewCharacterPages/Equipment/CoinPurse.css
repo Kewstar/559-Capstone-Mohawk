@@ -1,0 +1,62 @@
+/* CoinPurse.css — styles for CoinPurse.tsx. */
+@scope (.CoinPurse) {
+
+    /* The purse itself is the scope root, so it is targeted with :scope */
+    :scope {
+        --sticker-fill: var(--sticker-butter);
+
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 6px;
+        width: 90%;
+        margin-bottom: 10px;
+    }
+
+    .CoinCell {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        padding: 4px 2px;
+        background: none;          /* coins sit straight on the purse, no tinted box */
+        border-color: transparent;
+        box-shadow: none;
+    }
+
+    .CoinDisc {
+        --coin-light: #ddd;        /* each coin overrides these three */
+        --coin-mid: #aaa;
+        --coin-dark: #777;
+
+        display: grid;
+        place-items: center;
+        width: 2.2rem;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        font-size: 0.75rem;
+        font-weight: bold;
+        text-transform: uppercase;
+        color: var(--coin-dark);   /* the stamped-in look: a darker shade of the coin */
+        text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+        background: radial-gradient(circle at 35% 30%, var(--coin-light), var(--coin-mid) 60%, var(--coin-dark));
+        border: 2px solid var(--coin-dark);
+        box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35), 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+
+    .CoinCount {
+        font-weight: bold;
+        font-size: 1.1rem;
+    }
+
+    .CP .CoinDisc { --coin-light: #e9a477; --coin-mid: #b8693a; --coin-dark: #7a3f1c; }
+    .SP .CoinDisc { --coin-light: #f2f4f6; --coin-mid: #b5bcc4; --coin-dark: #6f7780; }
+    .EP .CoinDisc { --coin-light: #e9e4b8; --coin-mid: #c2b869; --coin-dark: #7d7430; }
+    .GP .CoinDisc { --coin-light: #ffe58a; --coin-mid: #e0b02c; --coin-dark: #8f6a0a; }
+    .PP .CoinDisc { --coin-light: #eef2f7; --coin-mid: #9fb0c4; --coin-dark: #58687d; }
+
+    .EmptyCoin .CoinDisc {
+        filter: grayscale(0.8);
+        opacity: 0.5;
+    }
+
+}

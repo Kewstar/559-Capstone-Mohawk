@@ -1,4 +1,5 @@
 // Settings.tsx
+import './Settings.css';
 import '@/components/BookContainer/Pages/Page.css'
 import supabase from "@/lib/frontend-supabase"
 import { NoFlip } from '../../hooks/NoFlip';
@@ -37,18 +38,17 @@ export function SettingsBlockLeft() {
 
     return <>
         <NoFlip>
-            <h1>User Profile #1</h1>
-            <h1>SETTINGS</h1>
+            <h1 className="OutlineBlue Stylized">SETTINGS</h1>
             
-            <p>Username: {data.username}</p>
-            <p>Email: {data.email}</p>
-            <p>Role: {data.role.toUpperCase()}</p>
+            <div className="Stylized Sticker">
+                <p>Username: {data.username}</p>
+                <p>Email: {data.email}</p>
+                <p>Role: {data.role.toUpperCase()}</p>
+            </div>
             
             <button className='ChangeRoleButton StickerBtn' onClick={() => switchRoles()}>
                 Become a {data.role === 'dm' ? 'Player' : 'DM'!}
             </button>
-
-            <p>LEFT SIDE SETTINGS</p>
         </NoFlip>
     </>
 }

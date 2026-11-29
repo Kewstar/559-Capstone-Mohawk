@@ -4,18 +4,24 @@ import HTMLFlipBook from 'react-pageflip-enhanced';
 
 // import { getPagesForMode } from './Books/PagesLoader';
 import { useBookPages } from './Pages/hooks/useBookPages';
-import { useBookOrientation } from './hooks/useBookOrientation';
+// import { useBookOrientation } from './hooks/useBookOrientation';
 import { useBookNavigation } from './Navbar/hooks/useBookNavigation';
 import { useHandlePageFlip } from './hooks/useHandlePageFlip';
 import { useBookDimensions } from './hooks/useBookDimensions';
 import { useTabSplit } from './Navbar/hooks/useTabSplit';
 import { BookModeContextProvider } from './BookModeContextProvider';
 
-import type { PageFlipStateEvent, /* PageFlipInitEvent, */ OrientationChangeEvent, BookMode } from './types';
+import type {  /* PageFlipStateEvent, PageFlipInitEvent, OrientationChangeEvent, */ BookMode, NavigationSection } from './types';
 import { NavBar } from './Navbar/NavBar';
 import type { NavButton, PageConfig } from './Navbar/types';
 import { NAVIGATION_CONFIG } from './Navbar/NavBarConfig';
 import { useRef } from 'react';
+
+
+/** Height of the top tab row, in px. */
+const NAV_ABOVE_HEIGHT = 44;
+/** Height of the bottom tab row, in px. */
+const NAV_BELOW_HEIGHT = 36;
 
 
 /**
@@ -27,32 +33,46 @@ import { useRef } from 'react';
  * @returns the constructed HTML elements containing the top {@link NavBar}, `HTMLFlipBook`, and bottom {@link NavBar}
  */
 function BookContainer() {
-    const { singlePageFlag, setOrientation } = useBookOrientation();
+    const bookRef = useRef<any>(null);
+    const bookOuterRef = useRef<HTMLDivElement>(null);
+    
+    const { width, height, isTwoPage } = useBookDimensions(bookOuterRef, {
+        aspectRatio: 300 / 450,
+        maxPageWidth: 800,
+        maxPageHeight: 1200,
+        reservedHeight: NAV_ABOVE_HEIGHT + NAV_BELOW_HEIGHT,
+    });
+
+    console.log("width: ", width);
+    console.log("height: ", height);
+    
+    
+    /** One page or two is decided by the hook, not by react-pageflip's events. */
+    const singlePageFlag = !isTwoPage;
+    
+    // const { singlePageFlag, setOrientation } = useBookOrientation();
     const { bookMode, setBookMode, pages, tabs } = useBookPages(singlePageFlag);
-
-    // console.log(pages);
-    // console.log("-----");
-    // console.log(tabs);
-
     const { activeTab, setActiveTab } = useBookNavigation(bookMode, tabs);
     const { getPageForIndex, setSplitByTabKey } = useTabSplit(bookMode, tabs);
     const handleFlip = useHandlePageFlip(tabs, activeTab, setActiveTab, setSplitByTabKey);
+
+    /** Width of the flip book's parent: exactly one or two pages, so react-pageflip picks the same layout. */
+    const bookWidth = isTwoPage ? width * 2 : width;
+    const navWidth = bookWidth;
     
-    const bookRef = useRef<any>(null);
-    const bookInnerRef = useRef<HTMLDivElement>(null);
 
-    const { width, height } = useBookDimensions(bookInnerRef, {
-        aspectRatio: 300 / 450,
-        minWidth: 300,
-        maxWidth: 800,
-        minHeight: 100,
-        maxHeight: 1200,
-    });
-
-    let navWidth = width;
-    if (!singlePageFlag) {
-        navWidth = width * 2;
+    /**
+     * Checks whether a tab is the active one.
+     * 
+     * @param tab the tab to check
+     * @returns `true` for the active tab
+     */
+    function isActiveTab(tab: NavigationSection) {
+        return tab.key === activeTab;
     }
+
+    /** First page of the active tab, so a remounted book opens where the user was. */
+    const startPage = tabs.find(isActiveTab)?.pgIndex ?? 0;
 
 
     const aboveButtons: NavButton[] = (Object.entries(NAVIGATION_CONFIG) as [BookMode, PageConfig][])
@@ -80,10 +100,10 @@ function BookContainer() {
 
     return (
         <div id='BookRoot'>
-            <div className="BookOuter">
+            <div className="BookOuter" ref={bookOuterRef}>
 
-                <div className="NavRoot above">
-                    <div className="BookAbove" style={{width: navWidth}}>
+                <div className="NavRoot above" style={{ height: NAV_ABOVE_HEIGHT }}>
+                    <div className="BookAbove" style={{ width: navWidth }}>
                         <NavBar 
                             buttons={aboveButtons}
                             singlePageFlag={singlePageFlag}
@@ -93,11 +113,13 @@ function BookContainer() {
                     </div>
                 </div>
 
-                <div className="BookInner" ref={bookInnerRef}>
+                <div className="BookInner" style={{ width: bookWidth, height: height }}>
                     <BookModeContextProvider bookMode={bookMode} setBookMode={setBookMode}>
                         <HTMLFlipBook  
                             ref={bookRef}
-                            key={`${bookMode}-${singlePageFlag}`}
+                            className="FlipBook"
+                            key={`${bookMode}-${singlePageFlag}-${width}x${height}`}
+                            startPage={startPage}
                             size="fixed"
                             width={width}
                             height={height}
@@ -105,9 +127,9 @@ function BookContainer() {
                             shadowOpacity={0.15}
                             useMouseEvents={false}
                             
-                            onInit={(e: PageFlipStateEvent) => setOrientation(e.data.mode)}
-                            onUpdate={(e: PageFlipStateEvent) => setOrientation(e.data.mode)}
-                            onChangeOrientation={(e: OrientationChangeEvent) => setOrientation(e.data)}
+                            // onInit={(e: PageFlipStateEvent) => setOrientation(e.data.mode)}
+                            // onUpdate={(e: PageFlipStateEvent) => setOrientation(e.data.mode)}
+                            // onChangeOrientation={(e: OrientationChangeEvent) => setOrientation(e.data)}
                             onFlip={handleFlip}
                         >
                             {pages}
@@ -115,7 +137,7 @@ function BookContainer() {
                     </BookModeContextProvider>
                 </div>
 
-                <div className="NavRoot below">
+                <div className="NavRoot below" style={{ height: NAV_BELOW_HEIGHT }}>
                     <div className="BookBelow" style={{width: navWidth}}>
                         <NavBar
                             buttons={belowButtons}

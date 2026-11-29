@@ -1,0 +1,58 @@
+/* Journal.css — styles for the JOURNAL pages only. */
+@scope (.new_character_journal) {
+
+    :scope {
+        --tape: var(--sticker-pink);
+    }
+
+    /* —— Sticker Colours —— */
+    /* Writing areas are cream so the ruled lines stay easy to read */
+    .JournalBox { --sticker-fill: var(--sticker-cream); }
+
+
+    /* —— Journal Boxes —— */
+    .JournalBox {
+        width: 90%;
+        padding: 0 10px 15px;
+        text-align: left;
+    }
+
+    .JournalBox .PageLabel {
+        padding-left: 6px;
+    }
+
+    .JournalBox .SubDetail {
+        padding-left: 8px;
+    }
+
+    .JournalTextArea {
+        box-sizing: border-box;
+        width: 100%;
+        padding: 8px;
+        text-align: left;
+        resize: vertical;
+    }
+
+
+    /* —— Ruled Lines —— */
+    .RuledLines,
+    .PageInput.RuledLines {
+        --line-height: 1.75rem;
+        --line-color: rgba(42, 111, 174, 0.25);    /* faint blue, like notebook paper */
+
+        line-height: var(--line-height);
+        padding: 0 8px;
+        border: none;
+        border-radius: 0;
+        background-color: transparent;
+        background-image: repeating-linear-gradient(
+            to bottom,
+            transparent 0,
+            transparent calc(var(--line-height) - 1px),
+            var(--line-color) calc(var(--line-height) - 1px),
+            var(--line-color) var(--line-height)
+        );
+        background-attachment: local;
+    }
+
+}

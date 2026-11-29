@@ -1,3 +1,5 @@
+// CoinPurse.tsx
+import './CoinPurse.css';
 import { CURRENCY_LIST } from "@/data/dnd5e_2014/inventory/currency";
 import type { Coins, CurrencyDetails } from "@/data/dnd5e_2014/inventory/currency";
 

@@ -1,4 +1,17 @@
-@scope (.Page) {
+/* Class.css — styles for the CLASS pages only */
+@scope (.new_character_class) {
+
+    :scope {
+        --tape: var(--sticker-rose);
+    }
+
+    /* —— Sticker Colours —— */
+    .ClassSelectBubble        { --sticker-fill: var(--sticker-butter); }   /* the class you picked */
+    .TotalClassSummaryBubble  { --sticker-fill: var(--sticker-peach); }    /* derived: level, prof bonus, HP */
+    .ClassFeaturesBubble      { --sticker-fill: var(--sticker-cream); }    /* long feature text */
+
+
+    /* —— Summary —— */
     .TotalClassSummaryBubble {
         padding: 8px 14px;
         width: 80%;
@@ -6,38 +19,34 @@
         display: flex;
         flex-wrap: wrap;
         justify-content: space-between;
-        align-items: stretch;    
+        align-items: stretch;
         gap: 16px;
     }
 
     .TotalLevelProfBonusBox {
-        margin-left: auto;   
+        margin-left: auto;
         flex: 1 1 140px;
         flex-direction: column;
-        align-items: flex-start;   
+        align-items: flex-start;
         gap: 4px;
         padding-right: 16px;
-        text-align: left; 
-    }
-
-    .MainDetail {
-        font-size: 1.1rem;
-    }
-
-    .SubDetail {
-        font-size: 0.9rem;
+        text-align: left;
     }
 
     .HpDisplayBubble {
-        margin-left: auto;         
+        margin-left: auto;
         padding-left: 16px;
-        border-left: 2px solid rgba(0, 0, 0, 0.25);  
-
-        text-align: left;          
+        border-left: 2px dashed rgba(0, 0, 0, 0.25);
+        text-align: left;
     }
 
 
-    .ClassSelectBubble.Sticker {                 
+    /* —— Class Select Sticker —— */
+    select.ClassSelectBubble {
+        padding-right: 30px;
+    }
+    
+    .ClassSelectBubble.Sticker {
         padding: 5px 10px;
         width: 275px;
 
@@ -57,13 +66,15 @@
         justify-self: center;
         font-size: 1.2rem;
         font-weight: bold;
+        background-color: transparent;
     }
 
     .RemoveClassBtn {
         grid-area: remove;
         align-self: start;
         justify-self: end;
-        color: red;
+        color: #A4161A;
+        font-weight: bold;
         cursor: pointer;
     }
 
@@ -88,8 +99,9 @@
         gap: 6px;
     }
 
+
+    /* —— Features —— */
     .ClassesDisplayBox {
-        /* margin-top: 25px; */
         display: flex;
         flex-direction: column;
         flex-wrap: nowrap;
@@ -98,13 +110,8 @@
         align-items: center;
     }
 
-
     .ClassFeaturesBubble {
         padding: 5px 10px;
-        width: 100%;
-    }
-
-    .ClassesDisplayBox .ClassFeaturesBubble {
         width: 100%;
     }
 

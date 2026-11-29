@@ -5,7 +5,7 @@ import { CharacterBlockLeft, CharacterBlockRight } from "./Characters/Characters
 
 export const LOAD_CHARACTER_SECTIONS: PageSection[] = [
     {
-        key: 'new_character_core',      
+        key: 'load_character_characters',      
         label: 'MY CHARACTERS',      
         blocks: [<CharacterBlockLeft />, <CharacterBlockRight />]   
     },

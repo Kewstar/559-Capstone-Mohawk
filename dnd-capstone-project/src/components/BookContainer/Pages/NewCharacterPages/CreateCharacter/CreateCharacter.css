@@ -1,5 +1,16 @@
-@scope (.Page) {
+/* CreateCharacter.css — styles for the CREATE CHARACTER pages only */
+@scope (.new_character_create) {
 
+    :scope {
+        --tape: var(--sticker-teal);
+    }
+
+    /* —— Sticker Colours —— */
+    .DisplayBubble  { --sticker-fill: var(--sticker-cream); }   /* character summary */
+    .ChoiceBubble   { --sticker-fill: var(--sticker-teal); }    /* checklist boxes */
+
+
+    /* —— Checklist —— */
     .BuildChecklist {
         margin: 0;
         padding: 0;
@@ -8,15 +19,23 @@
     }
 
     .BuildChecklist li {
-        padding: 2px 0;
+        padding: 3px 0;
     }
 
     .ChecklistDone {
-        opacity: 0.6;
+        color: var(--ink-soft);
+        text-decoration: line-through;
+        text-decoration-color: rgba(42, 29, 8, 0.4);
     }
 
+
+    /* —— Submit —— */
     .SubmitCharacterBtn {
-        padding: 8px 14px;
+        --sticker-fill: #2A7F79;
+        padding: 10px 22px;
+        color: #FFFFFF;
+        font-size: 1.2rem;
+        letter-spacing: 0.05em;
     }
 
 }

@@ -145,7 +145,7 @@ export function BackgroundBlockLeft() {
 
             <form className="PageForm" onSubmit={preventSubmit}>
                 
-                <div className="BackgroundSelectBubble Sylized Sticker">
+                <div className="BackgroundSelectBubble Stylized Sticker">
                     <label htmlFor={selectId}>Background: </label>
                     <select id={selectId} value={background?.name ?? ""} onChange={handleBackgroundOnChange}>
                         <option value={""}>--</option>

@@ -1,16 +1,26 @@
+/* Page.css
+ * Styles shared by every page of the book.
+ * Anything used by only one page lives in that page's own CSS file, scoped to its section key
+ * (Ex. Abilities.css → @scope (.new_character_abilities)).
+ *
+ * Colour defaults below are wrapped in :where() (zero specificity), 
+ * so a page file can override them with a plain class selector.
+ */
+
 .Page {
-    overflow: hidden;          
+    overflow: hidden;
 }
 
 .PageScroll {
     position: absolute;
-    inset: 0;                   
+    inset: 0;
     overflow-y: auto;
+    container-type: inline-size;     /* lets Core.css's @container query work */
 
-    display: flex;             
+    display: flex;
     flex-direction: column;
     gap: 1rem;
-    padding-bottom: 12rem;
+    padding: 24px 0 12rem;
     width: 100%;
 }
 
@@ -19,226 +29,194 @@
 }
 
 @scope (.PageScroll) {
+
+    /* —— Headings Section —— */
     h1 {
         font-size: 2em;
         font-weight: bold;
-        /* margin-block-start: 0.67em; */
-        /* margin-block-end: 0.67em; */
     }
 
     h2 {
         font-size: 1.5em;
         font-weight: bold;
-        /* display: block; */
-        /* margin-block-start: 0.83em; */
-        /* margin-block-end: 0.83em; */
-        /* margin-inline-start: 0px; */
-        /* margin-inline-end: 0px; */
     }
-    
-    h3 { 
+
+    h3 {
         display: block;
         font-size: 1.17em;
-        /* margin-top: 1em; */
-        /* margin-bottom: 1em; */
-        /* margin-left: 0; */
-        /* margin-right: 0; */
         font-weight: bold;
     }
-    h4 { 
+
+    h4, h5, h6 {
         display: block;
-        /* margin-top: 1.33em; */
-        /* margin-bottom: 1.33em; */
-        /* margin-left: 0; */
-        /* margin-right: 0; */
         font-weight: bold;
     }
-    h5 { 
-        display: block;
-        /* font-size: .83em; */
-        /* margin-top: 1.67em; */
-        /* margin-bottom: 1.67em; */
-        /* margin-left: 0; */
-        /* margin-right: 0; */
-        font-weight: bold;
-    }
-    h6 { 
-        display: block;
-        /* font-size: .67em; */
-        /* margin-top: 2.33em; */
-        /* margin-bottom: 2.33em; */
-        /* margin-left: 0; */
-        /* margin-right: 0; */
-        font-weight: bold;
+
+    /* Page titles sit on a strip of washi tape. Each page file sets --tape. */
+    h1.OutlineBlue {
+        width: fit-content;
+        margin-inline: auto;
+        padding: 4px 28px;
+        rotate: -1.5deg;
+
+        color: #FFFFFF;
+        letter-spacing: 0.04em;
+        -webkit-text-stroke-width: 6px;
+
+        background-color: color-mix(in srgb, var(--tape, var(--sticker-sky)) 90%, transparent);
+        background-image: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.35) 0 10px, transparent 10px 20px);
+        box-shadow: 0 2px 3px rgba(0, 0, 0, 0.12);
     }
 
     .UnderlineGray {
-        border-bottom: 2px solid gray;
+        width: 90%;
+        margin-inline: auto;
         margin-bottom: 10px;
-        padding-bottom: 5px;
+        padding-bottom: 6px;
+        border-bottom: 2px dashed #B9A984;
+        color: var(--ink-soft);
     }
 
-    .SignOutButton {
-        color: #0077C0;
-        background-color: blanchedalmond;
-        font-size: 1.5rem;
-        font-weight: bold;
-        padding: 5px 10px;
+    h1.UnderlineGray {
+        color: var(--ink);
+    }
+
+
+    /* —— Text Effects Section —— */
+	.OutlineBlue {
+		-webkit-text-stroke-width: 2px;
+		-webkit-text-stroke-color: var(--heading-outline);
+		paint-order: stroke fill;
+	}
+
+	.OutlineWhite {
+		-webkit-text-stroke-width: 3px;
+		-webkit-text-stroke-color: #FFFFFF;
+		paint-order: stroke fill;
+	}
+
+	.Stylized {
+		font-family: "Signika Variable", "Signika", "Georgia", "Garamond";
+	}
+
+    .MainDetail {
+        font-size: 1.1rem;
+    }
+
+    .SubDetail {
+        font-size: 0.9rem;
+        color: var(--ink-soft);
+    }
+
+    .VisuallyHidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+
+    /* —— Sticker Section —— */
+    /* Every sticker reads its fill from --sticker-fill (cream if nothing sets it). */
+    .Sticker,
+    .StickerMd,
+    .StickerSm,
+    .StickerBtn {
+        display: inline-block;
+        background-color: var(--sticker-fill, var(--sticker-cream));
+        color: var(--ink);
+        border-style: solid;
+        border-color: #FFFFFF;
     }
 
     .Sticker {
-        /* padding: 0 5px 15px 5px; */
-        display: inline-block;
-        border-radius: 25px;
-        border: 6px solid #ffffff;
-        box-shadow: 
-            0 0 0 2px #ffffff,           
-            0 4px 10px rgba(0, 0, 0, 0.3); 
+        border-radius: 22px;
+        border-width: 5px;
+        box-shadow:
+            0 0 0 1.5px rgba(0, 0, 0, 0.08),
+            0 4px 9px rgba(60, 40, 10, 0.28);
     }
 
     .StickerMd {
-        /* padding: 0 5px 15px 5px; */
-        display: inline-block;
-        border-radius: 25px;
-        border: 4px solid #ffffff;
-        box-shadow: 
-            0 0 0 2px #ffffff,           
-            0 4px 8px rgba(0, 0, 0, 0.2); 
+        border-radius: 20px;
+        border-width: 4px;
+        box-shadow:
+            0 0 0 1.5px rgba(0, 0, 0, 0.08),
+            0 4px 8px rgba(60, 40, 10, 0.22);
     }
 
     .StickerSm {
-        /* padding: 0 5px 15px 5px; */
-        display: inline-block;
-        border-radius: 25px;
-        border: 3px solid #ffffff;
-        box-shadow: 
-            0 0 0 1px #ffffff,           
-            0 2px 5px rgba(0, 0, 0, 0.1); 
-    }
-    
-    .StickerBtn {
-        display: inline-block;
-        border-radius: 50px;
-        border: 6px solid #ffffff;
-        box-shadow: 
-        0 0 0 2px #ffffff,           
-        0 4px 10px rgba(0, 0, 0, 0.3); 
+        border-radius: 16px;
+        border-width: 3px;
+        box-shadow:
+            0 0 0 1px rgba(0, 0, 0, 0.08),
+            0 2px 5px rgba(60, 40, 10, 0.15);
     }
 
-    
+    /* A slight, uneven tilt so stickers look placed by hand */
+    .Sticker:nth-child(4n + 1) { rotate: -0.5deg; }
+    .Sticker:nth-child(4n + 3) { rotate: 0.5deg; }
+
+    .StickerBtn {
+        border-radius: 50px;
+        border-width: 5px;
+        font-weight: bold;
+        cursor: pointer;
+        box-shadow:
+            0 0 0 1.5px rgba(0, 0, 0, 0.08),
+            0 4px 10px rgba(60, 40, 10, 0.3);
+        transition: transform 0.15s ease;
+    }
+
     .StickerBtn:hover {
         transform: rotate(-2deg) scale(1.05);
     }
-    
+
+    .StickerBtn:focus-visible {
+        outline: 3px solid #0096FF;
+        outline-offset: 3px;
+    }
+
+    .StickerBtn:disabled {
+        cursor: not-allowed;
+        filter: grayscale(0.7);
+        opacity: 0.6;
+        transform: none;
+    }
+
+    /* Colour classes, for any sticker a page wants to colour from the TSX */
+    .StickerCream  { --sticker-fill: var(--sticker-cream); }
+    .StickerButter { --sticker-fill: var(--sticker-butter); }
+    .StickerSky    { --sticker-fill: var(--sticker-sky); }
+    .StickerMint   { --sticker-fill: var(--sticker-mint); }
+    .StickerLilac  { --sticker-fill: var(--sticker-lilac); }
+    .StickerPeach  { --sticker-fill: var(--sticker-peach); }
+    .StickerPink   { --sticker-fill: var(--sticker-pink); }
+    .StickerRose   { --sticker-fill: var(--sticker-rose); }
+    .StickerLime   { --sticker-fill: var(--sticker-lime); }
+    .StickerTeal   { --sticker-fill: var(--sticker-teal); }
+
+    /* Default colour by role. Zero specificity, so page files win. */
+    :where(.ChoiceBubble)                             { --sticker-fill: var(--sticker-lilac); }   /* choices still to make */
+    :where(.DisplayBubble, .RaceBubble, .StickerMd)   { --sticker-fill: var(--sticker-cream); }   /* information */
+    :where(.LabelInputBox, .JournalBox)               { --sticker-fill: var(--sticker-sky); }     /* things you type in */
+
+
+    /* —— Forms & Inputs Section —— */
     .PageForm {
         display: flex;
         flex-direction: column;
         align-items: center;
         gap: 1rem;
-        /* width: fit-content; */
     }
-    
-    .CharacterImgBox {
-        width: 100px;
-        height: 100px;
-        border-radius: 50%;
-        align-content: center;
-    }
-
-    .AbilityBubbleBox {
-        align-items: stretch;
-    }
-
-    .AbilityDisplay tbody tr:nth-child(odd) {
-        background-color: rgba(0, 0, 0, 0.06);
-    }
-
-    .AbilityDisplay tbody tr:nth-child(even) {
-        background-color: rgba(0, 0, 0, 0.14);
-    }
-    
-    .AbilitySelectionBox {
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        gap: 1rem;
-    }
-
-    .AbilitySelect {
-        min-width: 150px;
-        min-height: 50px;
-    }
-
-    .AbilitySelect.selected {
-        background: #85a8ee;
-        color: white;        
-    }
-
-    .RolledInputBox {
-        padding: 5px 5px 15px 5px;
-        min-width: 125px;
-        display: flex;
-        flex-direction: column;
-        gap: 0.5rem;
-    }
-
-    .RollAbilitiesBtn {
-        padding: 5px 10px;
-    }
-
-    .RolledDiceBox {
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        gap: 0.25rem;
-    }
-
-    .RolledAbility {
-        font-size: 1.25rem;
-        font-weight: bold;
-    }
-
-    .RolledDice {
-        font-size: 0.9rem;
-        font-weight: bold;
-        text-align: center;
-        align-content: center;
-        min-width: 25px;
-        min-height: 25px;
-        border: 1px solid black;
-        border-radius: 5px;
-    }
-    .RolledDice.Kept {
-        color: white;
-        background: #6a96ee;
-    }
-    .RolledDice.Dropped {
-        color: black;
-        background: #ff7b7b;
-    }
-    .RolledDice.Unrolled {
-        background: #868686;
-    }
-
-    .RolledSelect {
-        padding-left: 5px;
-        width: 100%;
-        border: 1px solid black;
-        border-radius: 5px;
-    }
-    
-    /* .StatBubble {
-        min-width: 125px;
-    } */
 
     .PageLabel {
-		line-height: 1;
-		
-		/* margin: 25px 0px 1px 0px; */
-		padding: 15px 0px 2px 0px;
-
-		width: 100%;
 		display: block;
+		width: 100%;
+		padding: 12px 0 2px;
+		line-height: 1;
 		user-select: none;
     }
 
@@ -247,36 +225,83 @@
         font-weight: bold;
 	}
 
-    
-	.OutlineBlue {
-		-webkit-text-stroke-width: 2px;
-		-webkit-text-stroke-color: #0077C0;
-		paint-order: stroke fill;
-	}
-	.OutlineWhite {
-		-webkit-text-stroke-width: 2px;
-		-webkit-text-stroke-color: #ffffff;
-		paint-order: stroke fill;
-	}
-
-    
-	.Stylized {
-		font-family: "Signika", "Georgia", "Garamond";
-	}
-
-    
-	
 	.PageInput {
-        /* background-color: #ffffff; */
         padding-left: 5px;
-		border-bottom: 1px solid black;
-		/* border-radius: 3px; */
+		border-bottom: 2px solid rgba(42, 29, 8, 0.55);
+        background: transparent;
+        color: var(--ink);
 	}
-    /* .LabelInput:hover {
-        transform: rotate(-1deg) scale(1.02);
-    } */
+
+    .PageInput:focus {
+        outline: none;
+        border-bottom-color: var(--heading-outline);
+    }
 
 
+    /* —— Selects & Checkboxes Section —— */
+    select {
+        appearance: none;
+        max-width: 100%;
+        padding: 4px 30px 4px 10px;
+
+        border: 2px solid rgba(42, 29, 8, 0.55);
+        border-radius: 10px;
+        background-color: rgba(255, 255, 255, 0.7);
+        /* hand-drawn chevron, since appearance: none removes the browser's arrow */
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%232A1D08' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 10px center;
+
+        color: var(--ink);
+        font: inherit;
+        cursor: pointer;
+    }
+
+    select:hover {
+        border-color: var(--ink);
+        background-color: #FFFFFF;
+    }
+
+    select:focus-visible {
+        outline: 3px solid rgba(0, 150, 255, 0.4);
+        outline-offset: 1px;
+        border-color: var(--heading-outline);
+    }
+
+    select:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+    }
+
+    input[type="checkbox"],
+    input[type="radio"] {
+        width: 1.05em;
+        height: 1.05em;
+        accent-color: var(--heading-outline);
+        cursor: pointer;
+    }
+
+    input[type="checkbox"]:disabled,
+    input[type="radio"]:disabled {
+        cursor: not-allowed;
+    }
+
+    /* Choice rows highlight on hover, and the picked one reads as chosen */
+    .ChoiceOption {
+        border-radius: 8px;
+        transition: background-color 0.15s ease;
+    }
+
+    .ChoiceOption:hover {
+        background-color: rgba(255, 255, 255, 0.45);
+    }
+
+    .ChoiceOption:has(input:checked) {
+        font-weight: 600;
+    }
+
+
+    /* —— Shared Layout Section —— */
     .PageBlockRight {
         width: 100%;
         margin-top: 5%;
@@ -289,7 +314,6 @@
         width: 90%;
         margin-inline: auto;
     }
-
 
     .DisplayBox {
         width: 90%;
@@ -305,25 +329,48 @@
         width: 100%;
     }
 
+    /* Two-column grid of info stickers (Background, Race) */
+    .BackgroundGrid {
+        margin-top: 15px;
+
+        --grid-gap: 15px;
+        --min-cell: 125px;
+
+        display: grid;
+        grid-template-columns: repeat(
+            auto-fit,
+            minmax(min(100%, max(var(--min-cell), calc((100% - var(--grid-gap)) / 2))), 1fr)
+        );
+        gap: var(--grid-gap);
+    }
+
+    .BackgroundGrid > .DisplayBubble,
     .BackgroundGrid > .RaceBubble {
         box-sizing: border-box;
         width: auto;
         min-width: 0;
     }
 
+
+    /* —— Shared Bubble Section —— */
+    /* Info sticker used on Race, Spells, Equipment and the coin purse */
     .RaceBubble {
-        padding: 8px 14px;
-    }
-
-      
-    .BackgroundBubble {
-        padding: 8px 14px;
         width: 90%;
+        padding: 8px 14px;
     }
 
-    .DisplayBox > .DisplayBubble {
-        box-sizing: border-box;
-        width: 100%;
+    .DisplayBubble {
+        padding: 8px 8px;
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 0px;
+    }
+
+    .DisplayBubble h1,
+    .DisplayBubble h2 {
+        margin: 0;
+        padding: 0;
     }
 
     .ChoiceBubble {
@@ -332,7 +379,22 @@
         padding: 8px 14px;
         text-align: left;
     }
-    
+
+    .BackgroundText {
+        text-align: left;
+    }
+
+    .BackgroundText ul {
+        list-style: disc outside;
+        padding-left: 1.25rem;
+        margin: 0;
+    }
+
+    .FeatureName {
+        font-size: 1rem;
+        font-weight: bold;
+    }
+
     .FeatureList {
         text-align: left;
         margin: 0;
@@ -348,6 +410,44 @@
         margin: 0.4rem 0;
     }
 
+
+    /* —— Shared Choices Section (Background, Class, Equipment, Spells) —— */
+    .BackgroundChoiceGroup {
+        border: none;
+        padding: 0;
+        text-align: left;
+    }
+
+    .BackgroundChoiceGroup legend {
+        font-weight: bold;
+        padding: 0;
+    }
+
+    .ChoiceOption {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 4px 4px;
+        cursor: pointer;
+    }
+
+    .ChoiceOption input {
+        margin-top: 0.25em;
+        flex-shrink: 0;
+    }
+
+    .ChoiceRow {
+        position: relative;
+        padding-left: 1rem;
+    }
+
+    .ChoiceRow .ChoiceOption {
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+
+    /* —— Shared Spell Section (Race, Spells) —— */
     .SpellCard,
     .SpellOptionDetails {
         text-align: left;
@@ -366,25 +466,13 @@
         margin: 0.4rem 0;
     }
 
-    .ChoiceRow {
-        position: relative;
-        padding-left: 1rem;
-        /* padding-top: 4px; */
-    }
-
-    .ChoiceRow .ChoiceOption {
-        padding-left: 0;
-        padding-right: 0;
-    }
-
     .SpellOptionDetails summary {
         position: absolute;
         top: 0;
         left: 0;
-        /* padding: 4px 0; */
-        cursor: pointer;
     }
 
+    /* Used by Spells and Equipment to centre a column of info stickers */
     .ClassSpellDisplay {
         display: flex;
         flex-direction: column;
@@ -393,238 +481,18 @@
         width: 100%;
     }
 
-    /* .ClassSpellDisplay .RaceBubble {
-        margin-top: 1rem;
-    } */
 
-    
-    /* ---------- Equipment (left page) ---------- */
 
-    .StartingPicker {
-        max-height: 14rem;
-        overflow-y: auto;
-        margin: 4px 0 8px 1.5rem;
-        padding: 4px 8px;
-        border-left: 2px solid rgba(0, 0, 0, 0.25);
-        text-align: left;
-    }
+    /* —— Reduced Motion Section —— */
+    @media (prefers-reduced-motion: reduce) {
+        .StickerBtn,
+        .ChoiceOption {
+            transition: none;
+        }
 
-    .StartingPicker .SubDetail {
-        margin: 0 0 4px;
-    }
-
-    /* ---------- Equipment (right page) ---------- */
-    
-    .InventoryList {
-        width: 100%;
-        margin: 0;
-        padding: 0;
-        list-style: none;
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
-        text-align: left;
-    }
-
-    .InventoryRow {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        align-items: center;
-        gap: 4px 12px;
-        padding: 6px 10px;
-        border-left: 4px solid transparent;
-        border-radius: 8px;
-        background: rgba(0, 0, 0, 0.04);
-    }
-
-    .InventoryRow > span {
-        flex: 1 1 8rem;
-        min-width: 0;
-        overflow-wrap: anywhere;
-    }
-
-    .InventoryRow label {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        white-space: nowrap;
-        cursor: pointer;
-    }
-
-    .InventoryRow input[type="number"] {
-        width: 3.5rem;
-    }
-
-    .EquippedRow {
-        border-left-color: #2f7d4f;          
-        background: rgba(47, 125, 79, 0.14);
-        font-weight: bold;
-    }
-
-    .ItemStats p {
-        margin: 0.3rem 0;
-    }
-
-    .ItemStats ul {
-        margin: 0 0 0.3rem;
-        padding-left: 1.25rem;
-    }
-
-    .CoinPurse {
-        display: grid;
-        grid-template-columns: repeat(5, 1fr);  
-        gap: 6px;
-        width: 90%;
-        margin-bottom: 10px;
-    }
-
-    .CoinCell {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 2px;
-        padding: 4px 2px;
-        background: none;                 /* no tinted box any more */
-    }
-
-    .CoinDisc {
-        --coin-light: #ddd;               /* each coin overrides these three */
-        --coin-mid: #aaa;
-        --coin-dark: #777;
-
-        display: grid;
-        place-items: center;
-        width: 2.2rem;
-        aspect-ratio: 1;
-        border-radius: 50%;
-        font-size: 0.75rem;
-        font-weight: bold;
-        text-transform: uppercase;
-        color: var(--coin-dark);          /* the stamped-in look: a darker shade of the coin */
-        text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
-        background: radial-gradient(circle at 35% 30%, var(--coin-light), var(--coin-mid) 60%, var(--coin-dark));
-        border: 2px solid var(--coin-dark);
-        box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35), 0 1px 2px rgba(0, 0, 0, 0.35);
-    }
-
-    .CoinCount {
-        font-weight: bold;
-        font-size: 1.1rem;
-    }
-    .OutlineBlackSm {
-        -webkit-text-stroke-width: 2px;
-        -webkit-text-stroke-color: black;
-        paint-order: stroke fill;
-    }
-    
-
-    .CP .CoinDisc { --coin-light: #e9a477; --coin-mid: #b8693a; --coin-dark: #7a3f1c; }
-    .SP .CoinDisc { --coin-light: #f2f4f6; --coin-mid: #b5bcc4; --coin-dark: #6f7780; }
-    .EP .CoinDisc { --coin-light: #e9e4b8; --coin-mid: #c2b869; --coin-dark: #7d7430; }
-    .GP .CoinDisc { --coin-light: #ffe58a; --coin-mid: #e0b02c; --coin-dark: #8f6a0a; }
-    .PP .CoinDisc { --coin-light: #eef2f7; --coin-mid: #9fb0c4; --coin-dark: #58687d; }
-
-    .EmptyCoin .CoinDisc {
-        filter: grayscale(0.8);
-        opacity: 0.5;
-    }
-
-    .ArmorClassShield {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 2px;
-        margin-bottom: 10px;
-        text-align: center;
-    }
-
-    .ShieldSvg {
-        width: 6.5rem;
-        height: auto;
-        filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
-    }
-
-    .ShieldBody {
-        fill: #c9d3df;
-        stroke: #4a5668;
-        stroke-width: 5;
-        stroke-linejoin: round;
-    }
-
-    .ShieldRim {
-        fill: none;
-        stroke: rgba(255, 255, 255, 0.65);
-        stroke-width: 2;
-    }
-
-    .ShieldLabel {
-        font-size: 11px;
-        font-weight: bold;
-        letter-spacing: 0.2em;
-        fill: #4a5668;
-        text-anchor: middle;
-    }
-
-    .ShieldNumber {
-        font-size: 40px;
-        font-weight: bold;
-        fill: #1f2733;
-        text-anchor: middle;
-        dominant-baseline: central;
-    }
-
-    .ArmorClassSource {
-        margin: 0;
-        font-weight: bold;
-    }
-
-    .ArmorClassBreakdown {
-        margin: 0;
-        font-size: 0.85rem;
-        opacity: 0.8;
-    }
-
-    .ArmorClassWarnings {
-        margin: 4px 0 0;
-        padding-left: 1.1rem;
-        max-width: 100%;
-        font-size: 0.85rem;
-        text-align: left;
-    }
-
-    .JournalBox {
-        width: 90%;
-        padding: 0 5px 15px 5px;
-    }
-
-    .JournalTextArea {
-        box-sizing: border-box;
-        width: 100%;
-        padding: 8px;
-        /* font: inherit; */
-        text-align: left;
-        resize: vertical;
-    }
-
-    .RuledLines,
-    .PageInput.RuledLines {
-        --line-height: 1.75rem;
-        --line-color: rgba(0, 0, 0, 0.25);
-
-        line-height: var(--line-height);
-        padding: 0 8px;
-        border: none;
-        border-radius: 0;
-        background-color: transparent;
-        background-image: repeating-linear-gradient(
-            to bottom,
-            transparent 0,
-            transparent calc(var(--line-height) - 1px),
-            var(--line-color) calc(var(--line-height) - 1px),
-            var(--line-color) var(--line-height)
-        );
-        background-attachment: local;
+        .StickerBtn:hover {
+            transform: none;
+        }
     }
 
 }

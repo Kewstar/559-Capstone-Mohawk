@@ -1,6 +1,38 @@
 /* NavBar.css */
 
 @scope (.NavRoot) {
+
+    /* —— Tab Colours Section —— */
+    /* Each tab reads its colours from data-tab (set in NavBar.tsx).
+       --tab-fill: inactive tint, --tab-ink: inactive text, --tab-strong: active fill (white text). */
+    .NavigationButton {
+        --tab-fill:   var(--sticker-cream);
+        --tab-ink:    var(--ink);
+        --tab-strong: #2A6FAE;
+    }
+
+    /* Book modes (top tabs) */
+    [data-tab="newCharacter"]  { --tab-fill: var(--sticker-rose);   --tab-ink: #8E2620; --tab-strong: #B83A33; }
+    [data-tab="loadCharacter"] { --tab-fill: var(--sticker-sky);    --tab-ink: #1D4C80; --tab-strong: #2A6FAE; }
+    [data-tab="gmTools"]       { --tab-fill: var(--sticker-mint);   --tab-ink: #1F5E35; --tab-strong: #2F7A4B; }
+    [data-tab="userSettings"]  { --tab-fill: var(--sticker-butter); --tab-ink: #5A4208; --tab-strong: #8F6A0A; }
+
+    /* Page sections (bottom tabs). Each matches the washi tape colour on its page. */
+    [data-tab="new_character_core"]        { --tab-fill: var(--sticker-butter); --tab-ink: #5A4208; --tab-strong: #8F6A0A; }
+    [data-tab="new_character_class"]       { --tab-fill: var(--sticker-rose);   --tab-ink: #8E2620; --tab-strong: #B83A33; }
+    [data-tab="new_character_background"]  { --tab-fill: var(--sticker-mint);   --tab-ink: #1F5E35; --tab-strong: #2F7A4B; }
+    [data-tab="new_character_race"]        { --tab-fill: var(--sticker-peach);  --tab-ink: #7A3F12; --tab-strong: #A8561C; }
+    [data-tab="new_character_abilities"]   { --tab-fill: var(--sticker-sky);    --tab-ink: #1D4C80; --tab-strong: #2A6FAE; }
+    [data-tab="new_character_spells"]      { --tab-fill: var(--sticker-lilac);  --tab-ink: #4B2F86; --tab-strong: #6A4BB0; }
+    [data-tab="new_character_equipment"]   { --tab-fill: var(--sticker-lime);   --tab-ink: #3F5E14; --tab-strong: #5A7F22; }
+    [data-tab="new_character_journal"]     { --tab-fill: var(--sticker-pink);   --tab-ink: #8A2457; --tab-strong: #B03A72; }
+    [data-tab="new_character_create"]      { --tab-fill: var(--sticker-teal);   --tab-ink: #1C5B57; --tab-strong: #2A7F79; }
+    [data-tab="load_character_characters"] { --tab-fill: var(--sticker-sky);    --tab-ink: #1D4C80; --tab-strong: #2A6FAE; }
+    [data-tab="user_settings_settings"]    { --tab-fill: var(--sticker-butter); --tab-ink: #5A4208; --tab-strong: #8F6A0A; }
+    [data-tab="gm_tools_manage_parties"]   { --tab-fill: var(--sticker-mint);   --tab-ink: #1F5E35; --tab-strong: #2F7A4B; }
+
+
+    /* —— Layout Section —— */
     .BookAbove,
     .BookBelow {
         width: 100%;
@@ -13,116 +45,181 @@
         width: 100%;
         height: 100%;
         display: grid;
-        grid-template-columns: 1fr;   
-        /* border: 2px solid blue; */
+        grid-template-columns: 1fr;
     }
-    
+
     .NavBar.double {
-        grid-template-columns: 1fr 1fr; 
+        grid-template-columns: 1fr 1fr;
     }
-    
+
     .NavBar.single {
         display: flex;
-        justify-content: center;
-        align-items: stretch;
+        justify-content: flex-start;
     }
-    
-    .NavBar.single.above {
-        gap: 0.5rem;
-    }
-    
+
     .NavBar.single.above,
     .NavBar.single.below {
         width: 95%;
     }
-    
+
     .NavGroup {
         display: flex;
         justify-content: center;
-        align-items: stretch;
         width: 95%;
         margin: 0 auto;
         min-width: 0;
         overflow: hidden;
-        /* border: 1px solid yellow; */
     }
 
-    .NavBar.below .NavGroup,
-    .NavBar.single.below {
-        justify-content: flex-start;
-        
-        /* overflow-y: hidden;
-        -webkit-overflow-scrolling: touch;
-        scroll-snap-type: x proximity;
-        -webkit-mask-image: linear-gradient(to right, transparent, black 12px, black calc(100% - 12px), transparent);
-        mask-image: linear-gradient(to right, transparent, black 12px, black calc(100% - 12px), transparent); */
-        
-        
-        overflow-x: scroll;
-        overflow-y: hidden;
-        -webkit-overflow-scrolling: touch;
-        scroll-snap-type: x proximity;
-        /* -webkit-mask-image: linear-gradient(to right, transparent, black 12px, black calc(100% - 12px), transparent);
-                mask-image: linear-gradient(to right, transparent, black 12px, black calc(100% - 12px), transparent); */
+    /* Top tabs grow up from the page edge, bottom tabs hang down from it.
+       Only the flex rows the tabs sit in. The two-page grid must keep stretching
+       its halves to full height, or the tabs' % heights stop working. */
+    .NavBar.single.above,
+    .NavBar.above .NavGroup {
+        align-items: flex-end;
     }
-    
+
+    .NavBar.single.below,
+    .NavBar.below .NavGroup {
+        align-items: flex-start;
+    }
+
     .NavBar.below .NavGroup,
     .NavBar.single.below,
     .NavBar.above .NavGroup,
     .NavBar.single.above {
-        overflow-x: scroll;
-
-    }
-    
-    .NavBar.single.above {
         justify-content: flex-start;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        scroll-snap-type: x proximity;
+        scrollbar-width: none;            /* the wheel handler in NavBar.tsx scrolls them */
     }
 
-    /* .NavBar.below .NavGroup::-webkit-scrollbar,
-    .NavBar.single.below::-webkit-scrollbar {
-        height: 4px;
-    } */
+    .NavBar.below .NavGroup::-webkit-scrollbar,
+    .NavBar.single.below::-webkit-scrollbar,
+    .NavBar.above .NavGroup::-webkit-scrollbar,
+    .NavBar.single.above::-webkit-scrollbar {
+        display: none;
+    }
 
-    /* .NavBar.below .NavGroup::-webkit-scrollbar-thumb,
-    .NavBar.single.below::-webkit-scrollbar-thumb {
-        background: rgba(0, 0, 0, 0.2);
-        border-radius: 2px;
-    } */
 
+    /* —— Overflow Fade Section —— */
+    /* Fades whichever end of a tab row has tabs scrolled out of view.
+       data-overflow-* comes from NavScrollGroup.tsx. */
+    .NavGroup,
+    .NavBar.single {
+        --overflow-fade: 40px;
+    }
+
+    [data-overflow-start="true"] {
+        -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--overflow-fade));
+                mask-image: linear-gradient(to right, transparent, #000 var(--overflow-fade));
+    }
+
+    [data-overflow-end="true"] {
+        -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--overflow-fade)), transparent);
+                mask-image: linear-gradient(to right, #000 calc(100% - var(--overflow-fade)), transparent);
+    }
+
+    [data-overflow-start="true"][data-overflow-end="true"] {
+        -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--overflow-fade), #000 calc(100% - var(--overflow-fade)), transparent);
+                mask-image: linear-gradient(to right, transparent, #000 var(--overflow-fade), #000 calc(100% - var(--overflow-fade)), transparent);
+    }
+
+
+    /* —— Tab Section —— */
     .NavigationButton {
-        height: 100%;
-        border: 2px solid red;
-        background-color: white;
+        position: relative;
+        flex: 0 0 auto;
+        border: none;
+        background-color: var(--tab-fill);
+        color: var(--tab-ink);
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: height 0.15s ease, background-color 0.15s ease, color 0.15s ease;
     }
-    
+
+    .NavigationButton:focus-visible {
+        outline: 3px solid #0096FF;
+        outline-offset: 2px;
+    }
+
+    /* Top tabs: index tabs glued behind the top edge of the page */
     .NavigationButton.above,
     .EmptyNavigation.above {
-        min-width: 200px;
-        padding: 0.25rem;
-        border-radius: 10px 10px 0 0;
-        margin-right: 10px;
-        margin-left: 10px;
-    }
-    
-    .NavigationButton.below,
-    .EmptyNavigation.below {
-        min-width: 125px;
-        border-radius: 0 0 10px 10px;
-        flex: 0 0 auto;
-        scroll-snap-align: start;
-        margin-right: -10px;
-        padding: 2px 20px 2px;
+        min-width: 180px;
+        height: 75%;
+        margin: 0 8px;
+        padding: 0.25rem 1rem;
+        border-radius: 12px 12px 0 0;
     }
 
+    .NavigationButton.above {
+        box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.2);
+    }
+
+    .NavigationButton.above:hover {
+        height: 88%;
+    }
+
+    .NavigationButton.above.active {
+        height: 100%;
+        background-color: var(--tab-strong);
+        color: #FFFFFF;
+        /* darker strip where the tab is glued to the page */
+        box-shadow: inset 0 -10px 0 rgba(0, 0, 0, 0.18), 0 -2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Bottom tabs: hang below the page like sticky index tabs */
+    .NavigationButton.below,
+    .EmptyNavigation.below {
+        min-width: 110px;
+        height: 72%;
+        margin-right: -8px;
+        padding: 2px 18px;
+        border-radius: 0 0 10px 10px;
+        scroll-snap-align: start;
+    }
+
+    .NavigationButton.below {
+        font-size: 0.8rem;
+        box-shadow:
+            inset 0 6px 6px -4px rgba(0, 0, 0, 0.25),   /* shade where it tucks under the page */
+            0 3px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    .NavigationButton.below:hover {
+        height: 85%;
+    }
+
+    .NavigationButton.below.active {
+        height: 100%;
+        background-color: var(--tab-strong);
+        color: #FFFFFF;
+    }
+
+    /* Active and hovered tabs sit on top of their neighbours */
     .NavigationButton.active {
-        background-color: #2f6fed;
-        color: white;
-        border-color: #2f6fed;
         z-index: 998 !important;
     }
 
     .NavigationButton:hover {
         z-index: 999 !important;
+    }
+
+    .EmptyNavigation {
+        visibility: hidden;
+    }
+
+
+    /* —— Reduced Motion Section —— */
+    @media (prefers-reduced-motion: reduce) {
+        .NavigationButton {
+            transition: none;
+        }
     }
 
 }

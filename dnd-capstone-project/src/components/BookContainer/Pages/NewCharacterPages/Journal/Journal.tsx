@@ -1,4 +1,5 @@
 // Journal.tsx
+import './Journal.css';
 import { useId } from "react";
 import { NoFlip } from "@/components/BookContainer/Pages/hooks/NoFlip";
 import type { JournalField } from "@/components/BookContainer/types";

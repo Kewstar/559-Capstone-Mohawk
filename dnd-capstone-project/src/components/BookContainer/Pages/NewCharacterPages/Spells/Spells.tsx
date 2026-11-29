@@ -1,4 +1,5 @@
 // Spells.tsx
+import './Spells.css';
 import { formatSpellLevel, formatSpellSchool, type SpellDetails } from "@/data/dnd5e_2014/spells";
 import { useNewCharacterData } from "../useNewCharacterData";
 import { SpellBody, SpellCard } from "./SpellCard";

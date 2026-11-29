@@ -1,0 +1,35 @@
+/* Spells.css — styles for the SPELLS pages only. */
+@scope (.new_character_spells) {
+
+    :scope {
+        --tape: var(--sticker-lilac);
+    }
+
+    /* —— Sticker Colours —— */
+    .RaceBubble { --sticker-fill: var(--sticker-lilac); }   /* spell picks for each class / race */
+
+
+    /* —— Layout —— */
+    .ClassSpellDisplay {
+        gap: 15px;
+    }
+
+    .SpellClassSection {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        text-align: left;
+    }
+
+    /* Each spell reads as a small card inside the sticker */
+    .SpellCard {
+        padding: 4px 8px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.55);
+    }
+
+    .SpellCard + .SpellCard {
+        margin-top: 6px;
+    }
+
+}

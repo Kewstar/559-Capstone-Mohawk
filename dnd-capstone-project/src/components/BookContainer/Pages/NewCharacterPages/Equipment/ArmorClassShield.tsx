@@ -1,3 +1,5 @@
+// ArmorClassShield.tsx
+import './ArmorClassShield.css';
 import type { ArmorClassResult } from "../armorClassHelpers";
 
 

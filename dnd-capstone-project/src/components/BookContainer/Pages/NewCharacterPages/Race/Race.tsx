@@ -150,7 +150,7 @@ export function RaceBlockLeft() {
 
             <form className="PageForm" onSubmit={preventSubmit}>
 
-                <div className="RaceSelectBubble Sylized Sticker">
+                <div className="RaceSelectBubble Stylized Sticker">
                     <label htmlFor={raceSelectId}>Race: </label>
                     <select id={raceSelectId} value={race?.name ?? ""} onChange={handleRaceOnChange}>
                         <option value="">--</option>
@@ -159,7 +159,7 @@ export function RaceBlockLeft() {
                 </div>
 
                 { (race) && (raceDetails) && (raceDetails.subraces.length > 0) && <>
-                    <div className="RaceSelectBubble Sylized Sticker">
+                    <div className="RaceSelectBubble Stylized Sticker">
 
                         <label htmlFor={subraceSelectId}>Subrace: </label>
                         <select id={subraceSelectId} value={race.subraceId ?? ""} onChange={handleSubraceOnChange}>

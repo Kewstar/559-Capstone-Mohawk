@@ -1,0 +1,89 @@
+/* Equipment.css — styles for the EQUIPMENT pages only.
+ * The coin purse and AC shield have their own files: CoinPurse.css and ArmorClassShield.css.
+ */
+@scope (.new_character_equipment) {
+
+    :scope {
+        --tape: var(--sticker-lime);
+    }
+
+    /* —— Sticker Colours —— */
+    .RaceBubble { --sticker-fill: var(--sticker-lime); }    /* starting gear choices and item cards */
+
+
+    /* —— Starting Gear (left page) —— */
+    .StartingPicker {
+        max-height: 14rem;
+        overflow-y: auto;
+        margin: 4px 0 8px 1.5rem;
+        padding: 4px 8px;
+        border-left: 2px dashed rgba(0, 0, 0, 0.25);
+        text-align: left;
+    }
+
+    .StartingPicker .SubDetail {
+        margin: 0 0 4px;
+    }
+
+
+    /* —— Inventory (right page) —— */
+    .InventoryList {
+        width: 90%;
+        margin: 0 auto;
+        padding: 0;
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        text-align: left;
+    }
+
+    .InventoryRow {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 4px 12px;
+        padding: 6px 10px;
+        border-left: 4px solid transparent;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.6);
+        box-shadow: 0 1px 2px rgba(60, 40, 10, 0.15);
+    }
+
+    .InventoryRow > span {
+        flex: 1 1 8rem;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .InventoryRow label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+    .InventoryRow input[type="number"] {
+        width: 3.5rem;
+        border-bottom: 2px solid rgba(42, 29, 8, 0.55);
+        background: transparent;
+    }
+
+    .EquippedRow {
+        border-left-color: #2F7A4B;
+        background: rgba(47, 122, 75, 0.14);
+        font-weight: bold;
+    }
+
+    .ItemStats p {
+        margin: 0.3rem 0;
+    }
+
+    .ItemStats ul {
+        margin: 0 0 0.3rem;
+        padding-left: 1.25rem;
+    }
+
+}
