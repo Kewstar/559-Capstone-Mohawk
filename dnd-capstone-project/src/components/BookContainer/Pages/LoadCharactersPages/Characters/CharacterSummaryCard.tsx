@@ -1,7 +1,7 @@
 // CharacterSummaryCard.tsx
 import "./CharacterSummaryCard.css";
 import { describeSummaryDetails, NAMELESS_CHARACTER } from "./characterSummaryHelpers";
-import type { CharacterSummary } from "@shared/characterSummary/types";
+import type { CharacterSummary } from "@shared/character/summaryTypes";
 
 
 /** A party the character is in. */

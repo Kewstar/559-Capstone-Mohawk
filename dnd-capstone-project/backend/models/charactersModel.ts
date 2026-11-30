@@ -1,8 +1,8 @@
 // charactersModel.ts
-import type { CharacterPayload } from "@shared/characterPayload/types";
-import type { CharacterSummary } from "@shared/characterSummary/types"
 import type { SupabaseClient } from "@supabase/supabase-js";
-
+import type { CharacterPayload } from "@shared/character/payloadTypes";
+import type { CharacterSummary } from "@shared/character/summaryTypes";
+import type { CharacterFullData } from "@shared/character/fullDataTypes";
 
 
 
@@ -39,19 +39,102 @@ export async function postNewCharacter(supabase: SupabaseClient, payload: Charac
 export async function getUserCharactersSummary(supabase: SupabaseClient, userId: string) {
     return supabase 
         .from('characters')
-        .select( 
-            `id, name, status,` + 
-            `race_id, subrace_id,` + 
-            `background_id,` + 
-            `profile_picture_url, updated_at,` + 
-            `character_classes (` +
-                `position, class_id, subclass_id, level` + 
-            `)` 
-        )
+        .select(`
+            id, name, status, 
+            race_id, subrace_id, 
+            background_id,
+            profile_picture_url, updated_at, 
+            character_classes (
+                position, class_id, subclass_id, level 
+            ) 
+        `)
         .eq('user_id', userId)
         .order('updated_at', { ascending: false })
         .order('position', { referencedTable: 'character_classes' })
-        .returns<CharacterSummary[]>();
+        .overrideTypes<CharacterSummary[], { merge: false }>();
+}
+
+
+
+
+
+/**
+ * Retrieves one character with every child table it owns, for viewing a character.
+ *
+ * @remarks RLS decides who may read it: the owner, and members of the character's party.
+ *
+ * @param supabase The supabase client for the signed in user.
+ * @param characterId the character to load.
+ *
+ * @returns Supabase's `{ data, error }`. `data` is the character with its child rows nested,
+ *          or null when no character matched (or RLS hid it).
+ */
+export async function getSingleCharacterData(supabase: SupabaseClient, characterId: number) {
+    return supabase
+        .from('characters')
+        .select(`
+            id, status, name, alignment,
+            race_id, subrace_id, background_id,
+            player_name, pronouns, deity, age, height, weight, eyes, hair, skin,
+            appearance, backstory, allies, notes,
+            wealth_mode, gold_roll, copper_adjustment,
+            hp_use_average, current_hp,
+            profile_picture_url, updated_at,
+
+            character_ability_scores (
+                ability, base
+            ),
+
+            character_classes (
+                position, class_id, subclass_id, level, hit_dice_used,
+                character_class_proficiencies (
+                    choice_group, proficiency_id
+                ),
+                character_asi_choices (
+                    slot, mode, ability_1, ability_2
+                ),
+                character_spells (
+                    list, spell_id
+                )
+            ),
+
+            character_race_choices (
+                choice_key, option_value
+            ),
+            character_background_choices (
+                category, choice_text
+            ),
+
+            character_starting_picks (
+                pick_key, option
+            ),
+            character_starting_pick_items (
+                pick_key, part_index, pick_index, item_id
+            ),
+
+            character_inventory (
+                item_id, text, quantity
+            ),
+            character_equipped_items (
+                item_id, equipped_count
+            ),
+
+            character_spell_slots (
+                slot_type, slot_level, used
+            ),
+            character_conditions (
+                condition_id
+            )
+        `)
+        .eq('id', characterId)
+        .order('position',      { referencedTable: 'character_classes' })
+        .order('choice_group',  { referencedTable: 'character_classes.character_class_proficiencies' })
+        .order('slot',          { referencedTable: 'character_classes.character_asi_choices' })
+        .order('part_index',    { referencedTable: 'character_starting_pick_items' })
+        .order('pick_index',    { referencedTable: 'character_starting_pick_items' })
+        .order('slot_level',    { referencedTable: 'character_spell_slots' })
+        .maybeSingle()
+        .overrideTypes<CharacterFullData, { merge: false }>();
 }
 
 

@@ -1,4 +1,4 @@
-//#region TYPES
+// shared/character/rowTypes.ts
 import type { ASIChoice, SpellListKey } from "@/components/BookContainer/types";
 import type { AbilityKey } from "@/data/dnd5e_2014/abilities";
 

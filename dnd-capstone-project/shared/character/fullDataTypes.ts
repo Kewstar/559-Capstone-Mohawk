@@ -1,0 +1,77 @@
+// shared/character/fullDataTypes.ts
+import type {
+    AbilityScorePayload, 
+    ASIChoicePayload,
+    BackgroundChoicePayload,
+    CharacterRowPayload,
+    ClassPayload,
+    ClassProficiencyPayload,
+    ClassSpellPayload,
+    EquippedItemPayload,
+    InventoryPayload,
+    RaceChoicePayload,
+    StartingPickItemPayload,
+    StartingPickPayload,
+} from "./rowTypes";
+
+
+/** A `character_classes` row as loaded, with its child tables nested. */
+export type ClassFullData = Omit<ClassPayload, "proficiencies" | "asi_choices" | "spells"> & {
+    /** Hit dice spent since the last long rest. */
+    hit_dice_used: number;
+
+    character_class_proficiencies: ClassProficiencyPayload[];
+    character_asi_choices: ASIChoicePayload[];
+    character_spells: ClassSpellPayload[];
+};
+
+
+/** A `character_inventory` row as loaded. */
+export type InventoryFullData = InventoryPayload & {
+    /** Free text attached to the item, if any. */
+    text: string | null;
+};
+
+
+/** A row of `character_spell_slots`. */
+export interface SpellSlotFullData {
+    slot_type: string;
+    slot_level: number;
+    /** How many slots of this level are spent. */
+    used: number;
+}
+
+
+/** A row of `character_conditions`. */
+export interface ConditionFullData {
+    condition_id: string;
+}
+
+
+/**
+ * One character as returned by GET /characters/:id: the `characters` row,
+ * plus the columns the database fills in, with every child table nested.
+ *
+ * @remarks Keys of the nested arrays are table names, matching the select in `getSingleCharacterData`.
+ *          Change both together.
+ */
+export type CharacterFullData = CharacterRowPayload & {
+    id: number;
+    profile_picture_url: string | null;
+    updated_at: string;
+
+    character_ability_scores: AbilityScorePayload[];
+    character_classes: ClassFullData[];
+
+    character_race_choices: RaceChoicePayload[];
+    character_background_choices: BackgroundChoicePayload[];
+
+    character_starting_picks: StartingPickPayload[];
+    character_starting_pick_items: StartingPickItemPayload[];
+
+    character_inventory: InventoryFullData[];
+    character_equipped_items: EquippedItemPayload[];
+
+    character_spell_slots: SpellSlotFullData[];
+    character_conditions: ConditionFullData[];
+};

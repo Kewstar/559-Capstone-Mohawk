@@ -2,6 +2,7 @@
 import { createContext, useContext, useMemo, type Dispatch, type ReactNode, type SetStateAction } from 'react';    
 import type { BookMode } from "./types";
 import { NewCharacterProvider } from "./Pages/NewCharacterPages/NewCharacterContext";
+import { ViewCharacterProvider } from './Pages/ViewCharacterPages/ViewCharacterContext';
 
 
 /** The current BookMode. Provides a way for any page to change it. */

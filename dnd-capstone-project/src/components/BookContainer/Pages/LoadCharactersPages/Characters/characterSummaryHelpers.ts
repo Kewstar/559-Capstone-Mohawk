@@ -1,7 +1,7 @@
 // characterSummaryHelpers.ts
 import { getClass, isClassName } from "@/data/dnd5e_2014/classes";
 import { getRace, isRaceName } from "@/data/dnd5e_2014/races";
-import type { CharacterClassSummary, CharacterSummary } from "@shared/characterSummary/types";
+import type { CharacterClassSummary, CharacterSummary } from "@shared/character/summaryTypes";
 
 
 /** Shown when a character has no name. */

@@ -1,6 +1,6 @@
 // // constants.ts
 import type { CharacterBackground, SpellListKey } from "@/components/BookContainer/types";
-import type { BackgroundChoiceCategory } from "./types";
+import type { BackgroundChoiceCategory } from "../../../../../../shared/character/rowTypes";
 
 
 /** Each list of background choices, and the category it is stored under. */

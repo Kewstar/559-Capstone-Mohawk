@@ -1,6 +1,6 @@
 // Characters.tsx
 import './Characters.css'
-import type { CharacterSummary } from "@shared/characterSummary/types";
+import type { CharacterSummary } from "@shared/character/summaryTypes";
 import { NoFlip } from "../../hooks/NoFlip"
 import { CharacterSummaryCard } from "./CharacterSummaryCard";
 import { useBookMode } from "@/components/BookContainer/BookModeContextProvider";

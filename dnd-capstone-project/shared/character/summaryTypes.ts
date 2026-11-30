@@ -1,4 +1,4 @@
-// shared/characterSummary/types.ts
+// shared/character/SummaryTypes.ts
 
 /** One class in a character summary. */
 export interface CharacterClassSummary {

@@ -1,7 +1,7 @@
 // useCharacterList.ts
 import { useEffect, useState } from "react";
 import { authFetch } from "@/lib/api";
-import type { CharacterSummary } from "@shared/characterSummary/types";
+import type { CharacterSummary } from "@shared/character/summaryTypes";
 
 
 const LOAD_ERROR = "ERROR: Could Not Load Characters.";
@@ -35,7 +35,7 @@ async function readErrorMessage(res: Response, fallback: string): Promise<string
 
 
 /**
- * Loads the signed-in user's character summaries from GET /characters/allCharactersSummary, and deletes characters.
+ * Loads the signed-in user's character summaries from GET /characters/, and deletes characters.
  *
  * @returns an object containing the following:
  *      - `characters`: the summaries, most recently updated first.
@@ -63,7 +63,7 @@ export function useCharacterList() {
             setError(null);
 
             try {
-                const res = await authFetch("/characters/allCharactersSummary", { signal: controller.signal });
+                const res = await authFetch("/characters", { signal: controller.signal });
 
                 if (!res.ok) {
                     setError(await readErrorMessage(res, LOAD_ERROR));
