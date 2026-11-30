@@ -6,7 +6,7 @@ import { NoFlip } from "@/components/BookContainer/Pages/hooks/NoFlip";
 import { BACKGROUND_LIST, getBackground, isBackgroundName } from "@/data/dnd5e_2014/backgrounds";
 import type { BackgroundDetails } from "@/data/dnd5e_2014/backgrounds";
 import type { ProficiencyRef, StartingEquipmentItem } from "@/data/dnd5e_2014/classes";
-import { useNewCharacterData } from "../useNewCharacterData";
+import { useNewCharacterData } from "../NewCharacterContext";
 import { preventSubmit, renderParagraph } from "../../HTMLRenderHelpers";
 import type { BackgroundChoiceKey } from "@/components/BookContainer/types";
 import { getChoiceOptionTexts, getChoiceLimit } from "./backgroundHelpers";

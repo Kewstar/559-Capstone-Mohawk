@@ -1,7 +1,7 @@
 // Equipment.tsx
 import './Equipment.css';
 import { findItem, getItemsInCategory, type ItemDetails } from "@/data/dnd5e_2014/inventory/equipment";
-import { useNewCharacterData } from "../useNewCharacterData";
+import { useNewCharacterData } from "../NewCharacterContext";
 import { describeOption, getSelectedOption, getStartingChoices, isOptionAvailable, type StartingChoiceRef } from "../choiceHelpers";
 import type { StartingOption, StartingPart } from "@/data/dnd5e_2014/classes";
 import { NoFlip } from "../../hooks/NoFlip";

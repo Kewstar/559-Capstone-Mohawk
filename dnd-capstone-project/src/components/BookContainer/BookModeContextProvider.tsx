@@ -1,13 +1,17 @@
 // BookModeContextProvider.tsx
 import { createContext, useContext, useMemo, type Dispatch, type ReactNode, type SetStateAction } from 'react';    
 import type { BookMode } from "./types";
-import { NewCharacterProvider } from "./Pages/NewCharacterPages/useNewCharacterData";
+import { NewCharacterProvider } from "./Pages/NewCharacterPages/NewCharacterContext";
 
 
 /** The current BookMode. Provides a way for any page to change it. */
 interface BookModeContextValue {
     bookMode: BookMode;
-    setBookMode: Dispatch<SetStateAction<BookMode>>
+    setBookMode: Dispatch<SetStateAction<BookMode>>;
+    /** The character being viewed, or null when none is selected. */
+    viewedCharacterId: number | null;
+    /** Selects a character and switches the book to view mode in one step. */
+    openCharacter: (characterId: number) => void;
 }
 
 const BookModeContext = createContext<BookModeContextValue | null>(null);
@@ -57,6 +61,9 @@ function renderModeProvider(bookMode: BookMode, children: ReactNode) {
     switch (bookMode) {
         case "newCharacter":
             return <NewCharacterProvider>{children}</NewCharacterProvider>;
+
+        case "viewCharacter":
+            return <ViewCharacterProvider>{children}</ViewCharacterProvider>;
 
         default:
             return <>{children}</>;

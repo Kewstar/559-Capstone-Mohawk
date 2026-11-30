@@ -5,7 +5,7 @@ import { useId } from "react"
 import { NoFlip } from "../../hooks/NoFlip"
 import { getRace, isRaceName, RACE_LIST, type RaceDetails, type SubraceDetails } from "@/data/dnd5e_2014/races"
 import type { RaceChoice, RacialBonusLine, TraitView } from "@/components/BookContainer/types";
-import { useNewCharacterData } from "../useNewCharacterData";
+import { useNewCharacterData } from "../NewCharacterContext";
 import { preventSubmit, renderParagraph, renderSpellCard } from "../../HTMLRenderHelpers";
 import { getKnownLanguages, getPickedLabels, getPickedSpells, getRaceChoices, getRacialAbilityBonus, getRacialBonusLines, getSelectedSubrace, getTraitViews, isSubraceMissing } from "./raceHelpers";
 import { getLanguage, type LanguageIndex } from "@/data/dnd5e_2014/languages";

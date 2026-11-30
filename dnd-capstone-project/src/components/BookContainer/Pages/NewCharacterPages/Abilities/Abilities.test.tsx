@@ -2,7 +2,7 @@
 
 // JSX Imports 
 import { AbilitiesBlockLeft, AbilitiesBlockRight } from "./Abilities";
-import { NewCharacterProvider } from "../useNewCharacterData";
+import { NewCharacterProvider } from "../NewCharacterContext";
 import { ABILITY_DEFAULT_VALUE } from "@/data/dnd5e_2014/abilities";
 import { ABILITY_INPUT_MIN, ABILITY_INPUT_MAX } from "../constants";
 

@@ -11,9 +11,9 @@ import { useBookDimensions } from './hooks/useBookDimensions';
 import { useTabSplit } from './Navbar/hooks/useTabSplit';
 import { BookModeContextProvider } from './BookModeContextProvider';
 
-import type {  /* PageFlipStateEvent, PageFlipInitEvent, OrientationChangeEvent, */ BookMode, NavigationSection } from './types';
+import type {  /* PageFlipStateEvent, PageFlipInitEvent, OrientationChangeEvent, */ NavigationSection } from './types';
 import { NavBar } from './Navbar/NavBar';
-import type { NavButton, PageConfig } from './Navbar/types';
+import type { NavButton, NavigatableBookModes, PageConfig } from './Navbar/types';
 import { NAVIGATION_CONFIG } from './Navbar/NavBarConfig';
 import { useRef } from 'react';
 
@@ -75,7 +75,7 @@ function BookContainer() {
     const startPage = tabs.find(isActiveTab)?.pgIndex ?? 0;
 
 
-    const aboveButtons: NavButton[] = (Object.entries(NAVIGATION_CONFIG) as [BookMode, PageConfig][])
+    const aboveButtons: NavButton[] = (Object.entries(NAVIGATION_CONFIG) as [NavigatableBookModes, PageConfig][])
         .map(([key, config]) => ({
             key,
             label: config.label,

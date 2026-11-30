@@ -1,7 +1,7 @@
 // Abilities.tsx
 import './Abilities.css';
 import { NoFlip } from "@/components/BookContainer/Pages/hooks/NoFlip"
-import { useNewCharacterData } from "../useNewCharacterData"
+import { useNewCharacterData } from "../NewCharacterContext"
 import type { DieResult, RolledAbilityResult, AbilityAssignments, AbilitiesWithCalcFields } from "@/components/BookContainer/types";
 import { useState } from "react";
 import { ABILITY_INPUT_MAX, ABILITY_INPUT_MIN } from "../constants";

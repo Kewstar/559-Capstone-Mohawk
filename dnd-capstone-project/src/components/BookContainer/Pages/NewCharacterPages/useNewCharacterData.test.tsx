@@ -1,5 +1,5 @@
 // useNewCharacterData.test.tsx
-import { NewCharacterProvider, useNewCharacterData } from "./useNewCharacterData";
+import { NewCharacterProvider, useNewCharacterData } from "./NewCharacterContext";
 import {
     ABILITY_ABSOLUTE_MAX_VALUE,
     ABILITY_ABSOLUTE_MIN_VALUE,

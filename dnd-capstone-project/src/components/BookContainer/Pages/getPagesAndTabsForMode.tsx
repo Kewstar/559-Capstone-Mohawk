@@ -1,4 +1,4 @@
-// PagesLoader.tsx
+// getPagesAndTabsForMode.tsx
 // import { pagesAndTabsBuilder } from "./PagesAndTabsBuilder";
 import type { BookMode } from "../types";
 
@@ -10,6 +10,7 @@ import { GM_TOOLS_SECTIONS } from "./GMToolsPages/GmToolsPages";
 import { Page } from "./Page";
 import type { PageSection, NavigationSection } from "../types";
 import type { ReactElement } from "react";
+import { VIEW_CHARACTER_SECTIONS } from "./ViewCharacterPages/ViewCharacterPages";
 
 
 
@@ -37,6 +38,9 @@ export function getPagesAndTabsForMode(
 
         case "loadCharacter":
             return pagesAndTabsBuilder(LOAD_CHARACTER_SECTIONS, singlePageFlag);
+
+        case "viewCharacter":
+            return pagesAndTabsBuilder(VIEW_CHARACTER_SECTIONS, singlePageFlag);
 
         case "userSettings":
             return pagesAndTabsBuilder(USER_PROFILE_SECTIONS, singlePageFlag);

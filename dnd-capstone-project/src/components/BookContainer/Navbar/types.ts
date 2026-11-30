@@ -1,4 +1,10 @@
-// types.ts 
+// Navbar/types.ts
+import type { BookMode } from "../types";
+
+
+export type NavigatableBookModes = Exclude<BookMode, "viewCharacter">;
+
+
 export interface NavButton {
     key: string;
     label: string;

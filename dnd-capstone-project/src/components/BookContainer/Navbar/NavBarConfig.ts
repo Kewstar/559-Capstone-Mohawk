@@ -1,9 +1,8 @@
-// NavBarConfig.js
-import type { BookMode } from "../types";
-import type { PageConfig } from "./types";
+// NavBarConfig.ts
+import type { NavigatableBookModes, PageConfig } from "./types";
 
 
-export const NAVIGATION_CONFIG: Record<BookMode, PageConfig> = {
+export const NAVIGATION_CONFIG: Record<NavigatableBookModes, PageConfig> = {
     newCharacter: {
         label: 'NEW CHARACTER',
         role: 'player',

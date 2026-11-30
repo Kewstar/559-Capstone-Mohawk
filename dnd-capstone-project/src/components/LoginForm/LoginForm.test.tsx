@@ -28,18 +28,18 @@ vi.stubGlobal('fetch', mockFetch);
 
 //#region —— SignInForm Helpers ——
 interface SignInFormData {
-    usernameOrEmail:    string;
+    Email:    string;
     password:           string;
 };
 const defaultSignInData: SignInFormData = {
-    usernameOrEmail:    'TestUser123',
+    Email:    'TestUser123',
     password:           'Password1!',
 };
 
 async function fillSignInForm(data: Partial<SignInFormData> = {}) {
-    const { usernameOrEmail, password } = { ...defaultSignInData, ...data };
+    const { Email: email, password } = { ...defaultSignInData, ...data };
 
-    await userEvent.type(screen.getByLabelText('Username / Email'), usernameOrEmail);
+    await userEvent.type(screen.getByLabelText('Email'), email);
     await userEvent.type(screen.getByLabelText('Password'), password);
 };
 
@@ -111,10 +111,10 @@ async function submitSignUpForm() {
 describe("LoginForm.tsx Test Cases", () => {
 
     describe("SignInForm.tsx Test Cases", () => {
-        test("Determine if username/email & password input fields exist", () => {
+        test("Determine if email & password input fields exist", () => {
             render(<LoginForm />);
     
-            expect(screen.getByLabelText('Username / Email')).toBeInTheDocument();        
+            expect(screen.getByLabelText('Email')).toBeInTheDocument();        
             expect(screen.getByLabelText('Password')).toBeInTheDocument();        
         });
 
@@ -130,7 +130,7 @@ describe("LoginForm.tsx Test Cases", () => {
             render(<LoginForm />);
 
             // Act: fill with a valid email (skips the /getEmail lookup)
-            await fillSignInForm({ usernameOrEmail: 'testuser@example.com' });
+            await fillSignInForm({ Email: 'testuser@example.com' });
             await submitSignInForm();
 
             // Assert: Supabase was called with the email directly
@@ -146,43 +146,6 @@ describe("LoginForm.tsx Test Cases", () => {
         });
 
 
-        test("Successfully log in with a username (fetches email first)", async () => {
-            // Arrange: /getEmail resolves the username → email
-            mockFetch.mockResolvedValueOnce({
-                json: async () => 'testuser@example.com',
-                ok: true,
-                status: 200,
-            });
-
-            // Arrange: Supabase then signs in with that email
-            mockSignInWithPassword.mockResolvedValueOnce({
-                data: { user: { id: 'user-123', email: 'testuser@example.com' }, session: {} },
-                error: null,
-            });
-
-            render(<LoginForm />);
-
-            // Act: fill with a username (triggers the /getEmail fetch)
-            await fillSignInForm({ usernameOrEmail: 'TestUser123' });
-            await submitSignInForm();
-
-            // Assert: /getEmail was called with the correct username
-            await waitFor(() => {
-                expect(mockFetch).toHaveBeenCalledWith(
-                    `${API_URL}/getEmail?username=TestUser123`
-                );
-            });
-
-            // Assert: Supabase used the resolved email
-            expect(mockSignInWithPassword).toHaveBeenCalledWith({
-                email: 'testuser@example.com',
-                password: defaultSignInData.password,
-            });
-
-            // expect(mockNavigate).toHaveBeenCalledWith('/home');
-        });
-
-
         test("Does NOT submit if usernameOrEmail and password do not match a registered user", async () => {
             // Arrange: Supabase returns an auth error (wrong credentials)
             mockSignInWithPassword.mockResolvedValueOnce({
@@ -192,7 +155,7 @@ describe("LoginForm.tsx Test Cases", () => {
 
             render(<LoginForm />);
 
-            await fillSignInForm({ usernameOrEmail: 'testuser@example.com', password: 'WrongPassword!' });
+            await fillSignInForm({ Email: 'testuser@example.com', password: 'WrongPassword!' });
             await submitSignInForm();
 
             // Assert: Supabase was called but navigation did NOT happen
@@ -202,24 +165,27 @@ describe("LoginForm.tsx Test Cases", () => {
             // expect(mockNavigate).not.toHaveBeenCalled();
         });
 
-        test("Does NOT submit if user does not exist", async () => {
-            // Arrange: /getEmail returns a 400 (username not found), 
-            // signInWithPassword should never be reached
-            mockFetch.mockResolvedValueOnce({
-                json: async () => ({ message: 'ERROR: User not found' }),
-                ok: false,
-                status: 400,
+        test("Does NOT sign in if the email is not registered", async () => {
+            // Arrange: Supabase rejects an email it has no account for
+            mockSignInWithPassword.mockResolvedValueOnce({
+                data: { user: null, session: null },
+                error: { message: 'Invalid login credentials' },
             });
 
             render(<LoginForm />);
 
-            // Use a username so the /getEmail path is exercised
-            await fillSignInForm({ usernameOrEmail: 'GhostUser999' });
+            // Act: sign in with a well-formed email that isn't registered
+            await fillSignInForm({ Email: 'ghostuser999@example.com' });
             await submitSignInForm();
 
+            // Assert: Supabase was asked once, with the unregistered email
             await waitFor(() => {
-                expect(mockFetch).toHaveBeenCalled();
+                expect(mockSignInWithPassword).toHaveBeenCalledWith({
+                    email: 'ghostuser999@example.com',
+                    password: defaultSignInData.password,
+                });
             });
+            expect(mockSignInWithPassword).toHaveBeenCalledTimes(1);
             // expect(mockNavigate).not.toHaveBeenCalled();
         });
 

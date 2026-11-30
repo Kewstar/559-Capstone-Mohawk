@@ -1,4 +1,4 @@
-// types.ts 
+// BookContainer/types.ts 
 import type { AbilityKey } from "@/data/dnd5e_2014/abilities";
 import type { ReactNode } from "react";
 import type { ClassName } from "@/data/dnd5e_2014/classes";
@@ -9,6 +9,7 @@ import type { RaceName, RaceTrait } from "@/data/dnd5e_2014/races";
 export type BookMode = 
     'newCharacter'  |
     'loadCharacter' |
+    'viewCharacter' |
     'userSettings'  |
     'gmTools'; 
 

@@ -1,7 +1,7 @@
 // CreateCharacter.tsx
 import './CreateCharacter.css'
 import { NoFlip } from "../../hooks/NoFlip";
-import { useNewCharacterData } from "../useNewCharacterData";
+import { useNewCharacterData } from "../NewCharacterContext";
 import { describeBuild } from "./createCharacterHelpers";
 import type { ChecklistItem } from "./createCharacterHelpers";
 import type { FormEvent } from "react";

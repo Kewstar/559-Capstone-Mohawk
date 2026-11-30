@@ -1,10 +1,4 @@
-// // types.ts
-// export interface PageEntry {
-//     key: string,
-//     pgIndex: number,
-//     label: string
-// }
-
+// Pages/types.ts 
 export type NewCharacterPageId = 
     'new_character_core'        | 
     'new_character_class'       | 
@@ -16,7 +10,15 @@ export type NewCharacterPageId =
     'new_character_journal'     |
     'new_character_create';
 
-export type LoadCharacterPageId = 
+
+    export type LoadCharacterPageId = 
     'load_character_characters';
 
-// export type NewCharacterConfig = Record<NewCharacterPageId, PageEntry>;
+
+    export type ViewCharacterPageId = 
+    'view_character_attributes' |
+    'view_character_inventory'  |
+    'view_character_spells'     |
+    'view_character_features'   |
+    'view_character_biography'  |
+    'view_character_journal';

@@ -1,7 +1,7 @@
 // Race.test.tsx
 // Frontend tests: Race page selection, and the single race constraint.
 import { RaceBlockLeft, RaceBlockRight } from "./Race";
-import { NewCharacterProvider, useNewCharacterData } from "../useNewCharacterData";
+import { NewCharacterProvider, useNewCharacterData } from "../NewCharacterContext";
 import { RACE_LIST } from "@/data/dnd5e_2014/races";
 
 import type { ReactNode } from "react";

@@ -2,7 +2,7 @@
 import "./Core.css";
 import { NoFlip } from "../../hooks/NoFlip";
 import type { IdentityField } from "@/components/BookContainer/types";
-import { useNewCharacterData } from "../useNewCharacterData";
+import { useNewCharacterData } from "../NewCharacterContext";
 import { preventSubmit } from "../../HTMLRenderHelpers";
 
 /** How many of the grid's six columns a field takes: 2 is a third of a row, 3 a half, 6 the whole row. */

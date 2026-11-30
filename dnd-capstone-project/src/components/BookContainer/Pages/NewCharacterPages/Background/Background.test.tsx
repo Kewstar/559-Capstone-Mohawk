@@ -1,7 +1,7 @@
 // Background.test.tsx
 // Frontend tests: Background page selection, and the single background constraint.
 import { BackgroundBlockLeft, BackgroundBlockRight } from "./Background";
-import { NewCharacterProvider, useNewCharacterData } from "../useNewCharacterData";
+import { NewCharacterProvider, useNewCharacterData } from "../NewCharacterContext";
 import { getChoiceOptionTexts } from "./backgroundHelpers";
 import { BACKGROUND_LIST, getBackground } from "@/data/dnd5e_2014/backgrounds";
 

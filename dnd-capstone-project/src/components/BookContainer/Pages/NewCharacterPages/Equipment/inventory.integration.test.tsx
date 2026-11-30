@@ -1,6 +1,6 @@
 // inventory.integration.test.tsx
 // Integration tests: inventory constraints through the shared character state.
-import { NewCharacterProvider, useNewCharacterData } from "../useNewCharacterData";
+import { NewCharacterProvider, useNewCharacterData } from "../NewCharacterContext";
 import type { InventoryStack } from "./equipmentHelpers";
 
 import { act, renderHook } from "@testing-library/react";

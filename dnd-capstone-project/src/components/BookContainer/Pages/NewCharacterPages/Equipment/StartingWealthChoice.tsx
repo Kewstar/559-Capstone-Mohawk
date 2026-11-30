@@ -1,6 +1,6 @@
 import { CLASS_STARTING_WEALTH, STARTING_WEALTH_DIE } from "@/data/dnd5e_2014/classes/startingWealth";
 import { getAverageClassGold, getGoldRollRange } from "../wealthHelpers";
-import { useNewCharacterData } from "../useNewCharacterData";
+import { useNewCharacterData } from "../NewCharacterContext";
 
 
 /** Lets the first class take starting gold instead of its starting equipment. */

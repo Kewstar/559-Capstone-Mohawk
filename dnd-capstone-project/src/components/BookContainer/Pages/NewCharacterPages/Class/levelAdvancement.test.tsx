@@ -2,7 +2,7 @@
 // Integration tests: level advancement through the shared character state, and through the Class page.
 import { ClassBlockLeft } from "./Class";
 import { CalculateMaxHP } from "./classHelpers";
-import { NewCharacterProvider, useNewCharacterData } from "../useNewCharacterData";
+import { NewCharacterProvider, useNewCharacterData } from "../NewCharacterContext";
 
 import type { ReactNode } from "react";
 import { act, render, renderHook, screen } from "@testing-library/react";

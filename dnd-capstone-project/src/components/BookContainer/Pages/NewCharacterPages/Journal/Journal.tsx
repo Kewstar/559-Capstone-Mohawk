@@ -3,7 +3,7 @@ import './Journal.css';
 import { useId } from "react";
 import { NoFlip } from "@/components/BookContainer/Pages/hooks/NoFlip";
 import type { JournalField } from "@/components/BookContainer/types";
-import { useNewCharacterData } from "../useNewCharacterData";
+import { useNewCharacterData } from "../NewCharacterContext";
 import { preventSubmit } from "../../HTMLRenderHelpers";
 
 type JournalTextAreaProps = {

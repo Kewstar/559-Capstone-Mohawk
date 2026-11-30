@@ -2,7 +2,7 @@
 // Integration tests: spellbook management through the shared character state, and through the Class + Spells pages.
 import { SpellsBlockLeft, SpellsBlockRight } from "./Spells";
 import { ClassBlockLeft } from "../Class/Class";
-import { NewCharacterProvider, useNewCharacterData } from "../useNewCharacterData";
+import { NewCharacterProvider, useNewCharacterData } from "../NewCharacterContext";
 
 import type { ReactNode } from "react";
 import { act, render, renderHook, screen, within } from "@testing-library/react";
