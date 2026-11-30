@@ -25,3 +25,32 @@ export async function authFetch(path: string, init: RequestInit = {}) {
         },
     });
 }
+
+
+
+
+
+/**
+ * Reads the error message from a failed response, if the backend sent one.
+ *
+ * @param res the failed response.
+ * @param fallback the message to use when there isn't one.
+ *
+ * @returns the message.
+ */
+export async function readErrorMessage(res: Response, fallback: string): Promise<string> {
+    try {
+        const body: unknown = await res.json();
+
+        if ( (body) && (typeof body === "object") && 
+            ("message" in body) && (typeof body.message === "string") 
+        ) {
+            return body.message;
+        }
+    } 
+    catch {
+        // not JSON: use the fallback
+    }
+
+    return fallback;
+}

@@ -6,34 +6,30 @@ import { CharacterSummaryCard } from "./CharacterSummaryCard";
 import { useBookMode } from "@/components/BookContainer/BookModeContextProvider";
 import { NAMELESS_CHARACTER } from "./characterSummaryHelpers";
 import { useCharacterList } from './useCharacterList';
-
-
-export function CharacterBlockLeft() {
-    return <>
-        <h1>CHARACTER</h1>
-        <p>LEFT SIDE CHARACTER</p>
-    </>
-}
+import { useOpenCharacter } from './useOpenCharacter';
 
 
 
- 
 /**
  * Lists the signed-in user's characters as summary cards, with view and delete actions.
  */
-export function CharacterBlockRight() {
+export function CharacterBlockLeft() {
     const { characters, isLoading, error, reload, deleteCharacter } = useCharacterList();
+    const { openingCharacterId, openError, openCharacter } = useOpenCharacter();
     const { setBookMode } = useBookMode();
  
- 
+
+    /** True while any character is loading. False when null. Allows other VIEW buttons to wait. */
+    const isOpeningAnyCharacter: boolean = (openingCharacterId !== null);
+
+    
     /**
      * Opens a character's page.
      *
      * @param characterId the character to open.
      */
     function handleView(characterId: number) {
-        // TODO: open the character page once GET /characters/:id exists.
-        console.log("View character", characterId);
+        openCharacter(characterId);
     }
  
  
@@ -71,12 +67,16 @@ export function CharacterBlockRight() {
      * @returns a list item holding the card.
      */
     function renderCharacterCard(characterSummary: CharacterSummary) {
+        const isOpeningThisCharacter: boolean = (characterSummary.id === openingCharacterId);
+        
         return (
             <li key={characterSummary.id}>
                 <CharacterSummaryCard 
                     summary={characterSummary} 
                     onView={handleView} 
                     onDelete={handleDelete} 
+                    isOpening={isOpeningAnyCharacter}
+                    isViewDisabled={isOpeningAnyCharacter && !isOpeningThisCharacter}
                 />
             </li>
         );
@@ -116,8 +116,22 @@ export function CharacterBlockRight() {
             </div>
         }
         
-        {/* <div className="CharacterDisplay"> */}
+        {openError && 
+            <div role="alert">
+                <p>{openError}</p>
+            </div>
+        }
+
         {renderContent()}
-        {/* </div> */}
+        
     </NoFlip>;
+}
+
+
+
+export function CharacterBlockRight() {
+    return <>
+        <h1>CHARACTER</h1>
+        <p>RIGHT SIDE CHARACTER</p>
+    </>
 }

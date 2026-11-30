@@ -106,14 +106,14 @@ export async function getSingleCharacterData(supabase: SupabaseClient, character
             ),
 
             character_starting_picks (
-                pick_key, option
-            ),
-            character_starting_pick_items (
-                pick_key, part_index, pick_index, item_id
+                pick_key, option,
+                character_starting_pick_items (
+                    part_index, pick_index, item_id
+                )
             ),
 
             character_inventory (
-                item_id, text, quantity
+                item_id, quantity
             ),
             character_equipped_items (
                 item_id, equipped_count
@@ -130,8 +130,8 @@ export async function getSingleCharacterData(supabase: SupabaseClient, character
         .order('position',      { referencedTable: 'character_classes' })
         .order('choice_group',  { referencedTable: 'character_classes.character_class_proficiencies' })
         .order('slot',          { referencedTable: 'character_classes.character_asi_choices' })
-        .order('part_index',    { referencedTable: 'character_starting_pick_items' })
-        .order('pick_index',    { referencedTable: 'character_starting_pick_items' })
+        .order('part_index',    { referencedTable: 'character_starting_picks.character_starting_pick_items' })
+        .order('pick_index',    { referencedTable: 'character_starting_picks.character_starting_pick_items' })
         .order('slot_level',    { referencedTable: 'character_spell_slots' })
         .maybeSingle()
         .overrideTypes<CharacterFullData, { merge: false }>();

@@ -42,9 +42,6 @@ function BookContainer() {
         maxPageHeight: 1200,
         reservedHeight: NAV_ABOVE_HEIGHT + NAV_BELOW_HEIGHT,
     });
-
-    console.log("width: ", width);
-    console.log("height: ", height);
     
     
     /** One page or two is decided by the hook, not by react-pageflip's events. */

@@ -1,6 +1,6 @@
 // useCharacterList.ts
 import { useEffect, useState } from "react";
-import { authFetch } from "@/lib/api";
+import { authFetch, readErrorMessage } from "@/lib/api";
 import type { CharacterSummary } from "@shared/character/summaryTypes";
 
 
@@ -8,30 +8,7 @@ const LOAD_ERROR = "ERROR: Could Not Load Characters.";
 const DELETE_ERROR = "ERROR: Could Not Delete Character.";
 
 
-/**
- * Reads the error message from a failed response, if the backend sent one.
- *
- * @param res the failed response.
- * @param fallback the message to use when there isn't one.
- *
- * @returns the message.
- */
-async function readErrorMessage(res: Response, fallback: string): Promise<string> {
-    try {
-        const body: unknown = await res.json();
 
-        if ( (body) && (typeof body === "object") && 
-            ("message" in body) && (typeof body.message === "string") 
-        ) {
-            return body.message;
-        }
-    } 
-    catch {
-        // not JSON: use the fallback
-    }
-
-    return fallback;
-}
 
 
 /**

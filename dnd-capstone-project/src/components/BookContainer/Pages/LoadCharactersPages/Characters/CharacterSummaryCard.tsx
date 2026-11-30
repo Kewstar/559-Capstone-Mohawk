@@ -21,6 +21,10 @@ interface CharacterSummaryCardProps {
     onDelete: (characterId: number) => void;
     /** Takes the character out of its party. Only needed when `party` is given. */
     onLeaveParty?: (partyId: number) => void;
+    /** True while this character is loading to be viewed. */
+    isOpening?: boolean;
+    /** True while another character is loading, so this one can't be opened yet. */
+    isViewDisabled?: boolean;
 }
 
 
@@ -52,7 +56,11 @@ function renderPortrait(name: string, pictureUrl: string | null) {
  *  - party
  *  - button actions for: view character/delete character/view party/leave party.
  */
-export function CharacterSummaryCard({ summary, party, onView, onDelete, onLeaveParty }: CharacterSummaryCardProps) {
+export function CharacterSummaryCard({ 
+    summary, party, 
+    onView, onDelete, onLeaveParty, 
+    isOpening = false, isViewDisabled = false 
+}: CharacterSummaryCardProps) {
     const name = summary.name.trim() !== "" ? summary.name : NAMELESS_CHARACTER;
 
 
@@ -96,8 +104,14 @@ export function CharacterSummaryCard({ summary, party, onView, onDelete, onLeave
                 }
 
                 <div className="SummaryActions">
-                    <button type="button" className="SummaryAction" onClick={handleView}>
-                        VIEW
+                    <button 
+                        type="button" 
+                        className="SummaryAction" 
+                        onClick={handleView}
+                        disabled={isOpening || isViewDisabled}
+                        aria-busy={isOpening}
+                    >
+                        {isOpening ? "LOADING..." : "VIEW"}
                     </button>
                     <button type="button" className="SummaryAction SummaryDanger" onClick={handleDelete}>
                         DELETE

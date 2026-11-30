@@ -1,0 +1,54 @@
+/* ViewCharacterContext.css
+ * The fallback shown in place of the book when viewCharacter set of pages has no character.
+ */
+@scope (.NoCharacterSelected) {
+
+    /* Fills the book area (.BookInner sets the width and height), styled like a blank page. */
+    :scope {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+
+        box-sizing: border-box;
+        width: 100%;
+        height: 100%;
+        padding: 2rem;
+
+        text-align: center;
+        color: var(--ink);
+        background-color: var(--paper-color);
+        background-image:
+            radial-gradient(circle at 18% 22%, rgba(200, 170, 110, 0.14), transparent 40%),
+            radial-gradient(circle at 80% 85%, rgba(200, 170, 110, 0.12), transparent 45%);
+        box-shadow: inset 0 0 0 1px rgba(110, 75, 30, 0.25);
+    }
+
+    p {
+        margin: 0;
+        color: var(--ink-soft);
+        font-size: 1.1rem;
+    }
+
+    /* Matches the sticker buttons on the pages, which are scoped to .PageScroll and don't reach here. */
+    button {
+        padding: 0.5rem 1.25rem;
+        border: 3px solid #FFFFFF;
+        border-radius: 50px;
+        background-color: var(--sticker-sky);
+        color: var(--ink);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18);
+        cursor: pointer;
+    }
+
+    button:hover {
+        transform: translateY(-1px);
+    }
+
+    button:focus-visible {
+        outline: 3px solid var(--heading-outline);
+        outline-offset: 2px;
+    }
+
+}

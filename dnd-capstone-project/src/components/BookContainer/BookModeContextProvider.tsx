@@ -1,6 +1,8 @@
 // BookModeContextProvider.tsx
-import { createContext, useContext, useMemo, type Dispatch, type ReactNode, type SetStateAction } from 'react';    
+import { createContext, useCallback, useContext, useMemo, useState } from 'react';    
+import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import type { BookMode } from "./types";
+import type { CharacterFullData } from '@shared/character/fullDataTypes';
 import { NewCharacterProvider } from "./Pages/NewCharacterPages/NewCharacterContext";
 import { ViewCharacterProvider } from './Pages/ViewCharacterPages/ViewCharacterContext';
 
@@ -9,13 +11,13 @@ import { ViewCharacterProvider } from './Pages/ViewCharacterPages/ViewCharacterC
 interface BookModeContextValue {
     bookMode: BookMode;
     setBookMode: Dispatch<SetStateAction<BookMode>>;
-    /** The character being viewed, or null when none is selected. */
-    viewedCharacterId: number | null;
-    /** Selects a character and switches the book to view mode in one step. */
-    openCharacter: (characterId: number) => void;
+    /** Stores a loaded character and switches the book to view mode in one step. */
+    showCharacter: (character: CharacterFullData) => void;
 }
 
+
 const BookModeContext = createContext<BookModeContextValue | null>(null);
+
 
 type BookModeContextProviderProps = {
     /** String that serves as a unique key which determines the pages and tabs to render */
@@ -29,22 +31,44 @@ type BookModeContextProviderProps = {
 
 
 
+
 /**
  * Gives every Page access to the book mode, plus the provider for the current mode's shared state.
  */
 export function BookModeContextProvider({ bookMode, setBookMode, children }: BookModeContextProviderProps) {
+    const [viewedCharacter, setViewedCharacter] = useState<CharacterFullData | null>(null);
+    
+    
+    /**
+     * Stores data for the character, then switches to view mode for the character. 
+     * View mode never renders without a character. 
+     * 
+     * @param params The loaded characters.  
+     */
+    function showCharacter(characterFullData: CharacterFullData) {
+        setViewedCharacter(characterFullData);
+        setBookMode("viewCharacter");
+    }
+
+
+    const stableShowCharacter = useCallback(
+        showCharacter,
+        [setBookMode]
+    );
+
+
     function createValue(): BookModeContextValue {
-        return { bookMode, setBookMode };
+        return { bookMode, setBookMode, showCharacter: stableShowCharacter };
     }
 
     const value = useMemo(
         createValue, 
-        [bookMode, setBookMode]
+        [bookMode, setBookMode, stableShowCharacter]
     );
 
     return (
         <BookModeContext value={value}>
-            {renderModeProvider(bookMode, children)}
+            {renderModeProvider(bookMode, viewedCharacter, children)}
         </BookModeContext>
     );
 }
@@ -54,17 +78,22 @@ export function BookModeContextProvider({ bookMode, setBookMode, children }: Boo
  * Wraps the pages in the provider their mode needs, if any.
  *
  * @param bookMode the current mode.
+ * @param viewedCharacter The character loaded to view, or null.
  * @param children the pages.
  *
  * @returns the pages, wrapped when the mode has shared state.
  */
-function renderModeProvider(bookMode: BookMode, children: ReactNode) {
+function renderModeProvider(
+    bookMode: BookMode, 
+    viewedCharacter: CharacterFullData | null, 
+    children: ReactNode
+) {
     switch (bookMode) {
         case "newCharacter":
             return <NewCharacterProvider>{children}</NewCharacterProvider>;
 
         case "viewCharacter":
-            return <ViewCharacterProvider>{children}</ViewCharacterProvider>;
+            return <ViewCharacterProvider character={viewedCharacter}>{children}</ViewCharacterProvider>;
 
         default:
             return <>{children}</>;

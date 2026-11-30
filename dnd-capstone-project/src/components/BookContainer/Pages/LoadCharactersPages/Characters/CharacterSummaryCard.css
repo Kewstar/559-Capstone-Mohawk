@@ -80,7 +80,7 @@
         cursor: pointer;
     }
 
-    .SummaryAction:hover,
+    .SummaryAction:hover:not(:disabled),
     .SummaryAction:focus-visible {
         text-decoration: underline;
     }
@@ -89,4 +89,31 @@
         color: var(--summary-red);
     }
 
+    
+    /* Waiting on another card: dimmed, not clickable. */
+    .SummaryAction:disabled {
+        color: var(--summary-gray);
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    /* This card is loading: stays blue and gently pulses, so it reads as "working", not "off". */
+    .SummaryAction[aria-busy="true"] {
+        color: var(--summary-blue);
+        opacity: 1;
+        cursor: progress;
+        animation: summary-loading-pulse 1s ease-in-out infinite alternate;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .SummaryAction[aria-busy="true"] {
+            animation: none;
+        }
+    }
+
+}
+
+@keyframes summary-loading-pulse {
+    from { opacity: 1; }
+    to   { opacity: 0.45; }
 }

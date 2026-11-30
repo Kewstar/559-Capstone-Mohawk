@@ -26,10 +26,13 @@ export type ClassFullData = Omit<ClassPayload, "proficiencies" | "asi_choices" |
 };
 
 
-/** A `character_inventory` row as loaded. */
-export type InventoryFullData = InventoryPayload & {
-    /** Free text attached to the item, if any. */
-    text: string | null;
+/** A `character_starting_pick_items` row as loaded, inside its starting pick (which already holds the `pick_key`). */
+export type StartingPickItemFullData = Omit<StartingPickItemPayload, "pick_key">;
+
+
+/** A `character_starting_picks` row as loaded, with its picked items nested. */
+export type StartingPickFullData = StartingPickPayload & {
+    character_starting_pick_items: StartingPickItemFullData[];
 };
 
 
@@ -66,10 +69,9 @@ export type CharacterFullData = CharacterRowPayload & {
     character_race_choices: RaceChoicePayload[];
     character_background_choices: BackgroundChoicePayload[];
 
-    character_starting_picks: StartingPickPayload[];
-    character_starting_pick_items: StartingPickItemPayload[];
+    character_starting_picks: StartingPickFullData[];
 
-    character_inventory: InventoryFullData[];
+    character_inventory: InventoryPayload[];
     character_equipped_items: EquippedItemPayload[];
 
     character_spell_slots: SpellSlotFullData[];
