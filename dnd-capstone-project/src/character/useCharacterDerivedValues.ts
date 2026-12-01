@@ -9,6 +9,22 @@ import { ABILITY_KEYS, getAbilityModifier, type AbilityKey } from "@/data/dnd5e_
 import { getProficiencyBonusFromLevel } from "@/data/dnd5e_2014/levels";
 import { useMemo } from "react";
 import { getValueForAbility } from "./abilityHelpers";
+import { getPurse } from "@/components/BookContainer/Pages/NewCharacterPages/wealthHelpers";
+import type { Coins } from "@/data/dnd5e_2014/inventory/currency";
+import { getEquippedItems, getFullInventory, type InventoryStack } from "@/components/BookContainer/Pages/NewCharacterPages/Equipment/equipmentHelpers";
+import { getStartingItems } from "@/components/BookContainer/Pages/NewCharacterPages/choiceHelpers";
+import { calculateArmorClass, type ArmorClassResult } from "./armorClassHelpers";
+
+
+
+/** Attributes calculated from a character's choices, rather than stored. */
+export interface CalculatedAttributes {
+    /** Bonus added to rolls the character is proficient in, from their total level. */
+    proficiencyBonus: number;
+    /** The character's armor class, with where it came from and any warnings. */
+    armorClass: ArmorClassResult;
+}
+
 
 
 /**
@@ -24,7 +40,12 @@ export function useCharacterDerivedValues(characterData: CharacterData) {
         classes, 
         abilities, 
         race, 
-        background 
+        background,
+        startingPicks,
+        inventory, 
+        equippedCounts,
+        classWealth, 
+        copperAdjustment,
     } = characterData;
     
 
@@ -122,12 +143,19 @@ export function useCharacterDerivedValues(characterData: CharacterData) {
     };
     const abilitiesWithCalculatedFields = useMemo( 
         buildAbilitiesWithCalculatedFields, 
-        [abilities, racialBonuses, proficiencies, totalSelectedLevel] 
+        [abilities, racialBonuses, proficiencies, totalSelectedLevel, ASIBonuses] 
     );
 
 
 
-
+    /**
+     * Totals the extra hit points the character gains per level, from their race.
+     *
+     * @remarks Currently only racial sources (Hill Dwarf's Dwarven Toughness). 
+     *          Feats and other sources to be added later.
+     *
+     * @returns the bonus hit points per character level.
+     */
     function computeHpBonusPerLevel(): number {
         return getRacialHpBonusPerLevel(race);   
         // NOTE: add feat hpPerLevel function calls + other sources later
@@ -147,10 +175,93 @@ export function useCharacterDerivedValues(characterData: CharacterData) {
     function computeMaxHp(): number {
         return CalculateMaxHP(classes, abilitiesWithCalculatedFields.con.mod, "average", hpBonusPerLevel);
     }
-
     const maxHp = useMemo(computeMaxHp, [classes, abilitiesWithCalculatedFields, hpBonusPerLevel]);
     
 
+
+    /**
+     * Totals the character's coins: their starting wealth plus any copper gained or spent since.
+     *
+     * @returns how many of each coin the character holds.
+     */
+    function computeCoinPurse(): Coins {
+        return getPurse({ classes, background, classWealth, copperAdjustment })
+    }
+    const coinPurse = useMemo(
+        computeCoinPurse,  
+        [classes, background, classWealth, copperAdjustment]
+    );
+
+
+
+    /**
+     * Retrieves the character's full inventory, from starting items and added items. 
+     * 
+     * @returns One InventoryStack for each distinct item.  
+    */
+    function calculateFullInventory(): InventoryStack[] {
+            const startingItems = getStartingItems({ classes, background, startingPicks, classWealth }, proficiencies);
+        
+            return getFullInventory(startingItems, inventory, equippedCounts);
+        }
+        
+        const fullInventory = useMemo(
+            calculateFullInventory, 
+            [classes, background, startingPicks, inventory, equippedCounts, proficiencies]
+        );
+    
+    
+
+        /**
+         * Calculates the character's armor class from their equipped items, ability modifiers, classes, and proficiencies.
+         *
+         * @returns the armor class total, where it came from, and any warnings.
+         */
+        function computeArmorClass(): ArmorClassResult {
+            return calculateArmorClass( 
+                getEquippedItems(fullInventory), 
+                abilitiesWithCalculatedFields, classes, proficiencies 
+            );
+        }
+        const armorClass = useMemo(
+            computeArmorClass,
+            [fullInventory, abilitiesWithCalculatedFields, classes, proficiencies]
+        );
+    
+    
+    
+        /**
+         * Calculates the character's proficiency bonus from their total level.
+         *
+         * @returns the proficiency bonus, from +2 at level 1 to +6 at level 20.
+         */
+        function computeProfBonus(): number {
+            return getProficiencyBonusFromLevel(totalSelectedLevel);
+        };
+        const profBonus = useMemo(
+            computeProfBonus,
+            [totalSelectedLevel]
+        );
+    
+    
+    
+        /**
+         * Groups the calculated attributes shown on the character's attribute displays.
+         *
+         * @returns the proficiency bonus and armor class.
+         */
+        function computeCalculatedAttributes(): CalculatedAttributes {
+            return {
+                proficiencyBonus: profBonus,
+                armorClass: armorClass
+            }
+        };
+        const calculatedAttributes = useMemo(
+            computeCalculatedAttributes,
+            [profBonus, armorClass]
+        );
+        
+    
 
 
     return {
@@ -160,6 +271,9 @@ export function useCharacterDerivedValues(characterData: CharacterData) {
         ASIBonuses, 
         abilitiesWithCalculatedFields,
         hpBonusPerLevel,
-        maxHp
+        maxHp,
+        calculatedAttributes,
+        fullInventory, 
+        coinPurse,
     }
 }

@@ -13,24 +13,19 @@ import {
     setClassLevelInClasses, setClassSubclass,
     toggleClassProficiency, 
 } from "./Class/classHelpers"
-
 import { DiceRoll } from '@dice-roller/rpg-dice-roller';
 import type { BackgroundName } from "@/data/dnd5e_2014/backgrounds";
 import { makeDefaultBackgroundSelection, toggleChoicePick } from "./Background/backgroundHelpers";
 import type { RaceName } from "@/data/dnd5e_2014/races";
 import { applyRaceTraitChoice, applySubrace, makeDefaultRaceSelection } from "./Race/raceHelpers";
 import { toggleClassSpellPick } from "./Spells/spellHelpers";
-import { addItem, getEquippedItems, getFullInventory, removeItem, setEquippedCount, type InventoryStack } from "./Equipment/equipmentHelpers";
+import { addItem, getFullInventory, removeItem, setEquippedCount } from "./Equipment/equipmentHelpers";
 import { getCharacterProficiencies } from "./proficiencyHelpers";
 import { getStartingItems, selectStartingOption, toggleStartingItem } from "./choiceHelpers";
-import type { Coins } from "@/data/dnd5e_2014/inventory/currency";
-import { getPurse } from "./wealthHelpers";
-import { calculateArmorClass, type ArmorClassResult } from "@/character/armorClassHelpers";
 import { getBuildChecklist, isBuildReady, type ChecklistItem } from "./CreateCharacter/createCharacterHelpers";
 import { setClassASIChoice } from "./asiHelpers";
 import { toCharacterPayload } from "./CreateCharacter/characterPayload";
 import { useCharacterDerivedValues } from "@/character/useCharacterDerivedValues";
-import { getProficiencyBonusFromLevel } from "@/data/dnd5e_2014/levels";
 import { makeDefaultAbility } from "@/character/abilityHelpers";
 
 //#region ABILITIES
@@ -258,8 +253,26 @@ export function useNewCharacterDataState() {
     
 
     /** Values from newCharacterData used for useMemos. */
-    const { name, classes, race, background, startingPicks, inventory, equippedCounts, classWealth, copperAdjustment } = newCharacterData;
+    const { name, classes, race, background, startingPicks, classWealth } = newCharacterData;
     
+
+    /** Derived values from useCharacterDerivedValues. */
+    const { 
+        totalSelectedLevel,
+        // racialBonuses, 
+        proficiencies, 
+        ASIBonuses, 
+        abilitiesWithCalculatedFields, 
+        hpBonusPerLevel, 
+        maxHp,
+        calculatedAttributes, 
+        fullInventory, 
+        coinPurse,
+    } = useCharacterDerivedValues(newCharacterData); 
+
+
+
+
 
     // States for Rolled Ability Selection 
     const [rolledAbilityValues, setRolledAbilityValues] = useState<RolledAbilityResult[]>(
@@ -270,106 +283,8 @@ export function useNewCharacterDataState() {
     );
 
 
-    //#region DERIVED MEMOS   
-
-
-
-    const { 
-        totalSelectedLevel,
-        // racialBonuses, 
-        proficiencies, 
-        ASIBonuses, 
-        abilitiesWithCalculatedFields, 
-        hpBonusPerLevel, 
-        maxHp 
-    } = useCharacterDerivedValues(newCharacterData); 
-
     
 
-    //#endregion DERIVED MEMOS 
-
-
-    //#region USEMEMOS
-
-    //#region ABILITIES MEMO
-
-
-
-    
-    
-    
-
-
-    //#endregion
-
-    function computeCoinPurse(): Coins {
-        return getPurse({ classes, background, classWealth, copperAdjustment })
-    }
-    const coinPurse = useMemo(
-        computeCoinPurse,  
-        [classes, background, classWealth, copperAdjustment]
-    );
-
-
-
-    /**
-     * Retrieves the character's full inventory, from starting items and added items. 
-     * 
-     * @returns One InventoryStack for each distinct item.  
-    */
-   function calculateFullInventory(): InventoryStack[] {
-       const startingItems = getStartingItems({ classes, background, startingPicks, classWealth }, proficiencies);
-
-       return getFullInventory(startingItems, inventory, equippedCounts);
-    }
-    
-    const fullInventory = useMemo(
-        calculateFullInventory, 
-        [classes, background, startingPicks, inventory, equippedCounts, proficiencies]
-    );
-
-
-    //#region ATTRIBUTES MEMOS  
-    
-    function computeArmorClass(): ArmorClassResult {
-        return calculateArmorClass( getEquippedItems(fullInventory), abilitiesWithCalculatedFields, classes, proficiencies );
-    }
-    const armorClass = useMemo(
-        computeArmorClass,
-        [fullInventory, abilitiesWithCalculatedFields, classes, proficiencies]
-    );
-
-
-
-    function computeProfBonus() {
-        return getProficiencyBonusFromLevel(totalSelectedLevel);
-    };
-    const profBonus = useMemo(
-        computeProfBonus,
-        [totalSelectedLevel]
-    );
-
-
-
-    interface CalculatedAttributes {
-        proficiencyBonus: number;
-        armorClass: ArmorClassResult;
-    };
-    function computeCalculatedAttributes(): CalculatedAttributes {
-        return {
-            proficiencyBonus: profBonus,
-            armorClass: armorClass
-        }
-    };
-    const calculatedAttributes = useMemo(
-        computeCalculatedAttributes,
-        [profBonus, armorClass]
-    );
-    
-    //#endregion
-
-
-    //#region CHECKLIST MEMOS  
 
     function computeChecklist(): ChecklistItem[] {
         return getBuildChecklist({ name, classes, race, background, startingPicks, classWealth }, proficiencies)
@@ -379,11 +294,9 @@ export function useNewCharacterDataState() {
         [name, classes, race, background, startingPicks, classWealth, proficiencies]
     );
 
-    const canCreateCharacter = isBuildReady(checklist);
+    const canCreateCharacter: boolean = isBuildReady(checklist);
 
-    //#endregion
 
-    //#region ASSEMBLED CHARACTER MEMO 
 
     function computeCharacterPayload() {
         return toCharacterPayload(newCharacterData, maxHp)
@@ -393,9 +306,6 @@ export function useNewCharacterDataState() {
         [newCharacterData, maxHp]
     );
 
-    //#endregion
-
-    //#endregion
 
 
 
@@ -1018,7 +928,6 @@ export function useNewCharacterDataState() {
         setAlignment: (value: string) => setNewCharacterData(
             prev => ({ ...prev, alignment: value })
         ),
-        // setAbilityRacialBonus,
         setAbilityMax,
         handleOnChangeManualAbility,
         handleOnBlurManualAbility, 
