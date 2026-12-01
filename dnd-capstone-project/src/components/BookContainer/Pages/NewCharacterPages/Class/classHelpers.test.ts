@@ -1,9 +1,10 @@
 // classHelpers.hp.test.ts
 // Unit tests: Max HP calculation (fixed average rule, 2014 PHB).
 import { makeClass } from "./classHelpers";
-import { getRacialHpBonusPerLevel, makeDefaultRaceSelection, applySubrace } from "../Race/raceHelpers";
+import { makeDefaultRaceSelection, applySubrace } from "../Race/raceEditHelpers";
 import type { ClassName } from "@/data/dnd5e_2014/classes";
 import { calculateMaxHP, calculateMaxHPAverage } from "@/character/helpers/HPHelpers";
+import { getRacialHpBonusPerLevel } from "@/character/helpers/raceHelpers";
 
 
 /**

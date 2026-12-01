@@ -17,16 +17,18 @@ import { DiceRoll } from '@dice-roller/rpg-dice-roller';
 import type { BackgroundName } from "@/data/dnd5e_2014/backgrounds";
 import { makeDefaultBackgroundSelection, toggleChoicePick } from "./Background/backgroundHelpers";
 import type { RaceName } from "@/data/dnd5e_2014/races";
-import { applyRaceTraitChoice, applySubrace, makeDefaultRaceSelection } from "./Race/raceHelpers";
+import { applyRaceTraitChoice, applySubrace, makeDefaultRaceSelection } from "./Race/raceEditHelpers";
 import { toggleClassSpellPick } from "./Spells/spellHelpers";
-import { addItem, getFullInventory, removeItem, setEquippedCount } from "./Equipment/equipmentHelpers";
+import { removeItem, setEquippedCount } from "./Equipment/equipmentEditHelpers";
 import { getCharacterProficiencies } from "@/character/helpers/proficiencyHelpers";
-import { getStartingItems, selectStartingOption, toggleStartingItem } from "./choiceHelpers";
+import { selectStartingOption, toggleStartingItem } from "./choiceHelpers";
 import { getBuildChecklist, isBuildReady, type ChecklistItem } from "./CreateCharacter/createCharacterHelpers";
 import { setClassASIChoice } from "./asiHelpers";
 import { toCharacterPayload } from "./CreateCharacter/characterPayload";
 import { useCharacterDerivedValues } from "@/character/useCharacterDerivedValues";
 import { makeDefaultAbility } from "@/character/helpers/abilityHelpers";
+import { addItem, getFullInventory } from "@/character/helpers/equipmentHelpers";
+import { getStartingItems } from "@/character/helpers/startingEquipmentHelpers";
 
 //#region ABILITIES
 

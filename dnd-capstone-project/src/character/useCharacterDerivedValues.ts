@@ -11,9 +11,9 @@ import { useMemo } from "react";
 import { getValueForAbility } from "./helpers/abilityHelpers";
 import { getPurse } from "@/character/helpers/wealthHelpers";
 import type { Coins } from "@/data/dnd5e_2014/inventory/currency";
-import { getEquippedItems, getFullInventory, type InventoryStack } from "@/components/BookContainer/Pages/NewCharacterPages/Equipment/equipmentHelpers";
-import { getStartingItems } from "@/components/BookContainer/Pages/NewCharacterPages/choiceHelpers";
+import { getEquippedItems, getFullInventory, type InventoryStack } from "./helpers/equipmentHelpers";
 import { calculateArmorClass, type ArmorClassResult } from "./helpers/armorClassHelpers";
+import { getStartingItems } from "./helpers/startingEquipmentHelpers";
 
 
 

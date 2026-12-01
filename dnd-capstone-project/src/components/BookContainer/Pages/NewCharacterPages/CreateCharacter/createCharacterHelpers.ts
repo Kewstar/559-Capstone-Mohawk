@@ -2,7 +2,7 @@ import { getBackground } from "@/data/dnd5e_2014/backgrounds";
 import { getClass } from "@/data/dnd5e_2014/classes";
 import { getRace } from "@/data/dnd5e_2014/races";
 import type { CharacterClass, CharacterData, CharacterRace } from "@/components/BookContainer/types";
-import { isSubraceMissing } from "../Race/raceHelpers";
+import { isSubraceMissing } from "../Race/raceEditHelpers";
 import { countStartingChoices } from "../choiceHelpers";
 import { countASI } from "../asiHelpers";
 import { getRaceChoices, getSelectedSubrace } from "@/character/helpers/raceHelpers";

@@ -2,15 +2,16 @@
 import './Equipment.css';
 import { findItem, getItemsInCategory, type ItemDetails } from "@/data/dnd5e_2014/inventory/equipment";
 import { useNewCharacterData } from "../NewCharacterContext";
-import { describeOption, getSelectedOption, getStartingChoices, isOptionAvailable, type StartingChoiceRef } from "../choiceHelpers";
+import { describeOption } from "../choiceHelpers";
 import type { StartingOption, StartingPart } from "@/data/dnd5e_2014/classes";
 import { NoFlip } from "../../hooks/NoFlip";
 import { preventSubmit } from "../../HTMLRenderHelpers";
-import { getEquipSlot, type InventoryStack } from "./equipmentHelpers";
 import { ItemBody } from "./ItemBody";
 import { CoinPurse } from "./CoinPurse";
 import { StartingWealthChoice } from "./StartingWealthChoice";
 import { ArmorClassShield } from "./ArmorClassShield";
+import { getEquipSlot, type InventoryStack } from '@/character/helpers/equipmentHelpers';
+import { getSelectedOption, getStartingChoices, isOptionAvailable, type StartingChoiceRef } from '@/character/helpers/startingEquipmentHelpers';
 
 
 

@@ -6,7 +6,7 @@ import {
     applySubrace,
     isSubraceMissing,
     makeDefaultRaceSelection,
-} from "./raceHelpers";
+} from "./raceEditHelpers";
 import type { CharacterRace, RaceChoice } from "@/components/BookContainer/types";
 
 

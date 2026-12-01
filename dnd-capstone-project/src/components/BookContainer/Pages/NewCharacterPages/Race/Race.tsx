@@ -12,7 +12,7 @@ import { getLanguage, type LanguageIndex } from "@/data/dnd5e_2014/languages";
 import { ABILITY_LABELS } from "@/data/dnd5e_2014/abilities";
 import { findSpell } from '@/data/dnd5e_2014/spells';
 import { SpellBody } from '../Spells/SpellCard';
-import { isSubraceMissing } from './raceHelpers';
+import { isSubraceMissing } from './raceEditHelpers';
 
 
 /**

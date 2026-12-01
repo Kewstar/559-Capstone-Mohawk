@@ -1,7 +1,7 @@
 import type { CharacterRace, RaceChoice, RaceChoiceOption } from "@/components/BookContainer/types";
 import type { RaceName } from "@/data/dnd5e_2014/races";
 import { getRace, findSubrace } from "@/data/dnd5e_2014/races";
-import { getRaceChoices, getSelectedSubrace } from "@/character/helpers/raceHelpers";
+import { getRaceChoices } from "@/character/helpers/raceHelpers";
  
 
 
@@ -36,24 +36,6 @@ export function makeDefaultRaceSelection(RaceName: RaceName): CharacterRace {
 export function isSubraceMissing(characterRace: CharacterRace): boolean {
     return (getRace(characterRace.name).subraces.length > 0) && 
             (characterRace.subraceId === null);
-}
-
-
-/**
- * Lists the ids of currently applied traits
- * 
- * @param characterRace the character's selected CharacterRace.  
- * 
- * @returns The trait ids in display order. 
- */
-export function getActiveTraitIds(characterRace: CharacterRace): string[] {
-    const race = getRace(characterRace.name);
-    const subrace = getSelectedSubrace(characterRace);
-
-    if (subrace) 
-        return [...race.traitIds, ...subrace.traitIds];
-    else 
-        return [...race.traitIds];
 }
 
 //#endregion
