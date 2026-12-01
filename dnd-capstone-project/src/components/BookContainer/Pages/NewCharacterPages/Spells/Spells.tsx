@@ -149,7 +149,7 @@ function renderClassSpellSection(characterClass: CharacterClass, classIdx: numbe
 
     return (
         <div key={characterClass.name} className="ClassSpellDisplay">
-            <div className="RaceBubble Sticker">
+            <div className="RaceBubble Sticker StickerFlat">
                 <ClassSpellSection 
                     characterClass={characterClass} 
                     classIdx={classIdx} />

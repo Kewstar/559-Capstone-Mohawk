@@ -5,8 +5,8 @@ import type { AbilityKey } from "@/data/dnd5e_2014/abilities";
 import { getClass } from "@/data/dnd5e_2014/classes";
 import type { ASIChoice, CharacterClass } from "@/components/BookContainer/types";
 import { useNewCharacterData } from "../NewCharacterContext";
-import { getASILevel, isASIComplete } from "../asiHelpers";
-import { EMPTY_ASI_CHOICE, getASICount } from "@/character/helpers/asiHelpers";
+import { isASIComplete } from "../ASIEditHelpers";
+import { EMPTY_ASI_CHOICE, getASICount, getASILevel } from "@/character/helpers/ASIHelpers";
 
 
 type AsiAbilitySelectProps = {

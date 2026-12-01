@@ -1,7 +1,8 @@
-// asiHelpers.ts
-import type { ASIChoice, CharacterClass } from "@/components/BookContainer/types";
+// ASIHelpers.ts
+import type { AbilityBonus, ASIChoice, CharacterClass } from "@/components/BookContainer/types";
 import { isAbilityKey, type AbilityKey } from "@/data/dnd5e_2014/abilities";
-import { getClass } from "@/data/dnd5e_2014/classes";
+import { getClass, type ClassDetails } from "@/data/dnd5e_2014/classes";
+import { makeEmptyAbilityBonusLists } from "./abilityHelpers";
 
 
 export const ASI_SINGLE_BONUS   = 2;
@@ -11,6 +12,63 @@ export const ASI_SPLIT_BONUS    = 1;
 export const EMPTY_ASI_CHOICE: ASIChoice = { 
     mode: "single", abilities: [] 
 };
+
+
+
+
+
+/**
+ * Determines the class level at which an ASI is earned.
+ *
+ * @param classDetails the class data.
+ * @param slot the improvement's position, starting at 0.
+ *
+ * @returns the level whose row first reaches that many improvements.
+ */
+export function getASILevel(classDetails: ClassDetails, slot: number): number {
+    for (const row of classDetails.classTable) {
+        if (row.abilityScoreBonuses > slot) 
+            return row.level;
+    }
+
+    return classDetails.classTable.length;
+}
+
+
+/**
+ * Lists every earned improvement per ability, labelled with the class and level that granted it.
+ *
+ * @remarks Counts the same choices as {@link getASIBonuses}, so their totals always agree.
+ *
+ * @param classes the character's class entries.
+ *
+ * @returns each ability's improvements, e.g. `{ label: "Fighter 4", bonus: 2 }`.
+ */
+export function getASIBonusSources(classes: CharacterClass[]): Record<AbilityKey, AbilityBonus[]> {
+    const sources = makeEmptyAbilityBonusLists();
+
+    for (const characterClass of classes) {
+        const classDetails = getClass(characterClass.name);
+        const count = getASICount(characterClass);
+
+        for (let slot = 0; slot < count; slot++) {
+            const choice = characterClass.ASIChoices[slot];
+
+            if (!choice)
+                continue;
+
+            const clean = normalizeASIChoice(choice);
+            const bonus = clean.mode === "single" ? ASI_SINGLE_BONUS : ASI_SPLIT_BONUS;
+            const label = `${classDetails.label} ${getASILevel(classDetails, slot)}`;
+
+            for (const ability of clean.abilities) {
+                sources[ability].push({ label, bonus });
+            }
+        }
+    }
+
+    return sources;
+}
 
 
 

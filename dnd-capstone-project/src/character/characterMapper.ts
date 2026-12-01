@@ -6,7 +6,7 @@ import type { CharacterFullData, ClassFullData, StartingPickFullData, StartingPi
 import { makeDefaultAbility } from "./helpers/abilityHelpers";
 import type { AbilityScorePayload, ASIChoicePayload, BackgroundChoiceCategory, BackgroundChoicePayload, ClassProficiencyPayload, ClassSpellPayload, EquippedItemPayload, InventoryPayload, RaceChoicePayload } from "@shared/character/rowTypes";
 import { getClass, isClassName, type ClassName } from "@/data/dnd5e_2014/classes";
-import { EMPTY_ASI_CHOICE } from "@/character/helpers/asiHelpers";
+import { EMPTY_ASI_CHOICE } from "@/character/helpers/ASIHelpers";
 import { isRaceName } from "@/data/dnd5e_2014/races";
 import { BACKGROUND_CHOICE_CATEGORIES } from "@/character/constants";
 import { isBackgroundName } from "@/data/dnd5e_2014/backgrounds";

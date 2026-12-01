@@ -6,6 +6,7 @@ import { getLanguage, isLanguageIndex, type LanguageIndex } from "@/data/dnd5e_2
 import { getLeafProficiencies } from "@/data/dnd5e_2014/proficiencies";
 import { findSubrace, getRace, type RaceAbilityBonus, type RaceDetails, type RaceTrait, type SubraceDetails } from "@/data/dnd5e_2014/races";
 import { findSpell, formatSpellSchool, type SpellDetails } from "@/data/dnd5e_2014/spells";
+import { makeEmptyAbilityBonusLists } from "./abilityHelpers";
 
 export const ABILITY_BONUS_CHOICE_KEY = "ability-bonus";
 export const RACE_LANGUAGE_CHOICE_KEY = "language";
@@ -314,24 +315,71 @@ export function getPickedSpells(choices: RaceChoice[]): SpellDetails[] {
 
 //#region DERIVED VALUES 
 
-
 /**
- * Sets the default values for a race's abiltiy score bonuses. 
+ * Determines the racial bonus to every ability from the character's race selection. 
  * 
- * @returns Empty array for each stat to fill with bonuses. 
+ * @remarks Adds the race's fixed bonuses, the subrace's fixed bonuses, and any ability bonus picks.
+ *          The result is derived from racial selection, changing race automatically calculates bonuses. 
+ * 
+ * @param characterRace The character's selected race. Null when unchosen.  
+ * 
+ * @returns The racial bonus for each ability. Bonus value of 0 when there is none applied.
  */
-function makeDefaultRacialBonuses(): Record<AbilityKey, AbilityBonus[]> {
-    return { str: [], dex: [], con: [], int: [], wis: [], cha: [] }
+export function getRacialAbilityBonus(characterRace: CharacterRace | null): RacialBonuses {
+    const bonusParts = getRacialAbilityBonusSources(characterRace);
+
+    return {
+        str: sumAbilityBonuses(bonusParts.str),
+        dex: sumAbilityBonuses(bonusParts.dex),
+        con: sumAbilityBonuses(bonusParts.con),
+        int: sumAbilityBonuses(bonusParts.int),
+        wis: sumAbilityBonuses(bonusParts.wis),
+        cha: sumAbilityBonuses(bonusParts.cha),
+    };
 }
 
 
 /**
- * Formats one AbilityBonus
- * 
- * @param abilityBonus 
+ * Lists every racial bonus per ability, labelled with where it comes from.
+ *
+ * @param characterRace the race selection, or null.
+ *
+ * @returns each ability's racial bonuses. Subrace bonuses use the subrace's name (e.g. "Hill Dwarf").
  */
-function formatRacialBonus(abilityBonus: AbilityBonus) {
-    return `${abilityBonus.label} ${abilityBonus.bonus >= 0 ? "+" : ""}${abilityBonus.bonus}`;
+export function getRacialAbilityBonusSources(characterRace: CharacterRace | null): Record<AbilityKey, AbilityBonus[]> {
+    const bonusParts = makeEmptyAbilityBonusLists();
+
+    if (characterRace === null)
+        return bonusParts;
+
+    const race = getRace(characterRace.name);
+    const subrace = getSelectedSubrace(characterRace);
+    const abilityBonusChoices = characterRace.traitChoices[ABILITY_BONUS_CHOICE_KEY] ?? [];
+
+    for (const raceBonus of race.abilityBonuses) {
+        bonusParts[raceBonus.ability].push({ 
+            label: race.label, 
+            bonus: raceBonus.bonus 
+        });
+    }
+
+    for (const subraceBonus of subrace?.abilityBonuses ?? []) {
+        bonusParts[subraceBonus.ability].push({ 
+            label: subrace?.name ?? race.label, 
+            bonus: subraceBonus.bonus 
+        });
+    }
+
+    for (const bonusChoice of race.abilityBonusChoice?.options ?? []) {
+        if (abilityBonusChoices.includes(bonusChoice.ability)) {
+            bonusParts[bonusChoice.ability].push({ 
+                label: race.label, 
+                bonus: bonusChoice.bonus 
+            });
+        }
+    }
+
+    return bonusParts;
 }
 
 
@@ -349,53 +397,20 @@ function sumAbilityBonuses(abilityBonuses: AbilityBonus[]): RacialBonus {
         value += abilityBonus.bonus;
     }
 
-    return {    value, 
-                source: abilityBonuses.map(formatRacialBonus).join(", ") };
+    return {
+        value, 
+        source: abilityBonuses.map(formatRacialBonus).join(", ") 
+    };
 }
 
 
-
 /**
- * Determines the racial bonus to every ability from the character's race selection. 
+ * Formats one AbilityBonus
  * 
- * @remarks Adds the race's fixed bonuses, the subrace's fixed bonuses, and any ability bonus picks.
- *          The result is derived from racial selection, changing race automatically calculates bonuses. 
- * 
- * @param characterRace The character's selected race. Null when unchosen.  
- * 
- * @returns The racial bonus for each ability. Bonus value of 0 when there is none applied.
+ * @param abilityBonus 
  */
-export function getRacialAbilityBonus(characterRace: CharacterRace | null): RacialBonuses {
-    const bonusParts = makeDefaultRacialBonuses();
-
-    if (characterRace !== null) {
-        const race = getRace(characterRace.name);
-        const subrace = getSelectedSubrace(characterRace);
-        const abilityBonusChoices = characterRace.traitChoices[ABILITY_BONUS_CHOICE_KEY] ?? [];
-    
-
-        for (const raceBonus of race.abilityBonuses) {
-            bonusParts[raceBonus.ability].push({ label: race.label, bonus: raceBonus.bonus });
-        }
-
-        for (const Subracebonus of subrace?.abilityBonuses ?? []) {
-            bonusParts[Subracebonus.ability].push({ label: race.label, bonus: Subracebonus.bonus });
-        }
-
-        for (const bonusChoice of race.abilityBonusChoice?.options ?? []) {
-            if (abilityBonusChoices.includes(bonusChoice.ability)) 
-                bonusParts[bonusChoice.ability].push({ label: race.label, bonus: bonusChoice.bonus });
-        }
-    }
-
-    return {
-        str: sumAbilityBonuses(bonusParts.str),
-        dex: sumAbilityBonuses(bonusParts.dex),
-        con: sumAbilityBonuses(bonusParts.con),
-        int: sumAbilityBonuses(bonusParts.int),
-        wis: sumAbilityBonuses(bonusParts.wis),
-        cha: sumAbilityBonuses(bonusParts.cha),
-    };
+function formatRacialBonus(abilityBonus: AbilityBonus) {
+    return `${abilityBonus.label} ${abilityBonus.bonus >= 0 ? "+" : ""}${abilityBonus.bonus}`;
 }
 
 
@@ -412,9 +427,12 @@ export function getRacialBonusLines(bonuses: RacialBonuses): RacialBonusLine[] {
     for (const abilityKey of ABILITY_KEYS) {
         const bonus = bonuses[abilityKey];
 
-        if (bonus.value !== 0)
-            lines.push({    ability: abilityKey, 
-                            text: `${ABILITY_LABELS[abilityKey]} ${bonus.value > 0 ? "+" : ""}${bonus.value}` });
+        if (bonus.value !== 0) {
+            lines.push({
+                ability: abilityKey, 
+                text: `${ABILITY_LABELS[abilityKey]} ${bonus.value > 0 ? "+" : ""}${bonus.value}` 
+            });
+        }
     }
 
     return lines;

@@ -1,19 +1,20 @@
 // useCharacterDerivedValues.ts
-import { getASIBonuses } from "@/character/helpers/asiHelpers";
+import { getASIBonuses, getASIBonusSources } from "@/character/helpers/ASIHelpers";
 import { calculateMaxHP } from "@/character/helpers/HPHelpers";
 import { getTotalLevel } from "@/character/helpers/classHelpers";
 import { getCharacterProficiencies } from "@/character/helpers/proficiencyHelpers";
-import { getRacialAbilityBonus, getRacialHpBonusPerLevel } from "@/character/helpers/raceHelpers";
-import type { Abilities, AbilitiesWithCalcFields, CharacterData } from "@/components/BookContainer/types";
+import { getRacialAbilityBonus, getRacialAbilityBonusSources, getRacialHpBonusPerLevel } from "@/character/helpers/raceHelpers";
+import type { Abilities, AbilitiesWithCalcFields, AbilityBonus, CharacterData } from "@/components/BookContainer/types";
 import { ABILITY_KEYS, getAbilityModifier, type AbilityKey } from "@/data/dnd5e_2014/abilities";
 import { getProficiencyBonusFromLevel } from "@/data/dnd5e_2014/levels";
 import { useMemo } from "react";
-import { getValueForAbility } from "./helpers/abilityHelpers";
+import { calculateSavingThrow, getValueForAbility } from "./helpers/abilityHelpers";
 import { getPurse } from "@/character/helpers/wealthHelpers";
 import type { Coins } from "@/data/dnd5e_2014/inventory/currency";
 import { getEquippedItems, getFullInventory, type InventoryStack } from "./helpers/equipmentHelpers";
 import { calculateArmorClass, type ArmorClassResult } from "./helpers/armorClassHelpers";
 import { getStartingItems } from "./helpers/startingEquipmentHelpers";
+import { calculateConcentration, calculateInitiative, calculateSpeed, NO_ATTRIBUTE_BONUSES, type AttributeBonuses } from "./helpers/attributeHelpers";
 
 
 
@@ -23,6 +24,12 @@ export interface CalculatedAttributes {
     proficiencyBonus: number;
     /** The character's armor class, with where it came from and any warnings. */
     armorClass: ArmorClassResult;
+    /** Bonus to initiative rolls. Currently the DEX modifier; feats like Alert add to it later. */
+    initiative: number;
+    /** Bonus to concentration checks, which are CON saving throws. */
+    concentration: number;
+    /** Walking speed in feet, from the race. */
+    speed: number;
 }
 
 
@@ -147,6 +154,133 @@ export function useCharacterDerivedValues(characterData: CharacterData) {
     );
 
 
+    
+    /**
+     * Totals the extra bonuses to initiative, concentration and speed from features and items.
+     *
+     * @remarks Currently none. Sources like the Alert feat or heavy armor penalties are added here later.
+     *
+     * @returns the extra bonuses.
+     */
+    function computeAttributeBonuses(): AttributeBonuses {
+        return NO_ATTRIBUTE_BONUSES;
+    }
+    const attributeBonuses = useMemo(
+        computeAttributeBonuses,
+        []
+    );
+
+
+
+    /**
+     * Totals the extra saving throw bonuses from features and items, per ability.
+     *
+     * @remarks Currently none. Sources like a Paladin's Aura of Protection or a Cloak of Protection are added here later.
+     *
+     * @returns the extra bonus for each ability.
+     */
+    function computeSaveBonuses(): Record<AbilityKey, number> {
+        return { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 };
+    }
+    const saveBonuses = useMemo(
+        computeSaveBonuses,
+        []
+    );
+
+
+    /**
+     * Calculates each saving throw for each ability. 
+     *  - The ability modifier + the proficiency bonus if proficient.  
+     * @returns 
+     */
+    function computeSavingThrows(): Record<AbilityKey, number> {
+        
+        /**
+         * Builds one [ability, save bonus] pair. 
+         * 
+         * @remarks Takes only the key, since `map` would pass the index as a second argument.
+         * 
+         * @param abilityKey The ability to build the pair of. 
+         *  
+         * @returns The built [ability, save bonus] pair. 
+         */
+        function buildSavePair(abilityKey: AbilityKey): [AbilityKey, number] {
+            const ability = abilitiesWithCalculatedFields[abilityKey];
+
+            return [
+                abilityKey, 
+                calculateSavingThrow( ability, saveBonuses[abilityKey] )
+            ];
+        }
+
+
+        return Object.fromEntries(
+            ABILITY_KEYS.map(buildSavePair)
+        ) as Record<AbilityKey, number>;
+
+    }
+    const savingThrows = useMemo(
+        computeSavingThrows,
+        [abilitiesWithCalculatedFields]
+    );
+
+
+    /**
+     * Lists where each ability's bonuses come from, for tooltips like "Racial (Dragonborn) +2" and "ASI (Fighter 4) +2".
+     *
+     * @returns each ability's bonuses with labels.
+     */
+    function computeAbilityBonusSources(): Record<AbilityKey, AbilityBonus[]> {
+        const racialBonusSources = getRacialAbilityBonusSources(race);
+        const ASIBonusSources = getASIBonusSources(classes);
+
+
+        /**
+         * Labels a racial bonus.
+         *
+         * @param racialBonus the racial bonus to label.
+         *
+         * @returns the labelled bonus.
+         */
+        function toRacialSource(racialBonus: AbilityBonus): AbilityBonus {
+            return { label: `Racial (${racialBonus.label})`, bonus: racialBonus.bonus };
+        }
+
+        /**
+         * Labels an ASI improvement.
+         *
+         * @param abilityBonus the bonus.
+         *
+         * @returns the labelled bonus.
+         */
+        function toASISource(abilityBonus: AbilityBonus): AbilityBonus {
+            return { label: `ASI (${abilityBonus.label})`, bonus: abilityBonus.bonus };
+        }
+
+        /**
+         * Builds one [ability, sources] pair.
+         *
+         * @param abilityKey the ability to build the pair of.
+         *
+         * @returns the [ability, sources] pair.
+         */
+        function buildSourcePair(abilityKey: AbilityKey): [AbilityKey, AbilityBonus[]] {
+            return [abilityKey, [
+                ...racialBonusSources[abilityKey].map(toRacialSource),
+                ...ASIBonusSources[abilityKey].map(toASISource),
+            ]];
+        }
+
+        return Object.fromEntries(
+            ABILITY_KEYS.map(buildSourcePair)
+        ) as Record<AbilityKey, AbilityBonus[]>;
+    }
+    const abilityBonusSources = useMemo(
+        computeAbilityBonusSources,
+        [race, classes]
+    );        
+
+
 
     /**
      * Totals the extra hit points the character gains per level, from their race.
@@ -200,48 +334,100 @@ export function useCharacterDerivedValues(characterData: CharacterData) {
      * @returns One InventoryStack for each distinct item.  
     */
     function calculateFullInventory(): InventoryStack[] {
-            const startingItems = getStartingItems({ classes, background, startingPicks, classWealth }, proficiencies);
-        
-            return getFullInventory(startingItems, inventory, equippedCounts);
-        }
-        
-        const fullInventory = useMemo(
-            calculateFullInventory, 
-            [classes, background, startingPicks, inventory, equippedCounts, proficiencies]
-        );
+        const startingItems = getStartingItems({ classes, background, startingPicks, classWealth }, proficiencies);
+    
+        return getFullInventory(startingItems, inventory, equippedCounts);
+    }    
+    const fullInventory = useMemo(
+        calculateFullInventory, 
+        [classes, background, startingPicks, inventory, equippedCounts, proficiencies]
+    );
     
     
 
-        /**
-         * Calculates the character's armor class from their equipped items, ability modifiers, classes, and proficiencies.
-         *
-         * @returns the armor class total, where it came from, and any warnings.
-         */
-        function computeArmorClass(): ArmorClassResult {
-            return calculateArmorClass( 
-                getEquippedItems(fullInventory), 
-                abilitiesWithCalculatedFields, classes, proficiencies 
-            );
-        }
-        const armorClass = useMemo(
-            computeArmorClass,
-            [fullInventory, abilitiesWithCalculatedFields, classes, proficiencies]
+    /**
+     * Calculates the character's armor class from their equipped items, ability modifiers, classes, and proficiencies.
+     *
+     * @returns the armor class total, where it came from, and any warnings.
+     */
+    function computeArmorClass(): ArmorClassResult {
+        return calculateArmorClass( 
+            getEquippedItems(fullInventory), 
+            abilitiesWithCalculatedFields, classes, proficiencies 
         );
+    }
+    const armorClass = useMemo(
+        computeArmorClass,
+        [fullInventory, abilitiesWithCalculatedFields, classes, proficiencies]
+    );
     
     
     
-        /**
-         * Calculates the character's proficiency bonus from their total level.
-         *
-         * @returns the proficiency bonus, from +2 at level 1 to +6 at level 20.
-         */
-        function computeProfBonus(): number {
-            return getProficiencyBonusFromLevel(totalSelectedLevel);
-        };
-        const profBonus = useMemo(
-            computeProfBonus,
-            [totalSelectedLevel]
+    /**
+     * Calculates the character's proficiency bonus from their total level.
+     *
+     * @returns the proficiency bonus, from +2 at level 1 to +6 at level 20.
+     */
+    function computeProfBonus(): number {
+        return getProficiencyBonusFromLevel(totalSelectedLevel);
+    };
+    const proficiencyBonus = useMemo(
+        computeProfBonus,
+        [totalSelectedLevel]
+    );
+
+
+
+    /**
+     * Calculates the initiative bonus.
+     *
+     * @returns the DEX modifier + any extra inititative bonuses.
+     */
+    function computeInitiative(): number {
+        return calculateInitiative(
+            abilitiesWithCalculatedFields.dex, 
+            attributeBonuses.initiative
         );
+    }
+    const initiative = useMemo(
+        computeInitiative,
+        [abilitiesWithCalculatedFields, attributeBonuses]
+    );
+
+
+    /**
+     * Calculates the concentration bonus. A concentration check is a CON saving throw.
+     *
+     * @returns the CON save + any concentration-only bonuses.
+     */
+    function computeConcentration(): number {
+        return calculateConcentration(
+            savingThrows.con, 
+            attributeBonuses.concentration
+        );
+    }
+    const concentration = useMemo(
+        computeConcentration,
+        [savingThrows, attributeBonuses]
+    );
+
+
+    /**
+     * Determines the walking speed from the race.
+     * 
+     * @returns the race's speed plus any bonuses or penalties, in feet.
+     */
+    function computeSpeed(): number {
+        return calculateSpeed(
+            race, 
+            attributeBonuses.speed
+        );
+    }
+    const speed = useMemo(
+        computeSpeed,
+        [race, attributeBonuses]
+    );
+
     
     
     
@@ -252,13 +438,16 @@ export function useCharacterDerivedValues(characterData: CharacterData) {
          */
         function computeCalculatedAttributes(): CalculatedAttributes {
             return {
-                proficiencyBonus: profBonus,
-                armorClass: armorClass
+                proficiencyBonus,
+                armorClass,
+                initiative,
+                concentration,
+                speed,
             }
         };
         const calculatedAttributes = useMemo(
             computeCalculatedAttributes,
-            [profBonus, armorClass]
+            [proficiencyBonus, armorClass, initiative, concentration, speed]
         );
         
     
@@ -270,6 +459,8 @@ export function useCharacterDerivedValues(characterData: CharacterData) {
         proficiencies,
         ASIBonuses, 
         abilitiesWithCalculatedFields,
+        savingThrows,
+        abilityBonusSources,
         hpBonusPerLevel,
         maxHp,
         calculatedAttributes,

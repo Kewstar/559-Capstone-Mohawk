@@ -4,7 +4,7 @@ import { getRace } from "@/data/dnd5e_2014/races";
 import type { CharacterClass, CharacterData, CharacterRace } from "@/components/BookContainer/types";
 import { isSubraceMissing } from "../Race/raceEditHelpers";
 import { countStartingChoices } from "../choiceHelpers";
-import { countASI } from "../asiHelpers";
+import { countASI } from "../ASIEditHelpers";
 import { getRaceChoices, getSelectedSubrace } from "@/character/helpers/raceHelpers";
 
 

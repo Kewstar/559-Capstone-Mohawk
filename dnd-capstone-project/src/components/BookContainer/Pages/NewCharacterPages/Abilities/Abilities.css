@@ -9,12 +9,12 @@
     /* One colour per ability, in ABILITY_KEYS order: str, dex, con, int, wis, cha.
        Only manual inputs and the final score tables get them; rolled boxes stay neutral,
        since roll #1 isn't Strength. */
-    .AbilityBubbleBox > :is(.AbilityInput, .AbilityDisplay):nth-child(1) { --ability-fill: var(--sticker-rose);  --ability-ink: #8E2620; }
-    .AbilityBubbleBox > :is(.AbilityInput, .AbilityDisplay):nth-child(2) { --ability-fill: var(--sticker-mint);  --ability-ink: #1F5E35; }
-    .AbilityBubbleBox > :is(.AbilityInput, .AbilityDisplay):nth-child(3) { --ability-fill: var(--sticker-peach); --ability-ink: #7A3F12; }
-    .AbilityBubbleBox > :is(.AbilityInput, .AbilityDisplay):nth-child(4) { --ability-fill: var(--sticker-sky);   --ability-ink: #1D4C80; }
-    .AbilityBubbleBox > :is(.AbilityInput, .AbilityDisplay):nth-child(5) { --ability-fill: var(--sticker-lilac); --ability-ink: #4B2F86; }
-    .AbilityBubbleBox > :is(.AbilityInput, .AbilityDisplay):nth-child(6) { --ability-fill: var(--sticker-pink);  --ability-ink: #8A2457; }
+    .AbilityBubbleBox > :is(.AbilityInput, .AbilityDisplay):nth-child(1) { --ability-fill: var(--ability-str-fill); --ability-ink: var(--ability-str-ink); }
+    .AbilityBubbleBox > :is(.AbilityInput, .AbilityDisplay):nth-child(2) { --ability-fill: var(--ability-dex-fill); --ability-ink: var(--ability-dex-ink); }
+    .AbilityBubbleBox > :is(.AbilityInput, .AbilityDisplay):nth-child(3) { --ability-fill: var(--ability-con-fill); --ability-ink: var(--ability-con-ink); }
+    .AbilityBubbleBox > :is(.AbilityInput, .AbilityDisplay):nth-child(4) { --ability-fill: var(--ability-int-fill); --ability-ink: var(--ability-int-ink); }
+    .AbilityBubbleBox > :is(.AbilityInput, .AbilityDisplay):nth-child(5) { --ability-fill: var(--ability-wis-fill); --ability-ink: var(--ability-wis-ink); }
+    .AbilityBubbleBox > :is(.AbilityInput, .AbilityDisplay):nth-child(6) { --ability-fill: var(--ability-cha-fill); --ability-ink: var(--ability-cha-ink); }
 
     .AbilityInput {
         --sticker-fill: var(--ability-fill, var(--sticker-sky));

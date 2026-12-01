@@ -4,7 +4,7 @@ import type { CharacterSummary } from "@shared/character/summaryTypes";
 import { NoFlip } from "../../hooks/NoFlip"
 import { CharacterSummaryCard } from "./CharacterSummaryCard";
 import { useBookMode } from "@/components/BookContainer/BookModeContextProvider";
-import { NAMELESS_CHARACTER } from "./characterSummaryHelpers";
+import { NAMELESS_CHARACTER } from '@/character/helpers/describeHelpers';
 import { useCharacterList } from './useCharacterList';
 import { useOpenCharacter } from './useOpenCharacter';
 
@@ -72,7 +72,7 @@ export function CharacterBlockLeft() {
         return (
             <li key={characterSummary.id}>
                 <CharacterSummaryCard 
-                    summary={characterSummary} 
+                    chSummary={characterSummary} 
                     onView={handleView} 
                     onDelete={handleDelete} 
                     isOpening={isOpeningAnyCharacter}

@@ -48,7 +48,7 @@
     
     .ClassSelectBubble.Sticker {
         padding: 5px 10px;
-        width: 275px;
+        width: 280px;
 
         display: grid;
         grid-template-columns: 1fr auto 1fr;

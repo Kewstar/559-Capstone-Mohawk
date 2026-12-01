@@ -17,35 +17,6 @@
         filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
     }
 
-    .ShieldBody {
-        fill: #c9d3df;
-        stroke: #4a5668;
-        stroke-width: 5;
-        stroke-linejoin: round;
-    }
-
-    .ShieldRim {
-        fill: none;
-        stroke: rgba(255, 255, 255, 0.65);
-        stroke-width: 2;
-    }
-
-    .ShieldLabel {
-        font-size: 11px;
-        font-weight: bold;
-        letter-spacing: 0.2em;
-        fill: #4a5668;
-        text-anchor: middle;
-    }
-
-    .ShieldNumber {
-        font-size: 40px;
-        font-weight: bold;
-        fill: #1f2733;
-        text-anchor: middle;
-        dominant-baseline: central;
-    }
-
     .ArmorClassSource {
         margin: 0;
         font-weight: bold;

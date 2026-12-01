@@ -1,28 +1,8 @@
-// asiHelpers.ts
-import { EMPTY_ASI_CHOICE, getASICount, normalizeASIChoice } from "@/character/helpers/asiHelpers";
+// ASIEditHelpers.ts
+import { EMPTY_ASI_CHOICE, getASICount, normalizeASIChoice } from "@/character/helpers/ASIHelpers";
 import type { ASIChoice, CharacterClass } from "../../types";
-import type { ClassDetails } from "@/data/dnd5e_2014/classes";
 import { replaceAt } from "@/lib/arrayHelpers";
 
-
-
-
-/**
- * Determines the class level at which an ASI is earned.
- *
- * @param classDetails the class data.
- * @param slot the improvement's position, starting at 0.
- *
- * @returns the level whose row first reaches that many improvements.
- */
-export function getASILevel(classDetails: ClassDetails, slot: number): number {
-    for (const row of classDetails.classTable) {
-        if (row.abilityScoreBonuses > slot) 
-            return row.level;
-    }
-
-    return classDetails.classTable.length;
-}
 
 
 

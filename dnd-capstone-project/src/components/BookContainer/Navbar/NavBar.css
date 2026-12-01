@@ -31,6 +31,12 @@
     [data-tab="user_settings_settings"]    { --tab-fill: var(--sticker-butter); --tab-ink: #5A4208; --tab-strong: #8F6A0A; }
     [data-tab="gm_tools_manage_parties"]   { --tab-fill: var(--sticker-mint);   --tab-ink: #1F5E35; --tab-strong: #2F7A4B; }
 
+    [data-tab="view_character_attributes"] { --tab-fill: var(--sticker-sky);    --tab-ink: #1D4C80; --tab-strong: #2A6FAE; }
+    [data-tab="view_character_inventory"]  { --tab-fill: var(--sticker-lime);   --tab-ink: #3F5E14; --tab-strong: #5A7F22; }
+    [data-tab="view_character_spells"]     { --tab-fill: var(--sticker-lilac);  --tab-ink: #4B2F86; --tab-strong: #6A4BB0; }
+    [data-tab="view_character_features"]   { --tab-fill: var(--sticker-rose);   --tab-ink: #8E2620; --tab-strong: #B83A33; }
+    [data-tab="view_character_biography"]  { --tab-fill: var(--sticker-mint);   --tab-ink: #1F5E35; --tab-strong: #2F7A4B; }
+    [data-tab="view_character_journal"]    { --tab-fill: var(--sticker-pink);   --tab-ink: #8A2457; --tab-strong: #B03A72; }
 
     /* —— Layout Section —— */
     .BookAbove,

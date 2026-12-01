@@ -1,5 +1,5 @@
 // abilityHelpers.ts
-import type { Abilities } from "@/components/BookContainer/types";
+import type { Abilities, AbilitiesWithCalcFields, AbilityBonus } from "@/components/BookContainer/types";
 import { ABILITY_DEFAULT_MAX_VALUE, ABILITY_DEFAULT_VALUE, ABILITY_LABELS, getAbilityScore, type AbilityKey } from "@/data/dnd5e_2014/abilities";
 
 
@@ -57,3 +57,28 @@ export function getValueForAbility(ability: Abilities, extraBonus: number = 0): 
 
     return getAbilityScore(base, fullBonus, ability.max);
 };
+
+
+
+/**
+ * Makes an empty list of bonuses for each ability.
+ *
+ * @returns an object with an empty array per ability.
+ */
+export function makeEmptyAbilityBonusLists(): Record<AbilityKey, AbilityBonus[]> {
+    return { str: [], dex: [], con: [], int: [], wis: [], cha: [] };
+}
+
+
+/**
+ * Calculates a saving throw bonus.
+ *
+ * @param ability the ability, with its calculated modifier.
+ * @param extraBonus bonuses from features or items 
+ *                   (ex. Ring of Protection). Defaults to 0.
+ *
+ * @returns the modifier, plus proficiency when proficient, plus any extra bonus.
+ */
+export function calculateSavingThrow(ability: AbilitiesWithCalcFields, extraBonus: number = 0): number {
+    return ability.mod + ability.save.roll.proficency + extraBonus;
+}

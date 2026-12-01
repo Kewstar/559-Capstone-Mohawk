@@ -159,6 +159,12 @@
     .Sticker:nth-child(4n + 1) { rotate: -0.5deg; }
     .Sticker:nth-child(4n + 3) { rotate: 0.5deg; }
 
+    /* Stickers that grow with the character (e.g. spell lists) stay straight:
+       even a small tilt moves the corners of a very tall sticker off the page. */
+    .Sticker.StickerFlat {
+        rotate: none;
+    }
+
     .StickerBtn {
         border-radius: 50px;
         border-width: 5px;

@@ -1,0 +1,466 @@
+/* ViewCharacterHeader.css — styles for ViewCharacterHeader.tsx. */
+@scope (.ViewCharacterHeader) {
+
+    :scope {
+        /* Both two-page halves share this height, so the content below lines up across the spine. */
+        --header-half-height: 10.5rem;
+        /* Height of the AC / Init / Speed row. Every item in it sizes from this. */
+        --stat-row-height: 3.75rem;
+        --portrait-size: 4.25rem;
+
+        --bubble-bg: var(--sticker-cream);
+        --bubble-border: 2px solid #FFFFFF;
+        --bubble-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+        --divider: 1px solid rgba(74, 59, 34, 0.2);
+
+        box-sizing: border-box;
+        container-type: inline-size;
+        color: var(--ink);
+        width: 95%;
+        margin: 0 auto 0.75rem; 
+        text-align: left;
+    }
+
+
+    /* ---------- Layouts ---------- */
+
+    :scope.HeaderLeft {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-rows: 1fr auto;
+        align-items: center;
+        column-gap: 0.75rem;
+        row-gap: 0.6rem;
+        min-height: var(--header-half-height);
+    }
+
+    :scope.HeaderLeft .HeaderIdentity {
+        align-self: stretch;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .HeaderStatRowFull {
+        grid-column: 1 / -1;
+    }
+
+    :scope.HeaderRight {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 0.5rem;
+        min-height: var(--header-half-height);
+    }
+
+    :scope.HeaderRight .AbilityRow {
+        flex: none;
+    }
+
+    :scope.HeaderStacked {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-rows: auto auto;
+        column-gap: 0.6rem;
+        row-gap: 0.6rem;
+        align-items: center;
+    }
+
+    :scope.HeaderStacked .HeaderPortrait {
+        justify-self: center;
+    }
+
+    .HeaderSideColumn {
+        grid-column: 1;
+        grid-row: 2;
+        align-self: stretch;
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+    }
+
+    :scope.HeaderStacked .AbilityRow {
+        grid-column: 2;
+        grid-row: 2;
+        align-self: stretch;
+    }
+
+
+    /* ---------- Portrait & identity ---------- */
+
+    .HeaderPortrait {
+        width: var(--portrait-size);
+        height: var(--portrait-size);
+        border: 3px solid var(--heading-outline);
+        border-radius: 50%;
+        object-fit: cover;
+        box-sizing: border-box;
+    }
+
+    .HeaderPortraitEmpty {
+        display: grid;
+        place-items: center;
+        background: #e8f1fa;
+        color: var(--heading-outline);
+        font-size: 1.75rem;
+        font-weight: 700;
+    }
+
+    .HeaderIdentity {
+        min-width: 0;
+        align-self: center;
+        padding: 0.45rem 0.75rem;
+        background: var(--bubble-bg);
+        border: var(--bubble-border);
+        border-radius: 12px;
+        box-shadow: var(--bubble-shadow);
+    }
+
+    .HeaderName {
+        margin: 0;
+        font-size: 1.3rem;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+    }
+
+    .HeaderLine {
+        margin: 0.15rem 0 0;
+        font-size: 0.85rem;
+        color: var(--ink-soft);
+    }
+
+
+    /* ---------- Stat row ---------- */
+
+    .HeaderStatRow {
+        display: flex;
+        align-items: stretch;
+        gap: 0.35rem;
+        height: var(--stat-row-height);
+    }
+
+    .HeaderShield {
+        height: 100%;
+        width: auto;
+        flex: none;
+    }
+
+    .StatBubble {
+        box-sizing: border-box;
+        background: var(--bubble-bg);
+        border: var(--bubble-border);
+        border-radius: 12px;
+        box-shadow: var(--bubble-shadow);
+    }
+
+    .StatSquare {
+        height: 100%;
+        aspect-ratio: 1 / 1;
+        flex: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        line-height: 1.15;
+    }
+
+    .StatLabel {
+        font-size: 0.7rem;
+        color: var(--ink-soft);
+    }
+
+    .StatValue {
+        font-size: 1rem;
+        font-weight: 700;
+    }
+
+    .StatUnit {
+        font-size: 0.7rem;
+        font-weight: 400;
+        color: var(--ink-soft);
+    }
+
+    /* Two-page: proficiency and concentration as two stacked bubbles. */
+    .ProficiencyStack {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+    }
+
+    .ValueLabelRow {
+        flex: 1;
+        display: grid;
+        grid-template-columns: auto 1fr;
+        align-items: center;
+        padding: 0 0.4rem;
+    }
+
+    .ValueLabelRow .StatValue {
+        padding-right: 0.4rem;
+        border-right: var(--divider);
+    }
+
+    .ValueLabelRow .StatLabel {
+        padding-left: 0.4rem;
+        line-height: 1.15;
+    }
+
+    /* Single-page: one bubble, two rows, growing to fill the side column. */
+    .ValueLabelTable {
+        flex: 1;
+        display: grid;
+        grid-template-columns: auto 1fr;
+        grid-template-rows: 1fr 1fr;
+        padding: 0.1rem 0.4rem;
+    }
+
+    .ValueLabelTable .StatValue {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding-right: 0.4rem;
+        border-right: var(--divider);
+    }
+
+    .ValueLabelTable .StatLabel {
+        display: flex;
+        align-items: center;
+        padding-left: 0.4rem;
+        line-height: 1.15;
+    }
+
+    .ValueLabelTable .RowDivider {
+        border-top: var(--divider);
+    }
+
+
+    /* ---------- Abilities ---------- */
+
+    .AbilityRow {
+        flex: 1;
+        min-width: 0;
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 2px;
+        padding: 2px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.45);
+    }
+
+    .AbilityRowTitle {
+        align-self: center;
+        width: fit-content;
+        margin: 0;
+        padding: 2px 22px;
+        rotate: -1.5deg;
+
+        font-size: 1.35rem;
+        letter-spacing: 0.04em;
+        color: #FFFFFF;
+        -webkit-text-stroke-width: 5px;
+
+        background-color: color-mix(in srgb, var(--sticker-sky) 90%, transparent);
+        background-image: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.35) 0 10px, transparent 10px 20px);
+        box-shadow: 0 2px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    .AbilityBubble {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 0.25rem 0;
+        text-align: center;
+        line-height: 1.2;
+        background: var(--bubble-bg);
+        border: var(--bubble-border);
+        border-radius: 10px;
+        box-shadow: var(--bubble-shadow);
+    }
+
+    .AbilityBubble[data-ability="str"] { --ability-fill: var(--ability-str-fill); --ability-ink: var(--ability-str-ink); }
+    .AbilityBubble[data-ability="dex"] { --ability-fill: var(--ability-dex-fill); --ability-ink: var(--ability-dex-ink); }
+    .AbilityBubble[data-ability="con"] { --ability-fill: var(--ability-con-fill); --ability-ink: var(--ability-con-ink); }
+    .AbilityBubble[data-ability="int"] { --ability-fill: var(--ability-int-fill); --ability-ink: var(--ability-int-ink); }
+    .AbilityBubble[data-ability="wis"] { --ability-fill: var(--ability-wis-fill); --ability-ink: var(--ability-wis-ink); }
+    .AbilityBubble[data-ability="cha"] { --ability-fill: var(--ability-cha-fill); --ability-ink: var(--ability-cha-ink); }
+
+    .AbilityKey {
+        align-self: stretch;
+        margin-top: -0.25rem;
+        padding: 0.15rem 0;
+        border-radius: 8px 8px 0 0;
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: var(--ability-ink, var(--ink));
+        background: var(--ability-fill, var(--sticker-sky));
+    }
+
+    .AbilityMod {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--ability-ink, var(--ink));
+    }
+
+    .AbilityScore {
+        margin-top: 1px;
+        padding: 0 0.4rem;
+        font-size: 0.75rem;
+        color: var(--ink-soft);
+        border: var(--divider);
+        border-radius: 10px;
+    }
+
+    .AbilityTable {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        width: 100%;
+        margin-top: 0.25rem;
+        border-top: var(--divider);
+        font-size: 0.7rem;
+    }
+
+    .TableCell {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding-top: 2px;
+        color: var(--ink-soft);
+    }
+
+    .TableCell + .TableCell {
+        border-left: var(--divider);
+    }
+
+    .AbilitySaveLabel {
+        width: 100%;
+        margin-top: 0.2rem;
+        padding-top: 2px;
+        border-top: var(--divider);
+        font-size: 0.7rem;
+        color: var(--ink-soft);
+    }
+
+    .AbilitySaveLabel + .AbilityTable {
+        margin-top: 0;
+        border-top: none;
+    }
+
+    .SaveCheck {
+        color: #B5AC9A;
+        font-size: 0.85rem;
+        line-height: 1;
+    }
+
+    .SaveDot {
+        width: 0.5rem;
+        height: 0.5rem;
+        box-sizing: border-box;
+        border-radius: 50%;
+        border: 1.5px solid #6B6152;
+        background: #D9D2C3;
+    }
+
+
+    /* ---------- Bonus tooltip ---------- */
+
+    .BonusCell {
+        position: relative;
+    }
+
+    .BonusButton {
+        padding: 0;
+        border: none;
+        background: none;
+        font: inherit;
+        color: var(--heading-outline);
+        text-decoration: underline dotted;
+        cursor: help;
+    }
+
+    .BonusTooltip {
+        display: none;
+        position: absolute;
+        top: calc(100% + 4px);
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 10;
+        grid-template-columns: auto auto;
+        column-gap: 0.75rem;
+        row-gap: 0.1rem;
+        padding: 0.3rem 0.5rem;
+        white-space: nowrap;
+        text-align: left;
+        font-size: 0.75rem;
+        color: var(--ink);
+        background: var(--sticker-cream);
+        border: 1px solid rgba(74, 59, 34, 0.35);
+        border-radius: 8px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .TooltipSource {
+        color: var(--ink-soft);
+    }
+
+    .TooltipBonus {
+        text-align: right;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* Outer columns: open the tooltip inward so the page doesn't clip it. */
+    .AbilityBubble:first-child .BonusTooltip {
+        left: 0;
+        right: auto;
+        transform: none;
+    }
+
+    .AbilityBubble:last-child .BonusTooltip {
+        left: auto;
+        right: 0;
+        transform: none;
+    }
+
+    .BonusButton:hover + .BonusTooltip,
+    .BonusButton:focus + .BonusTooltip {
+        display: grid;
+    }
+
+    .BonusButton:focus-visible {
+        outline: 2px solid var(--heading-outline);
+        outline-offset: 2px;
+        border-radius: 3px;
+    }
+
+
+    /* ---------- Narrow fallback: abilities wrap to 3 × 2 ---------- */
+
+    @container (max-width: 26rem) {
+        :scope.HeaderStacked .AbilityRow {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        :scope.HeaderStacked .AbilityBubble:nth-child(3n + 1) .BonusTooltip {
+            left: 0;
+            right: auto;
+            transform: none;
+        }
+
+        :scope.HeaderStacked .AbilityBubble:nth-child(3n) .BonusTooltip {
+            left: auto;
+            right: 0;
+            transform: none;
+        }
+
+        /* In the middle column, return to centred. */
+        :scope.HeaderStacked .AbilityBubble:nth-child(3n + 2) .BonusTooltip {
+            left: 50%;
+            right: auto;
+            transform: translateX(-50%);
+        }
+    }
+
+}

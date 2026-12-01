@@ -23,7 +23,7 @@ import { removeItem, setEquippedCount } from "./Equipment/equipmentEditHelpers";
 import { getCharacterProficiencies } from "@/character/helpers/proficiencyHelpers";
 import { selectStartingOption, toggleStartingItem } from "./choiceHelpers";
 import { getBuildChecklist, isBuildReady, type ChecklistItem } from "./CreateCharacter/createCharacterHelpers";
-import { setClassASIChoice } from "./asiHelpers";
+import { setClassASIChoice } from "./ASIEditHelpers";
 import { toCharacterPayload } from "./CreateCharacter/characterPayload";
 import { useCharacterDerivedValues } from "@/character/useCharacterDerivedValues";
 import { makeDefaultAbility } from "@/character/helpers/abilityHelpers";

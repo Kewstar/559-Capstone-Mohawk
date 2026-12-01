@@ -1,7 +1,10 @@
 // CharacterSummaryCard.tsx
 import "./CharacterSummaryCard.css";
-import { describeSummaryDetails, NAMELESS_CHARACTER } from "./characterSummaryHelpers";
+// import { NAMELESS_CHARACTER } from "@/character/helpers/describeHelpers";
+import { describeSummaryDetails } from "./characterSummaryHelpers";
 import type { CharacterSummary } from "@shared/character/summaryTypes";
+import { Portrait } from "@/character/components/Portrait";
+import { getDisplayName } from "@/character/helpers/describeHelpers";
 
 
 /** A party the character is in. */
@@ -12,7 +15,7 @@ export interface SummaryParty {
 
 interface CharacterSummaryCardProps {
     /** The character to show. */
-    summary: CharacterSummary;
+    chSummary: CharacterSummary;
     /** The party the character is in, or null/undefined when it isn't in one. */
     party?: SummaryParty | null;
     /** Opens the character's page. */
@@ -29,26 +32,6 @@ interface CharacterSummaryCardProps {
 
 
 /**
- * Shows the character's portrait, or their first initial when there is no picture.
- *
- * @param name the character's name.
- * @param pictureUrl the portrait's url, if any.
- *
- * @returns the portrait.
- */
-function renderPortrait(name: string, pictureUrl: string | null) {
-    if (pictureUrl)
-        return <img className="SummaryPortrait" src={pictureUrl} alt={`Portrait of ${name}`} />;
-
-    return (
-        <div className="SummaryPortrait SummaryPortraitEmpty" aria-hidden="true">
-            {name.charAt(0).toUpperCase()}
-        </div>
-    );
-}
-
-
-/**
  * Renders one character in the character list, with the following: 
  *  - portrait
  *  - name
@@ -57,21 +40,25 @@ function renderPortrait(name: string, pictureUrl: string | null) {
  *  - button actions for: view character/delete character/view party/leave party.
  */
 export function CharacterSummaryCard({ 
-    summary, party, 
-    onView, onDelete, onLeaveParty, 
-    isOpening = false, isViewDisabled = false 
+    chSummary, 
+    party, 
+    onView, 
+    onDelete, 
+    onLeaveParty, 
+    isOpening = false, 
+    isViewDisabled = false 
 }: CharacterSummaryCardProps) {
-    const name = summary.name.trim() !== "" ? summary.name : NAMELESS_CHARACTER;
+    const name = getDisplayName(chSummary.name)
 
 
     /** Opens this character's page. */
     function handleView() {
-        onView(summary.id);
+        onView(chSummary.id);
     }
 
     /** Asks the parent to delete this character. */
     function handleDelete() {
-        onDelete(summary.id);
+        onDelete(chSummary.id);
     }
 
     /** Asks the parent to take this character out of its party. */
@@ -83,11 +70,16 @@ export function CharacterSummaryCard({
 
     return (
         <article className="CharacterSummaryCard ChoiceBubble Stylized Sticker" aria-label={name}>
-            {renderPortrait(name, summary.profile_picture_url)}
+            <Portrait
+                name={name}
+                pictureUrl={chSummary.profile_picture_url}
+                className="SummaryPortrait"
+                emptyClassName="SummaryPortraitEmpty"
+            />
 
             <div className="SummaryInfo">
                 <h3 className="SummaryName">{name}</h3>
-                <p className="SummaryDetails">{describeSummaryDetails(summary)}</p>
+                <p className="SummaryDetails">{describeSummaryDetails(chSummary)}</p>
 
                 {party &&
                     <div className="SummaryPartyRow">
