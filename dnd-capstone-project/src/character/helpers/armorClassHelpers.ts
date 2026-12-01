@@ -5,7 +5,7 @@ import type { ArmorItem } from "@/data/dnd5e_2014/inventory/equipment";
 import type { CharacterClass } from "@/components/BookContainer/types";
 import type { EquippedItem } from "@/components/BookContainer/Pages/NewCharacterPages/Equipment/equipmentHelpers";
 import { isProficientWith } from "@/character/helpers/proficiencyHelpers";
-import { formatSigned } from "@/components/BookContainer/Pages/HTMLRenderHelpers";
+import { formatSigned } from "@/lib/formatHelpers";
 
 
 /** One way of working out armor class: a base number plus ability modifiers. */

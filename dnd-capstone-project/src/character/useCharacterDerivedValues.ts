@@ -3,7 +3,7 @@ import { getASIBonuses } from "@/character/helpers/asiHelpers";
 import { calculateMaxHP } from "@/character/helpers/HPHelpers";
 import { getTotalLevel } from "@/character/helpers/classHelpers";
 import { getCharacterProficiencies } from "@/character/helpers/proficiencyHelpers";
-import { getRacialAbilityBonus, getRacialHpBonusPerLevel } from "@/components/BookContainer/Pages/NewCharacterPages/Race/raceHelpers";
+import { getRacialAbilityBonus, getRacialHpBonusPerLevel } from "@/character/helpers/raceHelpers";
 import type { Abilities, AbilitiesWithCalcFields, CharacterData } from "@/components/BookContainer/types";
 import { ABILITY_KEYS, getAbilityModifier, type AbilityKey } from "@/data/dnd5e_2014/abilities";
 import { getProficiencyBonusFromLevel } from "@/data/dnd5e_2014/levels";
