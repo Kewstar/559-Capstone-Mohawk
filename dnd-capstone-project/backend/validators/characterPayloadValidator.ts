@@ -1,5 +1,5 @@
 // characterPayloadValidator.ts
-import type { CharacterPayload } from '@shared/characterPayload/types';
+import type { CharacterPayload } from '@shared/character/payloadTypes';
 
 
 /** The highest total level across every class. */
