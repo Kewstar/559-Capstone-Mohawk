@@ -1,8 +1,8 @@
 import { CLASS_LIST, getClass } from "@/data/dnd5e_2014/classes";
 import type { ClassDetails, ClassName, ProficiencyChoice, Subclass, LevelFeatures, FeatureView, ProficiencyRef } from "@/data/dnd5e_2014/classes";
 import type { CharacterClass } from "@/components/BookContainer/types";
-import { LEVEL_MAX } from "../constants";
-import { replaceAt, removeAt, removeValue } from "../../HTMLRenderHelpers";
+import { LEVEL_MAX } from "@/data/dnd5e_2014/levels";
+import { replaceAt, removeAt, removeValue, makeEmptyList } from "@/lib/arrayHelpers";
 
 /**
  * Sums the levels taken in every class the character has taken.
@@ -64,14 +64,7 @@ export function clampClassLevel(classes: CharacterClass[], classIndex: number, r
     return Math.min( getMaxLevelForClass(classes, classIndex), Math.max(1, Math.floor(requestedLv)) );
 }
 
-/**
- * Builds an empty pick list for one proficiency choice.
- * 
- * @returns an empty array to be filled with their choices.
- */
-function makeEmptyPicks(): string[] {
-    return [];
-}
+
 
 /**
  * Builds a fresh class for the array of chosen classes, with one empty pick list per proficiency choice.
@@ -86,7 +79,7 @@ export function makeClass(name: ClassName, level = 1): CharacterClass {
         name,
         level,
         subclassId: null,
-        proficiencyChoices: getClass(name).proficiencyChoices.map(makeEmptyPicks),
+        proficiencyChoices: getClass(name).proficiencyChoices.map(makeEmptyList),
         spellChoices: { cantrips: [], known: [], prepared: [] },
         ASIChoices: [],
     };

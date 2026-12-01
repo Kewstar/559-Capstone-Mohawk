@@ -4,7 +4,7 @@ import type { CharacterData, InventoryItem, StartingPick } from "../../types";
 import { getClass, type StartingEquipmentChoice, type StartingEquipmentItem, type StartingOption, type StartingPart } from "@/data/dnd5e_2014/classes";
 import { getBackground } from "@/data/dnd5e_2014/backgrounds";
 import { addItem } from "./Equipment/equipmentHelpers";
-import { replaceAt } from "../HTMLRenderHelpers";
+import { replaceAt, makeEmptyList } from "@/lib/arrayHelpers";
 
 
 
@@ -61,14 +61,7 @@ export interface StartingChoiceRef {
 
 
 
-/**
- * Makes an empty list of choices.
- *
- * @returns an empty array.
- */
-function makeEmptyChoices(): string[] {
-    return [];
-}
+
 
 
 /**
@@ -278,7 +271,7 @@ export function selectStartingOption(startingData: StartingData, key: string, op
         ...startingData.startingPicks, 
         [key]: { 
             option: optionIndex, 
-            categoryPicks: option.parts.map(makeEmptyChoices) 
+            categoryPicks: option.parts.map(makeEmptyList) 
         } 
     };
 }
@@ -307,10 +300,8 @@ export function toggleStartingItem(
         return startingData.startingPicks;
     
     const categoryPicks = ( (pick !== undefined) && (pick.option === optionIndex) ) 
-        ? pick.categoryPicks : option.parts.map(makeEmptyChoices);
+        ? pick.categoryPicks : option.parts.map(makeEmptyList);
     
-// if ( (option !== undefined) && (option !== null) && (option < choice.options.length) )
-
     
     const allowed = getItemsInCategory(part.categoryIndex).map(getItemIndex);
     const current = categoryPicks[partIndex] ?? [];

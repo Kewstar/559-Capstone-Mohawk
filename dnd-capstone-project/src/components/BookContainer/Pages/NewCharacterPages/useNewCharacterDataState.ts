@@ -20,13 +20,13 @@ import type { RaceName } from "@/data/dnd5e_2014/races";
 import { applyRaceTraitChoice, applySubrace, makeDefaultRaceSelection } from "./Race/raceHelpers";
 import { toggleClassSpellPick } from "./Spells/spellHelpers";
 import { addItem, getFullInventory, removeItem, setEquippedCount } from "./Equipment/equipmentHelpers";
-import { getCharacterProficiencies } from "@/character/proficiencyHelpers";
+import { getCharacterProficiencies } from "@/character/helpers/proficiencyHelpers";
 import { getStartingItems, selectStartingOption, toggleStartingItem } from "./choiceHelpers";
 import { getBuildChecklist, isBuildReady, type ChecklistItem } from "./CreateCharacter/createCharacterHelpers";
 import { setClassASIChoice } from "./asiHelpers";
 import { toCharacterPayload } from "./CreateCharacter/characterPayload";
 import { useCharacterDerivedValues } from "@/character/useCharacterDerivedValues";
-import { makeDefaultAbility } from "@/character/abilityHelpers";
+import { makeDefaultAbility } from "@/character/helpers/abilityHelpers";
 
 //#region ABILITIES
 

@@ -1,18 +1,18 @@
 // useCharacterDerivedValues.ts
 import { getASIBonuses } from "@/components/BookContainer/Pages/NewCharacterPages/asiHelpers";
 import { CalculateMaxHP, getTotalLevel } from "@/components/BookContainer/Pages/NewCharacterPages/Class/classHelpers";
-import { getCharacterProficiencies } from "@/character/proficiencyHelpers";
+import { getCharacterProficiencies } from "@/character/helpers/proficiencyHelpers";
 import { getRacialAbilityBonus, getRacialHpBonusPerLevel } from "@/components/BookContainer/Pages/NewCharacterPages/Race/raceHelpers";
 import type { Abilities, AbilitiesWithCalcFields, CharacterData } from "@/components/BookContainer/types";
 import { ABILITY_KEYS, getAbilityModifier, type AbilityKey } from "@/data/dnd5e_2014/abilities";
 import { getProficiencyBonusFromLevel } from "@/data/dnd5e_2014/levels";
 import { useMemo } from "react";
-import { getValueForAbility } from "./abilityHelpers";
+import { getValueForAbility } from "./helpers/abilityHelpers";
 import { getPurse } from "@/character/wealthHelpers";
 import type { Coins } from "@/data/dnd5e_2014/inventory/currency";
 import { getEquippedItems, getFullInventory, type InventoryStack } from "@/components/BookContainer/Pages/NewCharacterPages/Equipment/equipmentHelpers";
 import { getStartingItems } from "@/components/BookContainer/Pages/NewCharacterPages/choiceHelpers";
-import { calculateArmorClass, type ArmorClassResult } from "./armorClassHelpers";
+import { calculateArmorClass, type ArmorClassResult } from "./helpers/armorClassHelpers";
 
 
 
