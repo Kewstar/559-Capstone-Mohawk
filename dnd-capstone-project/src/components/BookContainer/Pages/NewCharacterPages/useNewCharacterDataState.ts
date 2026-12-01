@@ -1,16 +1,15 @@
 import { useMemo, useState } from "react";
-import { ABILITY_INPUT_MIN, ABILITY_INPUT_MAX, LEVEL_MIN, } from "./constants";
+import { ABILITY_INPUT_MIN, ABILITY_INPUT_MAX, } from "./constants";
 import {
-    ABILITY_KEYS, ABILITY_LABELS, 
-    ABILITY_DEFAULT_VALUE, ABILITY_DEFAULT_MAX_VALUE, ABILITY_ABSOLUTE_MAX_VALUE, ABILITY_ABSOLUTE_MIN_VALUE, 
-    getAbilityModifier, getAbilityScore,  
+    ABILITY_KEYS, 
+    ABILITY_DEFAULT_VALUE, ABILITY_ABSOLUTE_MAX_VALUE, ABILITY_ABSOLUTE_MIN_VALUE,  
 } from "@/data/dnd5e_2014/abilities"
 import type { AbilityKey } from "@/data/dnd5e_2014/abilities";
-import type { AbilitiesWithCalcFields, CharacterData, Abilities, DieResult, RolledAbilityResult, AbilityAssignments, BackgroundChoiceKey, SpellListKey, ClassWealth, JournalField, IdentityField, ASIChoice } from "@/components/BookContainer/types";
+import type { CharacterData, Abilities, DieResult, RolledAbilityResult, AbilityAssignments, BackgroundChoiceKey, SpellListKey, ClassWealth, JournalField, IdentityField, ASIChoice } from "@/components/BookContainer/types";
 
 import { getClass, type ClassName } from "@/data/dnd5e_2014/classes";
 import {
-    addClassEntry, CalculateMaxHP, changeClassInClasses, getTotalLevel, removeClassInClasses, 
+    addClassEntry, changeClassInClasses, removeClassInClasses, 
     setClassLevelInClasses, setClassSubclass,
     toggleClassProficiency, 
 } from "./Class/classHelpers"
@@ -19,7 +18,7 @@ import { DiceRoll } from '@dice-roller/rpg-dice-roller';
 import type { BackgroundName } from "@/data/dnd5e_2014/backgrounds";
 import { makeDefaultBackgroundSelection, toggleChoicePick } from "./Background/backgroundHelpers";
 import type { RaceName } from "@/data/dnd5e_2014/races";
-import { applyRaceTraitChoice, applySubrace, getRacialHpBonusPerLevel, makeDefaultRaceSelection } from "./Race/raceHelpers";
+import { applyRaceTraitChoice, applySubrace, makeDefaultRaceSelection } from "./Race/raceHelpers";
 import { toggleClassSpellPick } from "./Spells/spellHelpers";
 import { addItem, getEquippedItems, getFullInventory, removeItem, setEquippedCount, type InventoryStack } from "./Equipment/equipmentHelpers";
 import { getCharacterProficiencies } from "./proficiencyHelpers";
@@ -28,46 +27,13 @@ import type { Coins } from "@/data/dnd5e_2014/inventory/currency";
 import { getPurse } from "./wealthHelpers";
 import { calculateArmorClass, type ArmorClassResult } from "@/character/armorClassHelpers";
 import { getBuildChecklist, isBuildReady, type ChecklistItem } from "./CreateCharacter/createCharacterHelpers";
-import { getASIBonuses, setClassASIChoice } from "./asiHelpers";
+import { setClassASIChoice } from "./asiHelpers";
 import { toCharacterPayload } from "./CreateCharacter/characterPayload";
 import { useCharacterDerivedValues } from "@/character/useCharacterDerivedValues";
+import { getProficiencyBonusFromLevel } from "@/data/dnd5e_2014/levels";
+import { makeDefaultAbility } from "@/character/abilityHelpers";
 
 //#region ABILITIES
-/**
- * Fills out the default state for each ability. 
- * @param id The ability to compute the default state of. 
- * 
- * @returns The calculated default state for the ability. 
- */
-function makeDefaultAbility(id: AbilityKey): Abilities {
-    return {
-        id,
-        base: ABILITY_DEFAULT_VALUE,
-        racialBonus: { 
-            value: 0, 
-            source: "" 
-        },
-        label: ABILITY_LABELS[id],
-        isProficient: false,
-        max: ABILITY_DEFAULT_MAX_VALUE,
-        check: {
-            roll: {
-                min: null,
-                max: null,
-                bonus: "",
-                proficency: 0,
-            }
-        }, 
-        save: {
-            roll: {
-                min: null,
-                max: null,
-                bonus: "",
-                proficency: 0,
-            }
-        },
-    };
-};
 
 
 /**
@@ -91,22 +57,6 @@ function handleAbilityBaseInput(rawAbilityValue: string): number {
     return Math.min(ABILITY_INPUT_MAX, Math.max(ABILITY_INPUT_MIN, flooredAbilityValue));
 };
 
-
-/**
- * Computes the final value for an ability field, after adding the base value and racial bonus. 
- * 
- * @param ability the ability object to compute the value for. 
- * @param extraBonus Additional bonus applied to the final value, from ASIs. 
- *                   Default value of 0, when an ASI hasn't been earned or applied to the stat.  
- * 
- * @returns The calculated final value for the ability.  
- */
-function getValueForAbility(ability: Abilities, extraBonus: number = 0): number {
-    const base = ability.base === "" ? ABILITY_DEFAULT_VALUE : ability.base;
-    const fullBonus = ability.racialBonus.value + extraBonus;
-
-    return getAbilityScore(base, fullBonus, ability.max);
-};
 
 /**
  * Sets the default state for all items in the `rolledAbilityValues` state, 
@@ -202,28 +152,6 @@ function formatRolledAbility(diceRollResult: DiceRoll): RolledAbilityResult {
 }; 
 
 //#endregion ABILITIES
-
-
-
-//#region ATTRIBUTES
-
-/**
- * Calculates the proficiency bonus for a character level.
- *
- * @remarks A character who has a {@link totalSelectedLevel} below the {@link LEVEL_MIN} treats their level as the min. 
- * A character who has not selected a class yet ({@link totalSelectedLevel} = 0) gets the level 1 bonus.
- *
- * @param level the character's total level.
- * 
- * @returns the proficiency bonus, from +2 at level 1 to +6 at level 20.
- */
-function getProficiencyBonusFromLevel(level: number): number {
-    const clampedLevel = Math.max(LEVEL_MIN, level);
-
-    return Math.ceil(clampedLevel / 4) + 1;
-}
-
-//#endregion ATTRIBUTES 
 
 
 /**
@@ -344,56 +272,19 @@ export function useNewCharacterDataState() {
 
     //#region DERIVED MEMOS   
 
-    /** Sum of the user's selected levels in every class. @remarks Value of 0 signifies that no class is chosen on the character. */
-    const totalSelectedLevel = getTotalLevel(newCharacterData.classes);
 
 
-    // /**
-    //  * Computes the racial ability bonuses from the race selection. 
-    //  * 
-    //  * @returns A bonus for each ability.  
-    //  */
-    // function calculateRacialBonuses() {
-    //     return getRacialAbilityBonus(newCharacterData.race);
-    // }
-    // const racialBonuses = useMemo(
-    //     calculateRacialBonuses, 
-    //     [newCharacterData.race]
-    // );
+    const { 
+        totalSelectedLevel,
+        // racialBonuses, 
+        proficiencies, 
+        ASIBonuses, 
+        abilitiesWithCalculatedFields, 
+        hpBonusPerLevel, 
+        maxHp 
+    } = useCharacterDerivedValues(newCharacterData); 
 
-
-    // /**
-    //  * Retrieves every prof. the character has from their classes/race/background.
-    //  * 
-    //  * @returns The set of prof. indexes.  
-    //  */
-    // function computeProficiencies(): Set<string> {
-    //     return getCharacterProficiencies({ classes, race, background });
-    // }
-    // const proficiencies = useMemo(
-    //     computeProficiencies, 
-    //     [classes, race, background]
-    // );
-
-    const { racialBonuses, proficiencies } = useCharacterDerivedValues(newCharacterData); 
-
-
-    /**
-     * Totals the ability score improvements the character has chosen.
-     *
-     * @returns a bonus for each ability.
-     */
-    function computeAsiBonuses(): Record<AbilityKey, number> {
-        return getASIBonuses(classes);
-    }
-    const ASIBonuses = useMemo(computeAsiBonuses, [classes]);
     
-
-    function computeHpBonusPerLevel(): number {
-        return getRacialHpBonusPerLevel(newCharacterData.race);   
-        // NOTE: add feat hpPerLevel function calls + other sources later
-    }
-    const hpBonusPerLevel = useMemo(computeHpBonusPerLevel, [newCharacterData.race]);
 
     //#endregion DERIVED MEMOS 
 
@@ -402,63 +293,11 @@ export function useNewCharacterDataState() {
 
     //#region ABILITIES MEMO
 
-    /**
-     * Builds a pair for one ability: its calculated value and modifier, using the calculated racial bonus.
-     * 
-     * @param abilityKey The ability to build the pair for. 
-     * 
-     * @returns a [key, ability] pair for Object.fromEntries, that includes calculated fields. 
-     */
-    function buildAbilityPair(abilityKey: AbilityKey): [AbilityKey, AbilitiesWithCalcFields] {
-        const stored = newCharacterData.abilities[abilityKey];
-        const isProficient = proficiencies.has(`saving-throw-${abilityKey}`);
-
-        const ability: Abilities = {
-            ...stored,
-            racialBonus: racialBonuses[abilityKey],
-            isProficient,
-            save: {
-                ...stored.save,
-                roll: { 
-                    ...stored.save.roll, 
-                    proficency: isProficient ? getProficiencyBonusFromLevel(totalSelectedLevel) : 0 
-                },
-            },
-        };
-        const ASIBonus = ASIBonuses[abilityKey];
-        const value = getValueForAbility(ability, ASIBonus);
-
-        return [abilityKey, { ...ability, value, mod: getAbilityModifier(value), ASIBonus }];
-    }
 
 
-    /**
-     * Iterates over the abilities and computes calculted values for each; the modifier and final vlaue. 
-     * 
-     * @returns Every ability with its calculated values 
-     */
-    function buildAbilitiesWithCalculatedFields(): Record<AbilityKey, AbilitiesWithCalcFields> {
-        return Object.fromEntries(
-            ABILITY_KEYS.map(buildAbilityPair)
-        ) as Record<AbilityKey, AbilitiesWithCalcFields>
-    };
-
-    const abilitiesWithCalculatedFields = useMemo( 
-        buildAbilitiesWithCalculatedFields, 
-        [newCharacterData.abilities, racialBonuses, proficiencies, totalSelectedLevel] 
-    );
     
     
-    /**
-     * Calculates the character's max HP from their classes, CON modifier, and racial HP bonus.
-     *
-     * @returns the max HP, using the average hit die roll.
-     */
-    function computeMaxHp(): number {
-        return CalculateMaxHP(newCharacterData.classes, abilitiesWithCalculatedFields.con.mod, "average", hpBonusPerLevel);
-    }
-
-    const maxHp = useMemo(computeMaxHp, [newCharacterData.classes, abilitiesWithCalculatedFields, hpBonusPerLevel]);
+    
 
 
     //#endregion
