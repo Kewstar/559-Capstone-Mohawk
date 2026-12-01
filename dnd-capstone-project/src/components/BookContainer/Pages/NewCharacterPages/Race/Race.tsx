@@ -7,11 +7,12 @@ import { getRace, isRaceName, RACE_LIST, type RaceDetails, type SubraceDetails }
 import type { RaceChoice, RacialBonusLine, TraitView } from "@/components/BookContainer/types";
 import { useNewCharacterData } from "../NewCharacterContext";
 import { preventSubmit, renderParagraph, renderSpellCard } from "../../HTMLRenderHelpers";
-import { getKnownLanguages, getPickedLabels, getPickedSpells, getRaceChoices, getRacialAbilityBonus, getRacialBonusLines, getSelectedSubrace, getTraitViews, isSubraceMissing } from "./raceHelpers";
+import { getKnownLanguages, getPickedLabels, getPickedSpells, getRaceChoices, getRacialAbilityBonus, getRacialBonusLines, getSelectedSubrace, getTraitViews } from "@/character/helpers/raceHelpers";
 import { getLanguage, type LanguageIndex } from "@/data/dnd5e_2014/languages";
 import { ABILITY_LABELS } from "@/data/dnd5e_2014/abilities";
 import { findSpell } from '@/data/dnd5e_2014/spells';
 import { SpellBody } from '../Spells/SpellCard';
+import { isSubraceMissing } from './raceHelpers';
 
 
 /**

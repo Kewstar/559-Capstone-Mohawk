@@ -12,7 +12,7 @@ import { getClass } from "@/data/dnd5e_2014/classes";
 import { preventSubmit, renderSpellCard } from "../../HTMLRenderHelpers";
 import { SPELL_STYLE } from "@/data/dnd5e_2014/classes/spellRules";
 import { NoFlip } from "../../hooks/NoFlip";
-import { getRacialSpells } from "../Race/raceHelpers";
+import { getRacialSpells } from "@/character/helpers/raceHelpers";
 import { getRace } from "@/data/dnd5e_2014/races";
 
 

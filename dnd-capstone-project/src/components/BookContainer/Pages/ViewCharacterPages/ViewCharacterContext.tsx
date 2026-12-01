@@ -1,14 +1,19 @@
 // ViewCharacterContext.tsx
 import "./ViewCharacterContext.css";
-import { createContext, useContext, useMemo, type ReactNode } from "react";
-// import { useViewCharacterDataState } from "./useViewCharacterDataState";
+import { createContext, useContext, type ReactNode } from "react";
+import { useViewCharacterDataState } from "./useViewCharacterDataState";
 import type { CharacterFullData } from "@shared/character/fullDataTypes";
 import { useBookMode } from "../../BookModeContextProvider";
+import type { LoadedCharacter } from "@/character/characterMapper";
+import type { CharacterDerivedValues } from "@/character/useCharacterDerivedValues";
 
 
 /** What every view page can read. Only provided once a character is loaded. */
 export interface ViewCharacterContextValue {
-    character: CharacterFullData;
+    /** The character's choices, in the same shape as character creation, plus its stored values. */
+    character: LoadedCharacter;
+    /** Values calculated from the character: ability values and modifiers, AC, max HP, and more. */
+    derived: CharacterDerivedValues;
 }
 
 
@@ -16,7 +21,8 @@ const ViewCharacterContext = createContext<ViewCharacterContextValue | null>(nul
 
 
 interface ViewCharacterProviderProps {
-    /** The character to load, or null when none is selected. */
+    /** The loaded character, as returned by the backend. 
+     * Null if view mode was opened without one. */    
     character: CharacterFullData | null;
     children: ReactNode;
 }
@@ -47,41 +53,38 @@ function NoCharacterSelected() {
 }
 
 
-/** 
- * Gives every `viewCharacter` set of pages the loaded character. 
- * Renders the `viewCharacter` pages only when a character exists. 
- * Allows the pages to assume it is never null.
+interface LoadedCharacterProviderProps {
+    /** The loaded character, as returned by the backend. */
+    character: CharacterFullData;
+    children: ReactNode;
+}
+
+/**
+ * Builds the view pages' data and provides it. Only rendered once a character exists, so its hooks always have one.
  */
-export function ViewCharacterProvider({ character, children }: ViewCharacterProviderProps) {
-
-    /**
-     * Builds the context value. 
-     * Runs on every render, allowing a missing character.  
-     * 
-     * @returns The context value, or null if there is no character. 
-     */
-    function createCtxValue(): ViewCharacterContextValue | null {
-        if (!character)
-            return null
-        
-        return { character };
-    }
-
-
-    const value = useMemo(
-        createCtxValue,
-        [character]
-    );
-
-
-    if (!value) {
-        return <NoCharacterSelected />
-    }
+function LoadedCharacterProvider({ character, children }: LoadedCharacterProviderProps) {
+    const value = useViewCharacterDataState(character);
 
     return (
         <ViewCharacterContext value={value}>
             {children}
         </ViewCharacterContext>
+    );
+}
+
+
+/**
+ * Gives every view page the loaded character.
+ * Renders the pages only when a character exists, so pages can assume it is never null.
+ */
+export function ViewCharacterProvider({ character, children }: ViewCharacterProviderProps) {
+    if (!character)
+        return <NoCharacterSelected />;
+
+    return (
+        <LoadedCharacterProvider character={character}>
+            {children}
+        </LoadedCharacterProvider>
     );
 }
 

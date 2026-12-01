@@ -1,6 +1,9 @@
 // useViewCharacterDataState.ts
 import type { CharacterFullData } from "@shared/character/fullDataTypes";
 import type { ViewCharacterContextValue } from "./ViewCharacterContext";
+import { toLoadedCharacter, type LoadedCharacter } from "@/character/characterMapper";
+import { useMemo } from "react";
+import { useCharacterDerivedValues } from "@/character/useCharacterDerivedValues";
 
 
 /**
@@ -10,6 +13,25 @@ import type { ViewCharacterContextValue } from "./ViewCharacterContext";
  *
  * @returns the {@link ViewCharacterContextValue}.
  */
-export function useViewCharacterDataState(character: CharacterFullData): ViewCharacterContextValue {
-    return { character };
+export function useViewCharacterDataState(characterFullData: CharacterFullData): ViewCharacterContextValue {
+
+    /**
+     * Maps the backend's shape to the pages' shape. 
+     * 
+     * @returns The mapped character.  
+     */
+    function mapCharacter(): LoadedCharacter {
+        return toLoadedCharacter(characterFullData);
+    }
+
+
+    const character = useMemo(
+        mapCharacter,
+        [characterFullData]
+    );
+
+    
+    const derived = useCharacterDerivedValues(character);
+
+    return { character, derived };
 }

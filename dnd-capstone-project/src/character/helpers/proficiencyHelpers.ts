@@ -5,8 +5,9 @@ import { findProficiency } from "@/data/dnd5e_2014/proficiencies";
 import type { ProficiencyData } from "@/data/dnd5e_2014/proficiencies";
 import type { ItemDetails } from "@/data/dnd5e_2014/inventory/equipment";
 import type { CharacterData } from "@/components/BookContainer/types";
-import { getActiveTraitIds, getRaceChoices } from "../../components/BookContainer/Pages/NewCharacterPages/Race/raceHelpers";
+import { getActiveTraitIds } from "../../components/BookContainer/Pages/NewCharacterPages/Race/raceHelpers";
 import { getRace } from "@/data/dnd5e_2014/races";
+import { getRaceChoices } from "./raceHelpers";
 
 
 /**

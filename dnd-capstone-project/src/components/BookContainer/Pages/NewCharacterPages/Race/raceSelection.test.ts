@@ -1,10 +1,9 @@
 // raceSelection.test.ts
 // Unit tests: validation of a single race selection (subrace + trait choices).
+import { getRaceChoices, getRacialAbilityBonus } from "@/character/helpers/raceHelpers";
 import {
     applyRaceTraitChoice,
     applySubrace,
-    getRaceChoices,
-    getRacialAbilityBonus,
     isSubraceMissing,
     makeDefaultRaceSelection,
 } from "./raceHelpers";

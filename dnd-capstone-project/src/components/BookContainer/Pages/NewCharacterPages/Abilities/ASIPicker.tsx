@@ -1,11 +1,12 @@
 // ASIPicker.tsx
 import { useId } from "react";
-import { ABILITY_KEYS, ABILITY_LABELS } from "@/data/dnd5e_2014/abilities";
+import { ABILITY_KEYS, ABILITY_LABELS, isAbilityKey } from "@/data/dnd5e_2014/abilities";
 import type { AbilityKey } from "@/data/dnd5e_2014/abilities";
 import { getClass } from "@/data/dnd5e_2014/classes";
 import type { ASIChoice, CharacterClass } from "@/components/BookContainer/types";
 import { useNewCharacterData } from "../NewCharacterContext";
-import { EMPTY_ASI_CHOICE, getASICount, getASILevel, isAbilityKey, isASIComplete } from "../asiHelpers";
+import { getASILevel, isASIComplete } from "../asiHelpers";
+import { EMPTY_ASI_CHOICE, getASICount } from "@/character/helpers/asiHelpers";
 
 
 type AsiAbilitySelectProps = {
