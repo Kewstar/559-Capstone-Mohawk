@@ -8,7 +8,7 @@ import type { AbilityScorePayload, ASIChoicePayload, BackgroundChoiceCategory, B
 import { getClass, isClassName, type ClassName } from "@/data/dnd5e_2014/classes";
 import { EMPTY_ASI_CHOICE } from "@/character/helpers/asiHelpers";
 import { isRaceName } from "@/data/dnd5e_2014/races";
-import { BACKGROUND_CHOICE_CATEGORIES } from "@/components/BookContainer/Pages/NewCharacterPages/CreateCharacter/constants";
+import { BACKGROUND_CHOICE_CATEGORIES } from "@/character/constants";
 import { isBackgroundName } from "@/data/dnd5e_2014/backgrounds";
 import { getProficiencyBonusFromLevel } from "@/data/dnd5e_2014/levels";
 import { getTotalLevel } from "@/character/helpers/classHelpers";

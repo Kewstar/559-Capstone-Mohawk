@@ -4,7 +4,7 @@ import type { AbilityKey } from "@/data/dnd5e_2014/abilities";
 import type { CharacterBackground, CharacterClass, CharacterData, CharacterRace, StartingPick } from "@/components/BookContainer/types";
 import { getASICount } from "@/character/helpers/asiHelpers";
 import type { AbilityScorePayload, ASIChoicePayload, BackgroundChoicePayload, CharacterRowPayload, ClassPayload, ClassProficiencyPayload, ClassSpellPayload, EquippedItemPayload, InventoryPayload, RaceChoicePayload, StartingPickItemPayload, StartingPickPayload, StartingPickRows } from "../../../../../../shared/character/rowTypes";
-import { BACKGROUND_CHOICE_CATEGORIES, SPELL_LISTS } from "./constants";
+import { BACKGROUND_CHOICE_CATEGORIES, SPELL_LISTS } from "@/character/constants";
 import type { CharacterPayload } from "@shared/character/payloadTypes";
 
 

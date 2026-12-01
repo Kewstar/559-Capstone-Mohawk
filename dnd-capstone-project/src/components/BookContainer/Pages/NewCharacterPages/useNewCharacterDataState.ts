@@ -12,7 +12,7 @@ import {
     addClassToClasses, changeClassInClasses, removeClassInClasses, 
     setClassLevelInClasses, setClassSubclass,
     toggleClassProficiency, 
-} from "./Class/classHelpers"
+} from "./Class/classEditHelpers"
 import { DiceRoll } from '@dice-roller/rpg-dice-roller';
 import type { BackgroundName } from "@/data/dnd5e_2014/backgrounds";
 import { makeDefaultBackgroundSelection, toggleChoicePick } from "./Background/backgroundHelpers";

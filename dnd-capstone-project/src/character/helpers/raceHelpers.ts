@@ -1,9 +1,9 @@
 // raceHelpers.ts
-import { getLeafProficiencies } from "@/components/BookContainer/Pages/NewCharacterPages/Class/classHelpers";
 import type { AbilityBonus, CharacterRace, RaceChoice, RaceChoiceOption, RaceChoiceType, RacialBonus, RacialBonuses, RacialBonusLine, TraitChoiceType, TraitView } from "@/components/BookContainer/types";
 import { ABILITY_KEYS, ABILITY_LABELS, type AbilityKey } from "@/data/dnd5e_2014/abilities";
 import type { ProficiencyRef, SpellReference } from "@/data/dnd5e_2014/classes";
 import { getLanguage, isLanguageIndex, type LanguageIndex } from "@/data/dnd5e_2014/languages";
+import { getLeafProficiencies } from "@/data/dnd5e_2014/proficiencies";
 import { findSubrace, getRace, type RaceAbilityBonus, type RaceDetails, type RaceTrait, type SubraceDetails } from "@/data/dnd5e_2014/races";
 import { findSpell, formatSpellSchool, type SpellDetails } from "@/data/dnd5e_2014/spells";
 

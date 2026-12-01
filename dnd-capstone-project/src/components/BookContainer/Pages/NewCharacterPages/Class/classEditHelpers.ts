@@ -1,5 +1,5 @@
 import { CLASS_LIST, getClass } from "@/data/dnd5e_2014/classes";
-import type { ClassDetails, ClassName, ProficiencyChoice, ProficiencyRef } from "@/data/dnd5e_2014/classes";
+import type { ClassDetails, ClassName, ProficiencyChoice } from "@/data/dnd5e_2014/classes";
 import type { CharacterClass } from "@/components/BookContainer/types";
 import { LEVEL_MAX } from "@/data/dnd5e_2014/levels";
 import { replaceAt, removeAt, removeValue, makeEmptyList } from "@/lib/arrayHelpers";
@@ -175,26 +175,6 @@ export function removeClassInClasses(characterClasses: CharacterClass[], classId
     return removeAt(characterClasses, classIdx);
 }
 
-
-/**
- * Collects every proficiency that can be picked in a choice, including nested choices. 
- * 
- * @param choice the proficiency choice. 
- *  
- * @returns the leaf proficiencies.  
- */
-export function getLeafProficiencies(choice: ProficiencyChoice): ProficiencyRef[] {
-    const leaves: ProficiencyRef[] = [];
-
-    for (const option of choice.options) {
-        if (option.type === "reference")
-            leaves.push(option.proficiency);
-        else 
-            leaves.push( ...getLeafProficiencies(option.choice) )
-    }
-
-    return leaves;
-}
 
 /**
  * Collects the id of every proficiency that can be picked in a choice, including nested choices.

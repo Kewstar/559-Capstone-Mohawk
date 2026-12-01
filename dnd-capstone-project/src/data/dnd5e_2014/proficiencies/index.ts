@@ -1,3 +1,4 @@
+import type { ProficiencyChoice, ProficiencyRef } from "../classes";
 import { PROFICIENCY_INDEXES, PROFICIENCIES } from "./proficiencies";
 import type { ProficiencyIndex } from "./proficiencies";
 import type { ProficiencyData } from "./types";
@@ -35,3 +36,24 @@ export function findProficiency(index: string): ProficiencyData | null {
 export const PROFICIENCY_LIST: ProficiencyData[] = PROFICIENCY_INDEXES.map(function get(index) {
     return PROFICIENCIES[index];
 });
+
+
+/**
+ * Collects every proficiency that can be picked in a choice, including nested choices. 
+ * 
+ * @param choice the proficiency choice. 
+ *  
+ * @returns the leaf proficiencies.  
+ */
+export function getLeafProficiencies(choice: ProficiencyChoice): ProficiencyRef[] {
+    const leaves: ProficiencyRef[] = [];
+
+    for (const option of choice.options) {
+        if (option.type === "reference")
+            leaves.push(option.proficiency);
+        else 
+            leaves.push( ...getLeafProficiencies(option.choice) )
+    }
+
+    return leaves;
+}
