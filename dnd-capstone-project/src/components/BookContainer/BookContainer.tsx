@@ -6,7 +6,7 @@ import HTMLFlipBook from 'react-pageflip-enhanced';
 import { useBookPages } from './Pages/hooks/useBookPages';
 // import { useBookOrientation } from './hooks/useBookOrientation';
 import { useBookNavigation } from './Navbar/hooks/useBookNavigation';
-import { useHandlePageFlip } from './hooks/useHandlePageFlip';
+// import { useHandlePageFlip } from './hooks/useHandlePageFlip';
 import { useBookDimensions } from './hooks/useBookDimensions';
 import { useTabSplit } from './Navbar/hooks/useTabSplit';
 import { BookModeContextProvider } from './BookModeContextProvider';
@@ -51,7 +51,7 @@ function BookContainer() {
     const { bookMode, setBookMode, pages, tabs } = useBookPages(singlePageFlag);
     const { activeTab, setActiveTab } = useBookNavigation(bookMode, tabs);
     const { getPageForIndex, setSplitByTabKey } = useTabSplit(bookMode, tabs);
-    const handleFlip = useHandlePageFlip(tabs, activeTab, setActiveTab, setSplitByTabKey);
+    // const handleFlip = useHandlePageFlip(tabs, activeTab, setActiveTab, setSplitByTabKey);
 
     /** Width of the flip book's parent: exactly one or two pages, so react-pageflip picks the same layout. */
     const bookWidth = isTwoPage ? width * 2 : width;
@@ -68,8 +68,31 @@ function BookContainer() {
         return tab.key === activeTab;
     }
 
-    /** First page of the active tab, so a remounted book opens where the user was. */
-    const startPage = tabs.find(isActiveTab)?.pgIndex ?? 0;
+    
+    
+    /** Changes exactly when the flip book must remount: a new mode, layout or size. */
+    const bookKey = `${bookMode}-${singlePageFlag}-${width}x${height}`;
+
+
+    /**
+     * The start page for the current book, worked out once per remount.
+     * 
+     * @remarks `startPage` is only read when the book mounts, but react-pageflip still reacts when the prop changes.
+     *          Recalculating it on every tab click changed it mid-flip, which hid the turning page in two-page mode.
+     */
+    const startPageRef = useRef<{ bookKey: string; page: number } | null>(null);
+
+    let bookStart = startPageRef.current;
+
+    if (bookStart === null || bookStart.bookKey !== bookKey) {
+        bookStart = { bookKey, page: tabs.find(isActiveTab)?.pgIndex ?? 0 };
+        startPageRef.current = bookStart;
+    }
+
+    const startPage = bookStart.page;
+
+
+
 
 
     const aboveButtons: NavButton[] = (Object.entries(NAVIGATION_CONFIG) as [NavigatableBookModes, PageConfig][])
@@ -86,9 +109,9 @@ function BookContainer() {
         label: tab.label,
         onClick: () => {
             // console.log("onclick", tabKey);
-            // setActiveTab(tab.key);
+            setActiveTab(tab.key);
             bookRef.current?.pageFlip().flip(tab.pgIndex, "bottom");
-            // setSplitByTabKey(tab.key);
+            setSplitByTabKey(tab.key);
         },
         isActive: tab.key === activeTab,
         page: getPageForIndex(i)
@@ -115,7 +138,7 @@ function BookContainer() {
                         <HTMLFlipBook  
                             ref={bookRef}
                             className="FlipBook"
-                            key={`${bookMode}-${singlePageFlag}-${width}x${height}`}
+                            key={bookKey}
                             startPage={startPage}
                             size="fixed"
                             width={width}
@@ -127,7 +150,7 @@ function BookContainer() {
                             // onInit={(e: PageFlipStateEvent) => setOrientation(e.data.mode)}
                             // onUpdate={(e: PageFlipStateEvent) => setOrientation(e.data.mode)}
                             // onChangeOrientation={(e: OrientationChangeEvent) => setOrientation(e.data)}
-                            onFlip={handleFlip}
+                            // onFlip={handleFlip}
                         >
                             {pages}
                         </HTMLFlipBook> 

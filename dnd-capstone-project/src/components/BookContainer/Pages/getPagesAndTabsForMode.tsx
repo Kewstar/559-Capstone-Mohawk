@@ -1,6 +1,5 @@
 // getPagesAndTabsForMode.tsx
-// import { pagesAndTabsBuilder } from "./PagesAndTabsBuilder";
-import type { BookMode } from "../types";
+import type { BookMode, HeaderPart } from "../types";
 
 import { NEW_CHARACTER_SECTIONS } from "./NewCharacterPages/NewCharacterPages";
 import { LOAD_CHARACTER_SECTIONS } from "./LoadCharactersPages/LoadCharactersPages";
@@ -77,10 +76,6 @@ function pagesAndTabsBuilder(
     const tabs: NavigationSection[] = [];
     let index = 0;
 
-    // console.log("=====");
-    // console.log(pageSections);
-    // console.log("=====");
-
     for (const pageSection of pageSections) {
         tabs.push({ 
             key: pageSection.key, 
@@ -125,6 +120,9 @@ function handleSinglePage(
             key={pageSectionSingle.key} 
             className={`stacked ${pageSectionSingle.key}`}
         >
+            {pageSectionSingle.header &&
+                <div className="SectionHeader">{pageSectionSingle.header("stacked")}</div>
+            }
             {pageSectionSingle.blocks.map((block, i) => (
                 <div className="StackedBlock" key={i}>{block}</div>
             ))}
@@ -151,12 +149,14 @@ function handleTwoPages(
 ) {
     pageSectionDouble.blocks.forEach((block, i) => {
         const side = i === 0 ? "PageLeft" : "PageRight";
+        const headerPart: HeaderPart = i === 0 ? "left" : "right";
 
         pages.push(
             <Page 
                 key={`${pageSectionDouble.key}_${i}`}
                 className={`${pageSectionDouble.key} ${side}`}
             >
+                {pageSectionDouble.header?.(headerPart)}
                 {block}
             </Page>
         );

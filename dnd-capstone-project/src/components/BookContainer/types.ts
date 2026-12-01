@@ -21,26 +21,30 @@ export type PageProps = {
 };
 
 
-/** Defines rules for the `HTMLFLipBook`'s orientation. Can only ever be `landscape` or `portrait`. */
-export type OrientationType = 'landscape' | 'portrait';
+// /** Defines rules for the `HTMLFLipBook`'s orientation. Can only ever be `landscape` or `portrait`. */
+// export type OrientationType = 'landscape' | 'portrait';
 
 
-export interface PageFlipStateEvent {
-    data: {
-        page: number;
-        mode: 'portrait' | 'landscape';
-    }
-    object: unknown;
-}
+// export interface PageFlipStateEvent {
+//     data: {
+//         page: number;
+//         mode: 'portrait' | 'landscape';
+//     }
+//     object: unknown;
+// }
 
-export interface PageFlipInitEvent {
-    data: PageFlipStateEvent ;
-}
+// export interface PageFlipInitEvent {
+//     data: PageFlipStateEvent ;
+// }
 
-export interface OrientationChangeEvent {
-    data: 'portrait' | 'landscape';
-    object: unknown;
-}
+// export interface OrientationChangeEvent {
+//     data: 'portrait' | 'landscape';
+//     object: unknown;
+// }
+
+
+/** Which slice of a section header to render: one per page in two-page mode, or all of it stacked in single-page mode. */
+export type HeaderPart = "left" | "right" | "stacked";
 
 
 /** Defines rules for content created for sets of Page objects. */
@@ -58,6 +62,12 @@ export type PageSection = {
         left: React.ReactNode, 
         right: React.ReactNode
     ]; 
+    /**
+     * Optional header shown at the top of the section's pages: 
+     *  - In two-page mode, the left and right parts go on their own page. 
+     *  - In single-page mode, the stacked part goes above both blocks.
+     */
+    header?: (part: HeaderPart) => React.ReactNode;
 };
 
 
