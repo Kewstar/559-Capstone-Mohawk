@@ -19,17 +19,18 @@ import { DiceRoll } from '@dice-roller/rpg-dice-roller';
 import type { BackgroundName } from "@/data/dnd5e_2014/backgrounds";
 import { makeDefaultBackgroundSelection, toggleChoicePick } from "./Background/backgroundHelpers";
 import type { RaceName } from "@/data/dnd5e_2014/races";
-import { applyRaceTraitChoice, applySubrace, getRacialAbilityBonus, getRacialHpBonusPerLevel, makeDefaultRaceSelection } from "./Race/raceHelpers";
+import { applyRaceTraitChoice, applySubrace, getRacialHpBonusPerLevel, makeDefaultRaceSelection } from "./Race/raceHelpers";
 import { toggleClassSpellPick } from "./Spells/spellHelpers";
 import { addItem, getEquippedItems, getFullInventory, removeItem, setEquippedCount, type InventoryStack } from "./Equipment/equipmentHelpers";
 import { getCharacterProficiencies } from "./proficiencyHelpers";
 import { getStartingItems, selectStartingOption, toggleStartingItem } from "./choiceHelpers";
 import type { Coins } from "@/data/dnd5e_2014/inventory/currency";
 import { getPurse } from "./wealthHelpers";
-import { calculateArmorClass, type ArmorClassResult } from "./armorClassHelpers";
+import { calculateArmorClass, type ArmorClassResult } from "@/character/armorClassHelpers";
 import { getBuildChecklist, isBuildReady, type ChecklistItem } from "./CreateCharacter/createCharacterHelpers";
 import { getASIBonuses, setClassASIChoice } from "./asiHelpers";
 import { toCharacterPayload } from "./CreateCharacter/characterPayload";
+import { useCharacterDerivedValues } from "@/character/useCharacterDerivedValues";
 
 //#region ABILITIES
 /**
@@ -347,32 +348,34 @@ export function useNewCharacterDataState() {
     const totalSelectedLevel = getTotalLevel(newCharacterData.classes);
 
 
-    /**
-     * Computes the racial ability bonuses from the race selection. 
-     * 
-     * @returns A bonus for each ability.  
-     */
-    function calculateRacialBonuses() {
-        return getRacialAbilityBonus(newCharacterData.race);
-    }
-    const racialBonuses = useMemo(
-        calculateRacialBonuses, 
-        [newCharacterData.race]
-    );
+    // /**
+    //  * Computes the racial ability bonuses from the race selection. 
+    //  * 
+    //  * @returns A bonus for each ability.  
+    //  */
+    // function calculateRacialBonuses() {
+    //     return getRacialAbilityBonus(newCharacterData.race);
+    // }
+    // const racialBonuses = useMemo(
+    //     calculateRacialBonuses, 
+    //     [newCharacterData.race]
+    // );
 
 
-    /**
-     * Retrieves every prof. the character has from their classes/race/background.
-     * 
-     * @returns The set of prof. indexes.  
-     */
-    function computeProficiencies(): Set<string> {
-        return getCharacterProficiencies({ classes, race, background });
-    }
-    const proficiencies = useMemo(
-        computeProficiencies, 
-        [classes, race, background]
-    );
+    // /**
+    //  * Retrieves every prof. the character has from their classes/race/background.
+    //  * 
+    //  * @returns The set of prof. indexes.  
+    //  */
+    // function computeProficiencies(): Set<string> {
+    //     return getCharacterProficiencies({ classes, race, background });
+    // }
+    // const proficiencies = useMemo(
+    //     computeProficiencies, 
+    //     [classes, race, background]
+    // );
+
+    const { racialBonuses, proficiencies } = useCharacterDerivedValues(newCharacterData); 
 
 
     /**
