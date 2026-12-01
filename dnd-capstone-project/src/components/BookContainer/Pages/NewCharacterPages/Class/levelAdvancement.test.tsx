@@ -1,12 +1,12 @@
 // levelAdvancement.test.tsx
 // Integration tests: level advancement through the shared character state, and through the Class page.
 import { ClassBlockLeft } from "./Class";
-import { CalculateMaxHP } from "./classHelpers";
 import { NewCharacterProvider, useNewCharacterData } from "../NewCharacterContext";
 
 import type { ReactNode } from "react";
 import { act, render, renderHook, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
+import { calculateMaxHP } from "@/character/helpers/HPHelpers";
 
 
 vi.mock("@/components/BookContainer/Pages/hooks/NoFlip", () => ({
@@ -39,7 +39,7 @@ type CharacterHook = ReturnType<typeof useNewCharacterData>;
  * @returns the character's max HP.
  */
 function maxHpOf(character: CharacterHook): number {
-    return CalculateMaxHP(character.classes, character.abilities.con.mod, "average", character.hpBonusPerLevel);
+    return calculateMaxHP(character.classes, character.abilities.con.mod, "average", character.hpBonusPerLevel);
 }
 
 /** Renders the left Class page inside the provider. */

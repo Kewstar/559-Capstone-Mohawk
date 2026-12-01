@@ -4,12 +4,9 @@ import type { ViewCharacterContextValue } from "./ViewCharacterContext";
 
 
 /**
- * Builds the viewCharacter pages' data from a loaded character.
+ * Builds the view pages' data from a loaded character: maps it to the pages' shape, then works out its calculated values.
  *
- * @remarks Currently passes the character through as is. Later this is where
- *          `CharacterFullData` gets mapped, and derived values (modifiers, AC, etc.) get added.
- *
- * @param character the loaded character.
+ * @param characterFullData the character as returned by the backend.
  *
  * @returns the {@link ViewCharacterContextValue}.
  */

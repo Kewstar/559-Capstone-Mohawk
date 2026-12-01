@@ -1,6 +1,6 @@
 // ArmorClassShield.tsx
 import './ArmorClassShield.css';
-import type { ArmorClassResult } from "../armorClassHelpers";
+import type { ArmorClassResult } from '@/character/helpers/armorClassHelpers';
 
 
 /** A heater-shield outline in a 100 x 120 box. */

@@ -1,5 +1,5 @@
 import { CLASS_STARTING_WEALTH, STARTING_WEALTH_DIE } from "@/data/dnd5e_2014/classes/startingWealth";
-import { getAverageClassGold, getGoldRollRange } from "@/character/wealthHelpers";
+import { getAverageClassGold, getGoldRollRange } from "@/character/helpers/wealthHelpers";
 import { useNewCharacterData } from "../NewCharacterContext";
 
 

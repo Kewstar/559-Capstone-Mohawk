@@ -15,6 +15,19 @@ export const ABILITY_LABELS: Record<AbilityKey, string> = {
 };
 
 
+/**
+ * Type guard for ability keys.
+ *
+ * @param value the string to test.
+ *
+ * @returns true if it is one of the six ability keys.
+ */
+export function isAbilityKey(value: string): value is AbilityKey {
+    return (ABILITY_KEYS as readonly string[]).includes(value);
+}
+
+
+
 /** The base score every ability starts at before the user changes it. */
 export const ABILITY_DEFAULT_VALUE = 10;
 

@@ -1,11 +1,11 @@
 // spellHelpers.ts
+import { getActiveSubclass } from "@/character/helpers/classHelpers";
 import type { CharacterClass, SpellListKey } from "@/components/BookContainer/types";
 import type { AbilityKey } from "@/data/dnd5e_2014/abilities";
 import { getClass, type SpellcastingLevel, type SpellReference, type SubclassSpellPrerequisite } from "@/data/dnd5e_2014/classes";
 import { PREPARED_LEVEL_DIVISOR, SPELL_STYLE, SPELLBOOK_SPELLS_PER_LEVEL, SPELLBOOK_STARTING_SPELLS } from "@/data/dnd5e_2014/classes/spellRules";
 import { findSpell, type SpellDetails } from "@/data/dnd5e_2014/spells";
-import { removeValue, replaceAt } from "../../HTMLRenderHelpers";
-import { getActiveSubclass } from "../Class/classHelpers";
+import { removeValue, replaceAt } from "@/lib/arrayHelpers";
 
 
 /** One list of spell picks with its limit and the spells to choose from. */

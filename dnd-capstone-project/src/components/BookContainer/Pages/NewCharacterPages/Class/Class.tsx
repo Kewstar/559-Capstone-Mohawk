@@ -5,10 +5,11 @@ import { getClass, isClassName } from "@/data/dnd5e_2014/classes";
 import type { ClassDetails, FeatureView, LevelFeatures, ProficiencyChoice, ProficiencyRef, Subclass } from "@/data/dnd5e_2014/classes";
 import type { CharacterClass } from "@/components/BookContainer/types";
 import { useNewCharacterData } from "../NewCharacterContext";
-import { LEVEL_MAX } from "../constants";
-import { getAvailableClasses, getMaxLevelForClass, getTotalLevel, getSubclassUnlockLevel, getFeaturesByLevel, getLeafProficiencies } from "./classHelpers";
+import { getAvailableClasses, getMaxLevelForClass, getLeafProficiencies } from "./classHelpers";
 import { useId } from 'react';
 import { preventSubmit, renderParagraph } from '../../HTMLRenderHelpers';
+import { getFeaturesByLevel, getSubclassUnlockLevel, getTotalLevel } from '@/character/helpers/classHelpers';
+import { LEVEL_MAX } from '@/data/dnd5e_2014/levels';
 
 /**
  * Maps an array position to a level number (for Array.from).

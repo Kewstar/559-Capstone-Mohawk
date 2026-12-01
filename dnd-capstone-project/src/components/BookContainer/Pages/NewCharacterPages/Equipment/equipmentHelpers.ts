@@ -2,7 +2,7 @@
 import { findItem } from "@/data/dnd5e_2014/inventory/equipment";
 import type { ItemDetails } from "@/data/dnd5e_2014/inventory/equipment";
 import type { InventoryItem } from "@/components/BookContainer/types";
-import { removeAt, replaceAt } from "@/components/BookContainer/Pages/HTMLRenderHelpers";
+import { removeAt, replaceAt } from "@/lib/arrayHelpers";
 
 /** Which equipped limit an item falls under. Body armor and shields allow one each; everything else is free. */
 export type EquipSlot = "armor" | "shield" | "other";

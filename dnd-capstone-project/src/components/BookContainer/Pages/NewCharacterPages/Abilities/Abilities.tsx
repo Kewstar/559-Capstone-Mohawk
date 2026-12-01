@@ -6,8 +6,8 @@ import type { DieResult, RolledAbilityResult, AbilityAssignments, AbilitiesWithC
 import { useState } from "react";
 import { ABILITY_INPUT_MAX, ABILITY_INPUT_MIN } from "../constants";
 import { ABILITY_DEFAULT_VALUE, ABILITY_KEYS, type AbilityKey } from "@/data/dnd5e_2014/abilities";
-import { formatSigned } from "../../HTMLRenderHelpers";
 import { ASIPicker } from "./ASIPicker";
+import { formatSigned } from '@/lib/formatHelpers';
 
 type AbilitySelectOptions = "manual" | "rolled";
 

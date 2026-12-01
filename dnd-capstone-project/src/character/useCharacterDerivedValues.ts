@@ -1,6 +1,7 @@
 // useCharacterDerivedValues.ts
-import { getASIBonuses } from "@/components/BookContainer/Pages/NewCharacterPages/asiHelpers";
-import { CalculateMaxHP, getTotalLevel } from "@/components/BookContainer/Pages/NewCharacterPages/Class/classHelpers";
+import { getASIBonuses } from "@/character/helpers/asiHelpers";
+import { calculateMaxHP } from "@/character/helpers/HPHelpers";
+import { getTotalLevel } from "@/character/helpers/classHelpers";
 import { getCharacterProficiencies } from "@/character/helpers/proficiencyHelpers";
 import { getRacialAbilityBonus, getRacialHpBonusPerLevel } from "@/components/BookContainer/Pages/NewCharacterPages/Race/raceHelpers";
 import type { Abilities, AbilitiesWithCalcFields, CharacterData } from "@/components/BookContainer/types";
@@ -8,7 +9,7 @@ import { ABILITY_KEYS, getAbilityModifier, type AbilityKey } from "@/data/dnd5e_
 import { getProficiencyBonusFromLevel } from "@/data/dnd5e_2014/levels";
 import { useMemo } from "react";
 import { getValueForAbility } from "./helpers/abilityHelpers";
-import { getPurse } from "@/character/wealthHelpers";
+import { getPurse } from "@/character/helpers/wealthHelpers";
 import type { Coins } from "@/data/dnd5e_2014/inventory/currency";
 import { getEquippedItems, getFullInventory, type InventoryStack } from "@/components/BookContainer/Pages/NewCharacterPages/Equipment/equipmentHelpers";
 import { getStartingItems } from "@/components/BookContainer/Pages/NewCharacterPages/choiceHelpers";
@@ -172,7 +173,7 @@ export function useCharacterDerivedValues(characterData: CharacterData) {
      * @returns the max HP, using the average hit die roll.
      */
     function computeMaxHp(): number {
-        return CalculateMaxHP(classes, abilitiesWithCalculatedFields.con.mod, "average", hpBonusPerLevel);
+        return calculateMaxHP(classes, abilitiesWithCalculatedFields.con.mod, "average", hpBonusPerLevel);
     }
     const maxHp = useMemo(computeMaxHp, [classes, abilitiesWithCalculatedFields, hpBonusPerLevel]);
     
@@ -276,3 +277,6 @@ export function useCharacterDerivedValues(characterData: CharacterData) {
         coinPurse,
     }
 }
+
+/** Every value calculated from a character's choices. */
+export type CharacterDerivedValues = ReturnType<typeof useCharacterDerivedValues>;

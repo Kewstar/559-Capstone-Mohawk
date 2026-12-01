@@ -9,7 +9,7 @@ import type { CharacterData, Abilities, DieResult, RolledAbilityResult, AbilityA
 
 import { getClass, type ClassName } from "@/data/dnd5e_2014/classes";
 import {
-    addClassEntry, changeClassInClasses, removeClassInClasses, 
+    addClassToClasses, changeClassInClasses, removeClassInClasses, 
     setClassLevelInClasses, setClassSubclass,
     toggleClassProficiency, 
 } from "./Class/classHelpers"
@@ -321,7 +321,7 @@ export function useNewCharacterDataState() {
      */
     function addClass(name: ClassName) {
         setNewCharacterData(function update(prev) {
-            return { ...prev, classes: addClassEntry(prev.classes, name)};
+            return { ...prev, classes: addClassToClasses(prev.classes, name)};
         })
     }
 
