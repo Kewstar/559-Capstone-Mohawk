@@ -20,7 +20,7 @@ import type { RaceName } from "@/data/dnd5e_2014/races";
 import { applyRaceTraitChoice, applySubrace, makeDefaultRaceSelection } from "./Race/raceHelpers";
 import { toggleClassSpellPick } from "./Spells/spellHelpers";
 import { addItem, getFullInventory, removeItem, setEquippedCount } from "./Equipment/equipmentHelpers";
-import { getCharacterProficiencies } from "./proficiencyHelpers";
+import { getCharacterProficiencies } from "@/character/proficiencyHelpers";
 import { getStartingItems, selectStartingOption, toggleStartingItem } from "./choiceHelpers";
 import { getBuildChecklist, isBuildReady, type ChecklistItem } from "./CreateCharacter/createCharacterHelpers";
 import { setClassASIChoice } from "./asiHelpers";
