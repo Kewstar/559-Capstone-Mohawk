@@ -20,7 +20,7 @@
         box-sizing: border-box;
         container-type: inline-size;
         color: var(--ink);
-        width: 95%;
+        width: 93%;
         margin: 0 auto 0.75rem;
         text-align: left;
         font-family: "Georgia", "Garamond", serif;
@@ -83,10 +83,46 @@
         grid-template-rows: auto auto;
         column-gap: 0.6rem;
         row-gap: 0.5rem;
+        --stat-row-height: 3.1rem;
     }
 
     :scope.HeaderStacked .HeaderIdentity {
         grid-column: 1 / -1;
+    }
+
+    /* Hidden by default (two-page: side by side, position says which is which). */
+    .TableLabel {
+        display: none;
+    }
+
+    .AbilityTable.ScoreTable {
+        margin-block: auto;
+    }
+
+    /* Single-page: base and bonus stacked, each with a small label. */
+    :scope.HeaderStacked .ScoreTable {
+        grid-template-columns: 1fr;
+        row-gap: 0.15rem;
+    }
+
+    :scope.HeaderStacked .ScoreTable .TableCell {
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0;
+        padding: 0.15rem 0 0;
+        line-height: 1.15;
+    }
+
+    :scope.HeaderStacked .ScoreTable .TableCell + .TableCell {
+        border-left: none;
+        border-top: var(--divider);
+    }
+
+    :scope.HeaderStacked .TableLabel {
+        display: block;
+        font-size: 0.65rem;
+        opacity: 0.75;
     }
 
     .HeaderSideColumn {
@@ -103,6 +139,17 @@
         grid-column: 2;
         grid-row: 2;
         align-self: stretch;
+        gap: 0.2rem;
+    }
+
+
+    :scope.HeaderStacked .ProficiencyPair {
+        flex: 1;
+        flex-direction: column;
+    }
+
+    :scope.HeaderStacked .ProficiencyPair .ValueLabelRow {
+        flex: 1;
     }
 
     /* ---------- Portrait & identity ---------- */
@@ -409,16 +456,16 @@
         min-width: 0;
         display: grid;
         grid-template-columns: repeat(6, minmax(0, 1fr));
-        gap: 2px;
-        padding: 2px;
-        border-radius: 12px;
-        background: rgba(255, 255, 255, 0.45);
+        gap: 0.35rem;
+        padding: 0;
+        background: none;
+        border-radius: 0;
     }
 
     .AbilityBubble {
         min-width: 0;
         display: flex;
-        justify-content: space-between;
+        justify-content: flex-start;
         flex-direction: column;
         align-items: center;
         padding: 0.25rem 0;
@@ -428,6 +475,7 @@
         border: var(--bubble-border);
         border-radius: 10px;
         box-shadow: var(--bubble-shadow);
+        background: color-mix(in srgb, var(--ability-fill, var(--sticker-cream)) 35%, white);
     }
 
     .AbilityBubble[data-ability="str"] { --ability-fill: var(--ability-str-fill); --ability-ink: var(--ability-str-ink); }
@@ -486,7 +534,6 @@
 
     .AbilitySaveLabel {
         width: 100%;
-        margin-top: 0.2rem;
         padding-top: 2px;
         border-top: var(--divider);
         font-size: 0.7rem;
@@ -611,6 +658,40 @@
             right: auto;
             transform: translateX(-50%);
         }
+    }
+
+    /* Very narrow headers (phones): abilities get their own full-width row. */
+    @container (max-width: 24rem) {
+
+        :scope.HeaderStacked {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        /* Phone: HP, then AC/Speed/Init, then proficiency and concentration side by side. */
+        :scope.HeaderStacked .HeaderSideColumn {
+            grid-column: 1;
+            grid-row: 2;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        :scope.HeaderStacked .HeaderStatRow {
+            justify-content: center;
+        }
+
+        :scope.HeaderStacked .ProficiencyPair {
+            flex: none;
+            flex-direction: row;
+        }
+
+        :scope.HeaderStacked .AbilityRow {
+            grid-column: 1;
+            grid-row: 3;
+        }
+
+        
+
     }
 
 }

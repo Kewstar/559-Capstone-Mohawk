@@ -1,0 +1,112 @@
+/* CheckList.css — styles for CheckList.tsx. Scoped to the bubbles that contain lists. */
+@scope (.ListBubble) {
+
+    .CheckList {
+        display: grid;
+        grid-template-columns: 1.1rem 1fr auto auto;
+        align-items: center;
+        column-gap: 0.4rem;
+        row-gap: 0.1rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        font-size: 0.85rem;
+    }
+
+    .CheckRow {
+        display: contents;
+    }
+
+    .CheckName {
+        min-width: 0;
+    }
+
+    .CheckAbility {
+        padding: 0 0.1rem;
+        font: inherit;
+        font-size: 0.7rem;
+        color: var(--ink-soft);
+        background: transparent;
+        border: none;
+        border-bottom: 1px dotted rgba(74, 59, 34, 0.5);
+        cursor: pointer;
+    }
+
+    .CheckAbility:focus-visible {
+        outline: 2px solid var(--heading-outline);
+        outline-offset: 1px;
+    }
+
+    .CheckBonus {
+        min-width: 1.75rem;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .ProficiencyMarker {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 0.9rem;
+        height: 0.9rem;
+        font-size: 0.8rem;
+        line-height: 1;
+        justify-self: center;
+        align-self: center;
+    }
+
+    .Marker-none,
+    .Marker-half {
+        width: 0.5rem;
+        height: 0.5rem;
+        box-sizing: border-box;
+        border: 1.5px solid #6B6152;
+        border-radius: 50%;
+    }
+
+    .Marker-half {
+        background: linear-gradient(90deg, #6B6152 50%, transparent 50%);
+    }
+
+    .Marker-proficient {
+        color: #9A917F;
+    }
+
+    .Marker-expertise {
+        color: var(--heading-outline);
+        letter-spacing: -0.2em;
+    }
+
+    .CheckLegend {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.25rem 0.75rem;
+        margin: 0.4rem 0 0;
+        padding-top: 0.3rem;
+        border-top: 1px solid rgba(74, 59, 34, 0.2);
+        font-size: 0.7rem;
+        color: var(--ink-soft);
+    }
+
+    .CheckLegend > span {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.2rem;
+    }
+
+    /* With passives: marker | name | passive | ability | bonus */
+    .CheckListWithPassive {
+        grid-template-columns: 1.1rem 1fr auto auto auto;
+    }
+
+    .CheckPassive {
+        min-width: 1.4rem;
+        font-size: 0.75rem;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        color: var(--ink-soft);
+        opacity: 0.7;
+    }
+
+}

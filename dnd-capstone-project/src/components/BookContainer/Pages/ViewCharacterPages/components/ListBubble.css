@@ -1,0 +1,92 @@
+/* ListBubble.css — styles for ListBubble.tsx and ChipList. */
+@scope (.ListBubble) {
+
+    :scope {
+        box-sizing: border-box;
+        padding: 0.35rem 0.6rem 0.5rem;
+        background: var(--sticker-fill, var(--sticker-cream));
+        border: 2px solid #FFFFFF;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+    }
+
+
+    .ListBubbleTitle {
+        list-style: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.35rem;
+        font-weight: 700;
+        font-size: 0.9rem;
+        color: var(--ink-soft);
+        border-radius: 6px;
+    }
+
+    .ListBubbleTitle::-webkit-details-marker {
+        display: none;
+    }
+
+    .ListBubbleTitle:focus-visible {
+        outline: 2px solid var(--heading-outline);
+        outline-offset: 2px;
+    }
+
+    :scope[open] > .ListBubbleTitle {
+        margin-bottom: 0.4rem;
+        padding-bottom: 0.3rem;
+        border-bottom: 1px solid rgba(74, 59, 34, 0.2);
+        border-radius: 0;
+    }
+
+    .ListBubbleChevron {
+        width: 0.9rem;
+        height: 0.9rem;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        transition: transform 0.15s ease;
+    }
+
+    :scope:not([open]) .ListBubbleChevron {
+        transform: rotate(-90deg);
+    }
+
+    .ListBubbleCount {
+        font-weight: 400;
+        opacity: 0.75;
+    }
+
+    .ChipList {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.3rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .Chip {
+        padding: 0.05rem 0.55rem;
+        font-size: 0.8rem;
+        background: rgba(255, 255, 255, 0.7);
+        border: 1px solid rgba(74, 59, 34, 0.3);
+        border-radius: 999px;
+    }
+
+    .ChipListWarning .Chip {
+        background: var(--sticker-butter);
+        border-color: #C9A227;
+    }
+
+    .ChipListEmpty {
+        margin: 0;
+        font-size: 0.8rem;
+        color: var(--ink-soft);
+        text-align: center;
+    }
+
+}

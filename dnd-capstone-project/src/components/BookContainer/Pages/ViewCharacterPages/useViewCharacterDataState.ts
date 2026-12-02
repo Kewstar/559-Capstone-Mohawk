@@ -70,5 +70,12 @@ export function useViewCharacterDataState(characterFullData: CharacterFullData):
         setAbilityOverrides(applyOverride);
     }
 
-    return { character, derived, abilityOverrides, setAbilityOverride, hasInspiration, setHasInspiration };
+    return { 
+        character, 
+        derived, 
+        abilityOverrides, 
+        setAbilityOverride, 
+        hasInspiration, 
+        setHasInspiration 
+    };
 }

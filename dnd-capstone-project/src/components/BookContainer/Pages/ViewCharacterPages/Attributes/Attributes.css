@@ -1,0 +1,215 @@
+/* Attributes.css — styles for the view character Attributes page. */
+@scope (.view_character_attributes) {
+
+    .AttributesColumn {
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+        width: 93%;
+        margin-inline: auto;
+        text-align: left;
+    }
+
+    /* —— Sticker colours: each bubble sets the fill its component reads —— */
+    .SkillsBubble     { --sticker-fill: var(--sticker-sky); }
+    .LanguagesBubble  { --sticker-fill: var(--sticker-peach); }
+    .ArmorBubble      { --sticker-fill: var(--sticker-lime); }
+    .WeaponsBubble    { --sticker-fill: var(--sticker-rose); }
+    .ToolsBubble      { --sticker-fill: var(--sticker-butter); }
+    .VehiclesBubble   { --sticker-fill: var(--sticker-teal); }
+
+    .Inspiration      { --sticker-fill: var(--sticker-butter); }
+    .Exhaustion       { --sticker-fill: var(--sticker-peach); }
+    .DeathSaves       { --sticker-fill: var(--sticker-pink); }
+    .HitDice          { --sticker-fill: var(--sticker-rose); }
+    .SensesBubble     { --sticker-fill: var(--sticker-lilac); }
+    .SpeedsBubble     { --sticker-fill: var(--sticker-mint); }
+    .DefensesBubble   { --sticker-fill: var(--sticker-teal); }
+    .ConditionsBubble { --sticker-fill: var(--sticker-pink); }
+
+
+    /* Text uses Georgia; every bubble on the page inherits it. */
+    .AttributesColumn {
+        font-family: "Georgia", "Garamond", serif;
+    }
+
+    /* Numbers use Signika. */
+    .CheckBonus,
+    .CheckPassive,
+    .HitDiceValue,
+    .TooltipNumber,
+    .TooltipValue {
+        font-family: "Signika Variable", "Signika", "Georgia", "Garamond";
+    }
+
+
+    .BubblePair {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 0.5rem;
+    }
+
+    /* Fixed-size bubbles that don't collapse: inspiration, exhaustion, death saves, hit dice. */
+    .SmallBubble {
+        box-sizing: border-box;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.25rem;
+        padding: 0.4rem 0.5rem;
+        background: var(--sticker-fill, var(--sticker-cream));
+        border: 2px solid #FFFFFF;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+    }
+
+    .SmallBubbleTitle {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--ink-soft);
+    }
+
+    .SmallBubbleNote {
+        font-size: 0.72rem;
+        color: var(--ink-soft);
+        text-align: center;
+    }
+
+    /* Inspiration switch */
+    .Inspiration {
+        cursor: pointer;
+    }
+
+    .Switch {
+        position: relative;
+        width: 2.2rem;
+        height: 1.15rem;
+    }
+
+    .Switch input {
+        position: absolute;
+        opacity: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        cursor: pointer;
+    }
+
+    .SwitchTrack {
+        position: absolute;
+        inset: 0;
+        border-radius: 999px;
+        background: #CFC6B4;
+        transition: background 0.15s ease;
+        pointer-events: none;
+    }
+
+    .SwitchTrack::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: calc(1.15rem - 4px);
+        height: calc(1.15rem - 4px);
+        border-radius: 50%;
+        background: #FFFFFF;
+        transition: transform 0.15s ease;
+    }
+
+    .Switch input:checked + .SwitchTrack {
+        background: #C9A227;
+    }
+
+    .Switch input:checked + .SwitchTrack::after {
+        transform: translateX(1.05rem);
+    }
+
+    .Switch input:focus-visible + .SwitchTrack {
+        outline: 2px solid var(--heading-outline);
+        outline-offset: 2px;
+    }
+
+    /* Pips (exhaustion and death saves) */
+    .Pips {
+        display: flex;
+        gap: 0.25rem;
+    }
+
+    .Pip {
+        width: 0.7rem;
+        height: 0.7rem;
+        box-sizing: border-box;
+        border: 1.5px solid #6B6152;
+        border-radius: 50%;
+    }
+
+    .PipExhaustion { background: #BA7517; border-color: #BA7517; }
+    .PipSuccess    { background: #3B6D11; border-color: #3B6D11; }
+    .PipFailure    { background: #E24B4A; border-color: #E24B4A; }
+
+    .DeathSaveRows {
+        display: grid;
+        grid-template-columns: auto auto;
+        align-items: center;
+        column-gap: 0.5rem;
+        row-gap: 0.25rem;
+        font-size: 0.72rem;
+        color: var(--ink-soft);
+    }
+
+    .HitDiceValue {
+        font-size: 1.05rem;
+        font-weight: 700;
+    }
+
+    .HitDiceValue small {
+        font-size: 0.75rem;
+        font-weight: 400;
+    }
+
+    /* Tooltip contents */
+    .TooltipHeading {
+        grid-column: 1 / -1;
+        padding-bottom: 0.15rem;
+        margin-bottom: 0.1rem;
+        font-weight: 700;
+        color: var(--ink-soft);
+        border-bottom: 1px solid rgba(74, 59, 34, 0.2);
+    }
+
+    .TooltipNumber,
+    .TooltipValue {
+        text-align: right;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .TooltipSource {
+        color: var(--ink-soft);
+    }
+
+    .TooltipInactive {
+        opacity: 0.45;
+    }
+
+    /* Defenses */
+    .DefenseSections {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+    }
+
+    .DefenseHeading {
+        margin: 0 0 0.15rem;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--ink-soft);
+    }
+
+    .DefenseSections .ChipListEmpty {
+        text-align: left;
+    }
+
+}

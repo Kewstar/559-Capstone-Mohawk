@@ -93,7 +93,7 @@ function Identity() {
             <HeaderPortrait />
 
             <div className="HeaderIdentityText">
-                <h2 className="HeaderName Stylized">{getDisplayName(character.name)}</h2>
+                <h2 className="HeaderName">{getDisplayName(character.name)}</h2>
 
                 {character.classes.length > 0 &&
                     <NavScrollGroup className="ClassCells">
@@ -293,20 +293,24 @@ interface BonusCellProps {
     total: number;
     /** Where the bonus came from. Empty when there is none. */
     sources: AbilityBonus[];
+    /** Small label shown before the value when the table is stacked (single-page mode). */
+    label?: string;
 }
 
 
 /**
  * The total bonus on a base score. When there is a bonus, it's a button that shows the breakdown on hover, focus or tap.
  */
-function BonusCell({ total, sources }: BonusCellProps) {
+function BonusCell({ total, sources, label }: BonusCellProps) {
     const tooltipId = useId();
+    const labelElement = label ? <span className="TableLabel" aria-hidden="true">{label}</span> : null;
 
     if (sources.length === 0)
-        return <span className="TableCell">{formatSigned(total)}</span>;
+        return <span className="TableCell">{labelElement}{formatSigned(total)}</span>;
 
     return (
         <span className="TableCell BonusCell">
+            {labelElement}
             <button type="button" className="BonusButton" aria-describedby={tooltipId}>
                 {formatSigned(total)}
             </button>
@@ -338,9 +342,12 @@ function AbilityBubble({ abilityKey }: AbilityBubbleProps) {
             <span className="AbilityMod">{formatSigned(ability.mod)}</span>
             <span className="AbilityScore" aria-label={`Score ${ability.value}`}>{ability.value}</span>
 
-            <div className="AbilityTable">
-                <span className="TableCell" aria-label="Base score">{ability.base === "" ? "–" : ability.base}</span>
-                <BonusCell total={totalBonus} sources={derived.abilityBonusSources[abilityKey]} />
+            <div className="AbilityTable ScoreTable">
+                <span className="TableCell" aria-label="Base score">
+                    <span className="TableLabel" aria-hidden="true">base</span>
+                    {ability.base === "" ? "–" : ability.base}
+                </span>
+                <BonusCell total={totalBonus} sources={derived.abilityBonusSources[abilityKey]} label="bonus" />
             </div>
 
             <span className="AbilitySaveLabel">save</span>
@@ -421,7 +428,7 @@ function HeaderStacked() {
                 <div className="HeaderStatRow">
                     <CombatStats />
                 </div>
-                <ProficiencyStats variant="combined" />
+                <ProficiencyStats variant="pair" />
             </div>
             <AbilityRow />
         </div>

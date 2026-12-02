@@ -1,0 +1,54 @@
+/* InfoTooltip.css — styles for InfoTooltip.tsx. */
+@scope (.InfoTooltip) {
+
+    :scope {
+        position: relative;
+        display: inline-block;
+    }
+
+    .InfoTooltipButton {
+        padding: 0;
+        border: none;
+        background: none;
+        font: inherit;
+        color: var(--heading-outline);
+        text-decoration: underline dotted;
+        text-underline-offset: 3px;
+        cursor: help;
+    }
+
+    .InfoTooltipButton:focus-visible {
+        outline: 2px solid var(--heading-outline);
+        outline-offset: 2px;
+        border-radius: 3px;
+    }
+
+    .InfoTooltipContent {
+        display: none;
+        position: absolute;
+        top: calc(100% + 4px);
+        z-index: 10;
+        grid-template-columns: auto auto;
+        column-gap: 0.75rem;
+        row-gap: 0.1rem;
+        padding: 0.3rem 0.5rem;
+        white-space: nowrap;
+        text-align: left;
+        font-size: 0.75rem;
+        color: var(--ink);
+        background: var(--sticker-cream);
+        border: 1px solid rgba(74, 59, 34, 0.35);
+        border-radius: 8px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    :scope.InfoTooltipAlign-center .InfoTooltipContent { left: 50%; transform: translateX(-50%); }
+    :scope.InfoTooltipAlign-start  .InfoTooltipContent { left: 0; }
+    :scope.InfoTooltipAlign-end    .InfoTooltipContent { right: 0; }
+
+    .InfoTooltipButton:hover + .InfoTooltipContent,
+    .InfoTooltipButton:focus + .InfoTooltipContent {
+        display: grid;
+    }
+
+}
