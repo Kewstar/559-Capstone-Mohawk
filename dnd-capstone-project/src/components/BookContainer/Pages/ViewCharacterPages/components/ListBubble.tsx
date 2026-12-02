@@ -67,7 +67,58 @@ interface ChipListProps {
 /** A wrapping list of rounded chips, or a muted message when empty. */
 export function ChipList({ items, emptyText = "None", tone = "neutral" }: ChipListProps) {
     if (items.length === 0)
-        return <p className="ChipListEmpty">{emptyText}</p>;
+        return <p className="ListBubbleEmpty">{emptyText}</p>;
 
     return <ul className={`ChipList ${tone === "warning" ? "ChipListWarning" : ""}`}>{items.map(renderChip)}</ul>;
+}
+
+
+/**
+ * Renders one line of a text list.
+ *
+ * @param item the text.
+ * @param index its position, used in the key since two choices can share the same text.
+ *
+ * @returns the list item.
+ */
+function renderTextItem(item: string, index: number) {
+    return <li key={`${index}-${item}`}>{item}</li>;
+}
+
+
+interface TextListProps {
+    items: string[];
+    /** Shown when there are no items. */
+    emptyText?: string;
+}
+
+
+/** A list of sentences. Bulleted when several, plain when only one. */
+export function TextList({ items, emptyText = "None" }: TextListProps) {
+    if (items.length === 0)
+        return  <p className="TextBlockEmpty">
+                    {emptyText}
+                </p>;
+
+    return  <ul className="TextList">
+                {items.map(renderTextItem)}
+            </ul>;
+}
+
+
+interface TextBlockProps {
+    text: string;
+    /** Shown when the text is empty or only whitespace. */
+    emptyText?: string;
+}
+
+export function TextBlock({ text, emptyText = "Nothing written yet." }: TextBlockProps) {
+    if (text.trim() === "")
+        return  <p className="TextBlockEmpty">
+                    {emptyText}
+                </p>;
+    
+    return  <p className="TextBlock">
+                {text}
+            </p>;
 }

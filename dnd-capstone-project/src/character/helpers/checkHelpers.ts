@@ -86,3 +86,23 @@ export function calculateCheckBonus(
             return abilityModifier + (proficiencyBonus * 2);
     }
 }
+
+
+/**
+ * Calculates a passive score: 10 plus the skill's bonus with its default ability.
+ *
+ * @param rows the skill rows.
+ * @param skillIndex the skill.
+ * @param abilityModifiers each ability's modifier.
+ * @param proficiencyBonus the proficiency bonus.
+ *
+ * @returns the passive score, or 10 if the skill isn't found.
+ */
+export function getPassiveScore(rows: CheckRow[], skillIndex: string, abilityModifiers: Record<string, number>, proficiencyBonus: number): number {
+    for (const row of rows) {
+        if (row.index === skillIndex)
+            return 10 + calculateCheckBonus(abilityModifiers[row.defaultAbility], proficiencyBonus, row.level);
+    }
+
+    return 10;
+}

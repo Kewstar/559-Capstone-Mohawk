@@ -82,11 +82,38 @@
         border-color: #C9A227;
     }
 
-    .ChipListEmpty {
+    .ListBubbleEmpty {
         margin: 0;
         font-size: 0.8rem;
         color: var(--ink-soft);
         text-align: center;
+    }
+
+    .TextList {
+        margin: 0;
+        padding-left: 1.1rem;
+        font-size: 0.85rem;
+        line-height: 1.4;
+        text-align: left;
+    }
+
+    .TextList > li + li {
+        margin-top: 0.25rem;
+    }
+
+    /* A single choice reads as a sentence, not a one-item list. */
+    .TextList:has(> li:only-child) {
+        padding-left: 0;
+        list-style: none;
+    }
+
+    .TextBlock {
+        margin: 0;
+        font-size: 0.85rem;
+        line-height: 1.45;
+        text-align: left;
+        white-space: pre-wrap;
+        overflow-wrap: break-word;
     }
 
 }

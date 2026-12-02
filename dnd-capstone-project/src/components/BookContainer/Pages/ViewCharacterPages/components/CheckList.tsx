@@ -132,7 +132,7 @@ export function CheckList({ rows, showLegend = false, showPassive = false }: Che
 
 
     if (rows.length === 0)
-        return <p className="ChipListEmpty">None</p>;
+        return <p className="ListBubbleEmpty">None</p>;
 
 
     return <>

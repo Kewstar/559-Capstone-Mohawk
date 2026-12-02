@@ -1,5 +1,5 @@
 // character/constants.ts
-import type { CharacterBackground, SpellListKey } from "@/components/BookContainer/types";
+import type { CharacterBackground, IdentityField, SpellListKey } from "@/components/BookContainer/types";
 import type { BackgroundChoiceCategory } from "../../shared/character/rowTypes";
 
 
@@ -16,3 +16,17 @@ export const BACKGROUND_CHOICE_CATEGORIES: [keyof Omit<CharacterBackground, "nam
 export const SPELL_LISTS: SpellListKey[] = [
     "cantrips", "known", "prepared"
 ];
+
+
+/** Short display labels for each identity field. */
+export const IDENTITY_LABELS: Record<IdentityField, string> = {
+    playerName: "Player",
+    pronouns:   "Pronouns",
+    deity:      "Faith",
+    age:        "Age",
+    height:     "Height",
+    weight:     "Weight",
+    eyes:       "Eyes",
+    hair:       "Hair",
+    skin:       "Skin",
+};

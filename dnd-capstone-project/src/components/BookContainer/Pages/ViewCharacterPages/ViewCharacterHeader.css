@@ -96,7 +96,8 @@
     }
 
     .AbilityTable.ScoreTable {
-        margin-block: auto;
+        margin-top: auto !important;
+        margin-bottom: auto;
     }
 
     /* Single-page: base and bonus stacked, each with a small label. */
@@ -515,7 +516,6 @@
         display: grid;
         grid-template-columns: 1fr 1fr;
         width: 100%;
-        margin-top: 0.25rem;
         border-top: var(--divider);
         font-size: 0.7rem;
     }
@@ -541,7 +541,6 @@
     }
 
     .AbilitySaveLabel + .AbilityTable {
-        margin-top: 0;
         border-top: none;
     }
 
