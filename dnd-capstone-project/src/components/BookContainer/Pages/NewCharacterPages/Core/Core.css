@@ -69,6 +69,14 @@
         line-height: 1;
     }
 
+    /* —— Full-body image —— */
+    .CoreImageColumn {
+        padding-top: 1.5rem;
+    }
+
+    /* Larger here: it's the main thing on the page until the homebrew toggles arrive. */
+    .CoreImageFrame { --frame-width: 16rem; }
+
     /* Works because .PageScroll has container-type: inline-size (Page.css).
        On a very narrow page, every field takes a full row. */
     @container (max-width: 14rem) {

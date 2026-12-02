@@ -4,6 +4,7 @@ import { NoFlip } from "../../hooks/NoFlip";
 import type { IdentityField } from "@/components/BookContainer/types";
 import { useNewCharacterData } from "../NewCharacterContext";
 import { preventSubmit } from "../../HTMLRenderHelpers";
+import { CharacterImageFrame } from "@/character/components/CharacterImageFrame";
 
 /** How many of the grid's six columns a field takes: 2 is a third of a row, 3 a half, 6 the whole row. */
 type FieldSpan = 2 | 3 | 6;
@@ -89,10 +90,28 @@ export function CoreBlockLeft() {
 }
 
 
-//  TO FILL CoreRightBlock at a later time: 
-//      - homebrew setting toggles (heroic saves, rule settings, etc) 
-//      - character image (large) to take up bigger area of right page
+//  TO FILL CoreRightBlock at a later time:
+//      - homebrew setting toggles (heroic saves, rule settings, etc)
+//      - character image upload (frame is in place, shows empty for now)
+
+/** Not saved yet. Becomes the uploaded full-body image once uploads exist. */
+const PLACEHOLDER_FULL_IMAGE_URL: string | null = null;
+
+
+/**
+ * Right page for `Core.tsx`.
+ * Contains the full-body character image frame.
+ */
 export function CoreBlockRight() {
-    return <>
-    </>
+    const { name } = useNewCharacterData();
+
+    return (
+        <NoFlip className="CoreImageColumn">
+            <CharacterImageFrame
+                imageUrl={PLACEHOLDER_FULL_IMAGE_URL}
+                characterName={name}
+                className="CoreImageFrame"
+            />
+        </NoFlip>
+    );
 }

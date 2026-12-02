@@ -13,6 +13,7 @@
     }
 
     /* —— Sticker colours: each bubble sets the fill its component reads —— */
+
     .DescriptorStrip  { --sticker-fill: var(--sticker-lilac); }
     .TraitsBubble     { --sticker-fill: var(--sticker-rose); }
     .IdealBubble      { --sticker-fill: var(--sticker-sky); }
@@ -21,8 +22,12 @@
     .AppearanceBubble { --sticker-fill: var(--sticker-pink); }
     .BackstoryBubble  { --sticker-fill: var(--sticker-peach); }
 
-
     /* ---------- Descriptor strip ---------- */
+
+    /* —— Writing space: on the body, so a collapsed bubble shrinks to its title —— */
+    .BackstoryBubble > .ListBubbleBody { 
+        min-height: 14rem; 
+    }
 
     .DescriptorStrip {
         display: grid;

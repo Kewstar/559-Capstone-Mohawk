@@ -81,13 +81,20 @@
         display: grid;
         grid-template-columns: var(--side-column-width) minmax(0, 1fr);
         grid-template-rows: auto auto;
-        column-gap: 0.6rem;
+        column-gap: 0.5rem;
         row-gap: 0.5rem;
-        --stat-row-height: 3.1rem;
+        --side-column-width: 9.15rem;
+        --stat-row-height: 3rem;
     }
 
     :scope.HeaderStacked .HeaderIdentity {
         grid-column: 1 / -1;
+    }
+
+    /* Single-page: shield flush left, Init flush right, matching the HP and proficiency bubbles above and below. */
+    :scope.HeaderStacked .HeaderStatRow {
+        justify-content: space-between;
+        gap: 0.2rem;
     }
 
     /* Hidden by default (two-page: side by side, position says which is which). */

@@ -1,0 +1,29 @@
+/* Journal.css — styles for the view character Journal page. */
+@scope (.view_character_journal) {
+
+    .JournalColumn {
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+        width: 93%;
+        margin-inline: auto;
+        text-align: left;
+        font-family: "Georgia", "Garamond", serif;
+    }
+
+    /* —— Sticker colours: each bubble sets the fill its component reads —— */
+    .AlliesBubble { --sticker-fill: var(--sticker-teal); }
+    .NotesBubble  { --sticker-fill: var(--sticker-butter); }
+
+
+    /* —— Writing space: on the body, so a collapsed bubble shrinks to its title —— */
+    .AlliesBubble > .ListBubbleBody { min-height: 10rem; }
+    .NotesBubble > .ListBubbleBody  { min-height: 20rem; }
+
+    /* Two pages: the image has the left page to itself, so it fills the column width. */
+    .JournalImageFrame { --frame-width: 100%; }
+
+    /* Single page: it shares the page with the text, so it stays portrait-sized. */
+    :scope.stacked .JournalImageFrame { --frame-width: 100%; }}
+
+    .NotesBubble > .ListBubbleBody  { min-height: 14rem; }
