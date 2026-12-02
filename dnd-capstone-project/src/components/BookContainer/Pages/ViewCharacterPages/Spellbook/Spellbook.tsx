@@ -6,11 +6,8 @@ import { ListBubble } from "../components/ListBubble";
 import { SpellCard } from "../../NewCharacterPages/Spells/SpellCard";
 import { ABILITY_LABELS } from "@/data/dnd5e_2014/abilities";
 import { formatOrdinal, formatSigned } from "@/lib/formatHelpers";
-import {
-    getPreparePool, getSpellbookGroups, getSpellcastingStats,
-    type PrepareOption, type PreparePool, type SpellbookEntry, type SpellcastingStats, type SpellLevelGroup, type SpellSource,
-} from "@/character/helpers/spellbookHelpers";
-import type { CharacterClass } from "@/components/BookContainer/types";
+import { getPreparePool, getSpellbookGroups, getSpellcastingStats } from "@/character/helpers/spellbookHelpers";
+import type { PrepareOption, PreparePool, SpellbookEntry, SpellcastingStats, SpellLevelGroup, SpellSource, } from "@/character/helpers/spellbookHelpers";
 import { SearchToolbar } from "../components/SearchToolbar";
 import { Pips } from "../components/Pips";
 
@@ -348,6 +345,3 @@ export function SpellbookBlockRight() {
         </NoFlip>
     );
 }
-
-// Keeps the import used once CharacterClass-based props are added here; remove if unused.
-export type { CharacterClass };

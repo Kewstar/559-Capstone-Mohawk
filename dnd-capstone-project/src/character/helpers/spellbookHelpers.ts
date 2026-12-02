@@ -4,8 +4,9 @@ import type { AbilityKey } from "@/data/dnd5e_2014/abilities";
 import { getClass, type ClassName } from "@/data/dnd5e_2014/classes";
 import { CASTER_PROGRESSION, SPELL_LEVEL_MAX, SPELL_STYLE } from "@/data/dnd5e_2014/classes/spellRules";
 import type { SpellDetails } from "@/data/dnd5e_2014/spells";
-import { findGroup, getAlwaysPreparedSpells, getSpellcastingMod, getSpellGroups, toSpells } from "./spellHelpers";
+import { findGroup, getAlwaysPreparedSpells, getCastableSpells, getSpellcastingMod, getSpellGroups, toSpells } from "./spellHelpers";
 import { sortBy } from "@/lib/sortHelpers";
+import { calculateSaveDC, calculateSpellAttackBonus } from "./attributeHelpers";
 
 
 /** Where a spell on the character's list comes from. */
@@ -121,26 +122,6 @@ function toSortedEntries(entries: EntryMap): SpellbookEntry[] {
 
 
 /**
- * Lists the leveled spells a class can cast right now.
- *
- * @param characterClass a class the character has levels in.
- *
- * @returns its known spells, or its prepared spells for prepared and spellbook casters.
- */
-export function getCastableSpells(characterClass: CharacterClass): SpellDetails[] {
-    const style = SPELL_STYLE[characterClass.name];
-
-    if (style === "known")
-        return toSpells(characterClass.spellChoices.known);
-
-    if ( (style === "prepared") || (style === "spellbook") )
-        return toSpells(characterClass.spellChoices.prepared);
-
-    return [];
-}
-
-
-/**
  * Groups every spell the character can cast: cantrips, Pact Magic, then spell levels 1 to 9.
  * The same spell from two classes is listed once, with both as sources.
  *
@@ -246,25 +227,18 @@ export function getSpellcastingStats(
         className: characterClass.name,
         label: classDetails.label,
         ability: spellcasting.ability,
-        saveDC: 8 + proficiencyBonus + mod,
-        attackBonus: proficiencyBonus + mod,
-        countLabel: castingGroup.key === "prepared" ? "Prepared" : "Known",
+        saveDC: calculateSaveDC(proficiencyBonus, mod),
+        attackBonus: calculateSpellAttackBonus(proficiencyBonus, mod),
+        countLabel: (castingGroup.key === "prepared") ? "Prepared" : "Known",
         count: castingGroup.choices.length,
         limit: castingGroup.limit,
     };
 }
 
 
-/**
- * Orders two options by spell name.
- *
- * @param a one option.
- * @param b the other.
- *
- * @returns a negative number, positive number, or zero, for sorting.
- */
-function compareOptions(a: PrepareOption, b: PrepareOption): number {
-    return a.spell.name.localeCompare(b.spell.name);
+/** @returns the option's spell name, for sorting. */
+function getOptionName(option: PrepareOption): string {
+    return option.spell.name;
 }
 
 
@@ -322,8 +296,7 @@ export function getPreparePool(
 
     for (const [index, options] of buckets.entries()) {
         if (options.length > 0)
-            levels.push({ level: index + 1, options: options.sort(compareOptions) });
-    }
+            levels.push({ level: index + 1, options: sortBy(options, getOptionName) });    }
 
     if (levels.length === 0)
         return null;

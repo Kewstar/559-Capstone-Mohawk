@@ -100,7 +100,7 @@ function compareSpells(a: SpellDetails, b: SpellDetails) {
  * 
  * @returns The spells, sorted by level then name. 
  */
-export function spellsInRange(spellRefs: SpellReference[], minLevel: number, maxLevel: number): SpellDetails[] {
+function spellsInRange(spellRefs: SpellReference[], minLevel: number, maxLevel: number): SpellDetails[] {
     const spells: SpellDetails[] = [];
 
     for (const ref of spellRefs) {
@@ -192,7 +192,7 @@ export function toSpells(indexes: string[]): SpellDetails[] {
  * 
  * @returns mod + level (level/2 for half casters). Cannot prepare less than 1.  
  */
-export function getPreparedLimit(characterClass: CharacterClass, abilityMod: number): number {
+function getPreparedLimit(characterClass: CharacterClass, abilityMod: number): number {
     const divisor = PREPARED_LEVEL_DIVISOR[characterClass.name] ?? 1;
 
     return Math.max( 1, abilityMod + Math.floor(characterClass.level / divisor) );
@@ -206,7 +206,7 @@ export function getPreparedLimit(characterClass: CharacterClass, abilityMod: num
  * 
  * @returns 6 at level 1, + 2 every level in wizard after that.  
  */
-export function getSpellbookLimit(characterClass: CharacterClass): number {
+function getSpellbookLimit(characterClass: CharacterClass): number {
     return SPELLBOOK_STARTING_SPELLS + SPELLBOOK_SPELLS_PER_LEVEL * (characterClass.level - 1);
 }
 
@@ -384,13 +384,33 @@ export function getPickedSpellSections(characterClass: CharacterClass): SpellSec
     ];
 
     if (castingStyle === "known")
-        sections.push({ title: "Spells Known", spells: toSpells(choices.known) });
+        sections.push({ title: "Spells Known", spells: getCastableSpells(characterClass) });
     else {
-        sections.push({ title: "Prepared Spells", spells: toSpells(choices.prepared) });
-        
+        sections.push({ title: "Prepared Spells", spells: getCastableSpells(characterClass) });
+
         if (castingStyle === "spellbook")
             sections.push({ title: "Spellbook", spells: toSpells(choices.known) });
     }
 
     return sections.filter(hasSpells);
+}
+
+
+/**
+ * Lists the leveled spells a class can cast right now.
+ *
+ * @param characterClass a class the character has levels in.
+ *
+ * @returns its known spells, or its prepared spells for prepared and spellbook casters.
+ */
+export function getCastableSpells(characterClass: CharacterClass): SpellDetails[] {
+    const style = SPELL_STYLE[characterClass.name];
+
+    if (style === "known")
+        return toSpells(characterClass.spellChoices.known);
+
+    if ( (style === "prepared") || (style === "spellbook") )
+        return toSpells(characterClass.spellChoices.prepared);
+
+    return [];
 }

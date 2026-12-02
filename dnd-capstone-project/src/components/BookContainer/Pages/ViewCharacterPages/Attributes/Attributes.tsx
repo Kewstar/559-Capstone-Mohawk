@@ -131,9 +131,7 @@ function ExhaustionBubble() {
     return (
         <div className="SmallBubble Exhaustion" role="group" aria-label="Exhaustion">
             <span className="SmallBubbleTitle">Exhaustion</span>
-            <span className="Pips" aria-hidden="true">
             <Pips total={MAX_EXHAUSTION_LEVEL} filled={level} tone="exhaustion" />
-            </span>
             
             {level === 0
                 ? <span className="SmallBubbleNote">None</span>
