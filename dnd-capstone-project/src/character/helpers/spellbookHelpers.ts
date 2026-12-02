@@ -7,6 +7,7 @@ import type { SpellDetails } from "@/data/dnd5e_2014/spells";
 import { findGroup, getAlwaysPreparedSpells, getCastableSpells, getSpellcastingMod, getSpellGroups, toSpells } from "./spellHelpers";
 import { sortBy } from "@/lib/sortHelpers";
 import { calculateSaveDC, calculateSpellAttackBonus } from "./attributeHelpers";
+import { searchByText } from "@/lib/searchHelpers";
 
 
 /** Where a spell on the character's list comes from. */
@@ -126,10 +127,14 @@ function toSortedEntries(entries: EntryMap): SpellbookEntry[] {
  * The same spell from two classes is listed once, with both as sources.
  *
  * @param classes every class the character has levels in.
+ * @param query the text typed into the search box. Only matching spells are grouped. Defaults to no search.
  *
  * @returns the groups.
  */
-export function getSpellbookGroups(classes: CharacterClass[]): SpellbookGroups {
+export function getSpellbookGroups(
+    classes: CharacterClass[], 
+    query: string = ""
+): SpellbookGroups {
     const cantrips: EntryMap = new Map();
     const pact: EntryMap = new Map();
     const levels: EntryMap[] = [];
@@ -164,14 +169,14 @@ export function getSpellbookGroups(classes: CharacterClass[]): SpellbookGroups {
             }
         }
 
-        for (const spell of toSpells(characterClass.spellChoices.cantrips))
+        for (const spell of searchByText(toSpells(characterClass.spellChoices.cantrips), query, getSpellName))
             addToEntries(cantrips, spell, source);
 
         // Always-prepared first, so a spell that is both keeps the "always" source.
-        for (const spell of getAlwaysPreparedSpells(characterClass))
+        for (const spell of searchByText(getAlwaysPreparedSpells(characterClass), query, getSpellName))
             addLeveledSpell(spell, alwaysSource);
 
-        for (const spell of getCastableSpells(characterClass))
+        for (const spell of searchByText(getCastableSpells(characterClass), query, getSpellName))
             addLeveledSpell(spell, source);
     }
 
@@ -193,6 +198,19 @@ export function getSpellbookGroups(classes: CharacterClass[]): SpellbookGroups {
         levels: levels.map(toLevelGroup),
     };
 }
+
+
+/**
+ * Gets a spell's name, for searching.
+ *
+ * @param spell the spell.
+ *
+ * @returns its name.
+ */
+function getSpellName(spell: SpellDetails): string {
+    return spell.name;
+}
+
 
 
 /**
@@ -247,14 +265,16 @@ function getOptionName(option: PrepareOption): string {
  * Lists the spells a prepared caster chooses from, grouped by level.
  * Built from character creation's "prepared" group, plus the always-prepared subclass spells.
  *
- * @param characterClass a class the character has levels in.
- * @param abilities the character's abilities with their modifiers.
- *
- * @returns the pool, or null for classes without a "prepared" group (known casters, non-casters).
+ * @param characterClass A class the character has levels in.
+ * @param abilities The character's abilities with their modifiers.
+ * @param query The text typed into the search box. Only matching spells are grouped. Defaults to no search.
+ * 
+ * @returns The pool, or null for classes without a "prepared" group (known casters, non-casters).
  */
 export function getPreparePool(
     characterClass: CharacterClass,
-    abilities: Record<AbilityKey, { mod: number }>
+    abilities: Record<AbilityKey, { mod: number }>,
+    query: string = ""
 ): PreparePool | null {
     const preparedGroup = findGroup( getSpellGroups(characterClass, getSpellcastingMod(characterClass, abilities)), "prepared" );
 
@@ -286,11 +306,13 @@ export function getPreparePool(
         });
     }
 
-    for (const spell of getAlwaysPreparedSpells(characterClass))
+
+    for (const spell of searchByText(getAlwaysPreparedSpells(characterClass), query, getSpellName))
         addOption(spell, true);
 
-    for (const spell of preparedGroup.options)
+    for (const spell of searchByText(preparedGroup.options, query, getSpellName))
         addOption(spell, false);
+
 
     const levels: PreparePool["levels"] = [];
 

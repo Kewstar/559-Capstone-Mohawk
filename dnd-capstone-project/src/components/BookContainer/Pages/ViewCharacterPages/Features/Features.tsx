@@ -11,12 +11,10 @@ import { getRace } from "@/data/dnd5e_2014/races";
 import { getClass, UNLIMITED_USES, type FeatureUses } from "@/data/dnd5e_2014/classes";
 import { getActiveSubclass, getSubclassUnlockLevel } from "@/character/helpers/classHelpers";
 import { getRacialBonusLines, getSelectedSubrace, getTraitViews } from "@/character/helpers/raceHelpers";
-import {
-    FEATURE_REFRESH_LABELS, getFeatureUsesMax, groupClassFeaturesByLevel,
-    type ClassFeatureEntry, type FeatureLevelGroup, type FeatureUsesContext,
-} from "@/character/helpers/featureHelpers";
-import type { CharacterClass, RacialBonusLine, TraitView } from "@/components/BookContainer/types";
-
+import { FEATURE_REFRESH_LABELS, getFeatureUsesMax, groupFeatureShapes, searchFeatureShapes } from "@/character/helpers/featureHelpers";
+import type { FeatureGroup, FeatureShape, FeatureUsesContext } from "@/character/helpers/featureHelpers";
+import type { CharacterClass, RacialBonusLine } from "@/components/BookContainer/types";
+import { isSearching } from "@/lib/searchHelpers";
 
 /** Above this many uses, a count is shown instead of pips (e.g. ki points). */
 const MAX_USE_PIPS = 6;
@@ -187,12 +185,7 @@ function renderClassBubble(characterClass: CharacterClass) {
             summaryEnd={<span>d{details.hitDie}</span>}
         >
             {subclass
-                ? <>
-                    <p className="SubclassName">
-                        {subclass.name} <span className="SubclassFlavor">{subclass.flavor}</span>
-                    </p>
-                    <div className="SubclassDescription">{subclass.description.map(renderParagraph)}</div>
-                  </>
+                ? <FeatureCard name={subclass.name} paragraphs={subclass.description} tag={subclass.flavor} />
                 : <p className="ChipListEmpty">{describeMissingSubclass(characterClass.level, getSubclassUnlockLevel(details))}</p>
             }
         </ListBubble>
@@ -204,105 +197,60 @@ function renderClassBubble(characterClass: CharacterClass) {
 
 //#region RIGHT PAGE: FEATURES
 
-/** The race's traits, before the class levels since they have no level. */
-function RacialTraitsBubble() {
-    const { character, derived } = useViewCharacterData();
-
-    if (!character.race)
-        return null;
-
-    const raceLabel = getRace(character.race.name).label;
-    const traits = getTraitViews(character.race);
-    const context: FeatureUsesContext = {
-        characterClass: null,
-        abilities: derived.abilitiesWithCalculatedFields,
-        proficiencyBonus: derived.calculatedAttributes.proficiencyBonus,
-    };
-
-    if (traits.length === 0)
-        return null;
+/** Racial traits and class features as one list, searched, then divided back into bubbles. */
+function FeatureGroups() {
+    const { character, derived, listControls } = useViewCharacterData();
+    const query = listControls.features.query;
+    const groups = groupFeatureShapes(searchFeatureShapes(character.race, character.classes, query));
 
     /**
-     * Renders one trait.
+     * Renders one feature or trait, with its uses when it's limited.
      *
-     * @param traitView the trait and its text.
+     * @param featureShape the feature to render.
      *
      * @returns the card.
      */
-    function renderTrait(traitView: TraitView) {
-        const uses = traitView.raceTrait.uses;
-
-        return (
-            <FeatureCard
-                key={traitView.raceTrait.id}
-                name={traitView.raceTrait.name}
-                paragraphs={traitView.paragraphs}
-                tag={traitView.subraceName ?? raceLabel}
-                extra={uses ? <FeatureUsesDisplay uses={uses} context={context} /> : undefined}
-            />
-        );
-    }
-
-    return (
-        <ListBubble title="Racial Traits" count={traits.length} className="RacialTraitsBubble">
-            {traits.map(renderTrait)}
-        </ListBubble>
-    );
-}
-
-
-/** Every class feature, one bubble per class level. */
-function FeatureLevels() {
-    const { character, derived } = useViewCharacterData();
-    const groups = groupClassFeaturesByLevel(character.classes);
-
-    /**
-     * Renders one class feature, with its uses when it's limited.
-     *
-     * @param entry the feature and the class that grants it.
-     *
-     * @returns the card.
-     */
-    function renderClassFeature(entry: ClassFeatureEntry) {
-        const uses = entry.view.feature.uses;
+    function renderFeatureShape(featureShape: FeatureShape) {
         const context: FeatureUsesContext = {
-            characterClass: entry.characterClass,
+            characterClass: featureShape.characterClass,
             abilities: derived.abilitiesWithCalculatedFields,
             proficiencyBonus: derived.calculatedAttributes.proficiencyBonus,
         };
 
         return (
             <FeatureCard
-                key={`${entry.characterClass.name}-${entry.view.feature.id}`}
-                name={entry.view.feature.name}
-                paragraphs={entry.view.paragraphs}
-                tag={entry.tag}
-                extra={uses ? <FeatureUsesDisplay uses={uses} context={context} /> : undefined}
+                key={featureShape.key}
+                name={featureShape.name}
+                paragraphs={featureShape.paragraphs}
+                tag={featureShape.tag}
+                extra={featureShape.uses ? <FeatureUsesDisplay uses={featureShape.uses} context={context} /> : undefined}
             />
         );
     }
 
     /**
-     * Renders one level's bubble.
+     * Renders one bubble.
      *
-     * @param group the level and its features.
+     * @param group the bubble's features.
      *
      * @returns the bubble.
      */
-    function renderLevelGroup(group: FeatureLevelGroup) {
+    function renderFeatureGroup(group: FeatureGroup) {
+        const colourClass = group.key === "race"
+            ? "RacialTraitsBubble"
+            : `FeatureLevelBubble FeatureLevel${(group.order - 1) % 6}`;
+
         return (
-            <ListBubble
-                key={group.level}
-                title={`Level ${group.level}`}
-                count={group.entries.length}
-                className={`FeatureLevelBubble FeatureLevel${(group.level - 1) % 6}`}
-            >
-                {group.entries.map(renderClassFeature)}
+            <ListBubble key={group.key} title={group.label} count={group.featureShape.length} className={colourClass}>
+                {group.featureShape.map(renderFeatureShape)}
             </ListBubble>
         );
     }
 
-    return <>{groups.map(renderLevelGroup)}</>;
+    if ( (groups.length === 0) && (isSearching(query)) )
+        return <p className="FeaturesEmpty">No features match “{query.trim()}”.</p>;
+
+    return <>{groups.map(renderFeatureGroup)}</>;
 }
 
 //#endregion RIGHT PAGE: FEATURES
@@ -332,8 +280,7 @@ export function FeaturesBlockLeft() {
 export function FeaturesBlockRight() {
     return (
         <NoFlip className="FeaturesColumn">
-            <RacialTraitsBubble />
-            <FeatureLevels />
+            <FeatureGroups />
         </NoFlip>
     );
 }

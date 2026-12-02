@@ -1,5 +1,31 @@
 // lib/searchHelpers.ts
 
+
+/**
+ * Retrieves the items whose text matches a search, in their original order.
+ *
+ * @param items the items to search.
+ * @param query the text typed into the search box.
+ * @param getText reads the text to search from an item.
+ *
+ * @returns the matching items, or the same list when the search is empty.
+ */
+export function searchByText<T>(items: T[], query: string, getText: (item: T) => string): T[] {
+    if (!isSearching(query))
+        return items;
+
+    const matches: T[] = [];
+
+    for (const item of items) {
+        if (matchesSearch(getText(item), query))
+            matches.push(item);
+    }
+
+    return matches;
+}
+
+
+
 /**
  * Determines if provided text matches a search. Ignores case and spaces around the search.
  * 

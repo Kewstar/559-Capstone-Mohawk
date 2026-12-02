@@ -2,7 +2,7 @@
 import type { InventoryItem } from "@/components/BookContainer/types";
 import { findItem, type ItemDetails } from "@/data/dnd5e_2014/inventory/equipment";
 import { replaceAt } from "@/lib/arrayHelpers";
-import { matchesSearch } from "@/lib/searchHelpers";
+import { searchByText } from "@/lib/searchHelpers";
 import { sortBy } from "@/lib/sortHelpers";
 
 
@@ -288,15 +288,28 @@ export function groupInventoryByType(
  * 
  * @returns The matching list of InventoryStack, or all when the search is empty. Drops unknown items. 
  */
+
+
+/**
+ * Keeps the stacks whose item name matches a search.
+ *
+ * @param stacks the full inventory.
+ * @param query the text typed into the search box.
+ *
+ * @returns the matching stacks, or all of them when the search is empty.
+ */
 export function searchInventory(stacks: InventoryStack[], query: string): InventoryStack[] {
-    const matches: InventoryStack[] = [];
+    return searchByText(stacks, query, getStackItemName);
+}
 
-    for (const stack of stacks) {
-        const ItemDetails = findItem(stack.itemIndex);
 
-        if ( (ItemDetails) && (matchesSearch(ItemDetails.name, query)) )
-            matches.push(stack);
-    }
-
-    return matches;
+/**
+ * Gets a stack's item name, for searching.
+ *
+ * @param stack the stack.
+ *
+ * @returns the item's name, or an empty string for unknown items.
+ */
+function getStackItemName(stack: InventoryStack): string {
+    return findItem(stack.itemIndex)?.name ?? "";
 }

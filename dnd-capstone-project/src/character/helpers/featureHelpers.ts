@@ -1,9 +1,12 @@
 // featureHelpers.ts
-import type { CharacterClass } from "@/components/BookContainer/types";
+import type { CharacterClass, CharacterRace } from "@/components/BookContainer/types";
 import type { AbilityKey } from "@/data/dnd5e_2014/abilities";
-import { getClass, type FeatureRefresh, type FeatureUses, type FeatureView } from "@/data/dnd5e_2014/classes";
+import { getClass, type FeatureRefresh, type FeatureUses } from "@/data/dnd5e_2014/classes";
 import { sortBy } from "@/lib/sortHelpers";
 import { getFeaturesByLevel } from "./classHelpers";
+import { getRace } from "@/data/dnd5e_2014/races";
+import { getTraitViews } from "./raceHelpers";
+import { searchByText } from "@/lib/searchHelpers";
 
 
 /** When each kind of limited-use feature recovers, as display text. */
@@ -59,60 +62,181 @@ export function getFeatureUsesMax(uses: FeatureUses, context: FeatureUsesContext
 }
 
 
-/** One class feature, with the class that grants it. */
-export interface ClassFeatureEntry {
-    view: FeatureView;
-    characterClass: CharacterClass;
-    /** The subclass name for subclass features, otherwise the class name. */
-    tag: string;
-}
-
-/** Every class feature gained at one class level, across all classes. */
-export interface FeatureLevelGroup {
-    level: number;
-    entries: ClassFeatureEntry[];
-}
+/** Order of the Racial Traits group: before Level 1. */
+const RACE_GROUP_ORDER = 0;
 
 
 /**
- * Gets a group's level, for sorting.
- *
- * @param group the group.
- *
- * @returns its level.
+ * One feature, trait (or later, feat) from any source, ready to search and group.
+ * Every source becomes this one shape, so the page handles them all the same way.
  */
-function getGroupLevel(group: FeatureLevelGroup): number {
-    return group.level;
+export interface FeatureShape {
+    /** Unique across all sources, for React keys. */
+    key: string;
+    name: string;
+    paragraphs: string[];
+    /** Where it comes from. */
+    tag: string;
+    uses?: FeatureUses;
+    /** The class to read class numbers from when working out uses. Null for racial traits. */
+    characterClass: CharacterClass | null;
+    /** Which bubble it goes in. */
+    groupKey: string;
+    /** The bubble's title. */
+    groupLabel: string;
+    /** Where the bubble sits: race is 0, then class levels 1 to 20. */
+    groupOrder: number;
+}
+
+
+/** One bubble's worth of FeatureShapes. */
+export interface FeatureGroup {
+    key: string;
+    label: string;
+    order: number;
+    featureShape: FeatureShape[];
 }
 
 
 /**
- * Pools every class's features by class level, so a multiclass character's level 1 features sit together.
+ * Turns the race's traits into a FeatureShape.
+ *
+ * @param characterRace the character's race, or null when none is chosen.
+ *
+ * @returns one featureShape per active trait, in display order.
+ */
+export function getRacialTraitFeatures(characterRace: CharacterRace | null): FeatureShape[] {
+    if (!characterRace)
+        return [];
+
+    const raceLabel = getRace(characterRace.name).label;
+    const featureShapes: FeatureShape[] = [];
+
+    for (const traitView of getTraitViews(characterRace)) {
+        featureShapes.push({
+            key: `race-${traitView.raceTrait.id}`,
+            name: traitView.raceTrait.name,
+            paragraphs: traitView.paragraphs,
+            tag: traitView.subraceName ?? raceLabel,
+            uses: traitView.raceTrait.uses,
+            characterClass: null,
+            groupKey: "race",
+            groupLabel: "Racial Traits",
+            groupOrder: RACE_GROUP_ORDER,
+        });
+    }
+
+    return featureShapes;
+}
+
+
+/**
+ * Turns every class's features into a list of FeatureShape, grouped by class level.
  *
  * @param classes every class the character has levels in.
  *
- * @returns the groups, lowest level first.
+ * @returns one featureShape per feature.
  */
-export function groupClassFeaturesByLevel(classes: CharacterClass[]): FeatureLevelGroup[] {
-    const byLevel = new Map<number, ClassFeatureEntry[]>();
+export function getClassFeatureShapes(classes: CharacterClass[]): FeatureShape[] {
+    const featureShapes: FeatureShape[] = [];
 
     for (const characterClass of classes) {
         const classLabel = getClass(characterClass.name).label;
 
         for (const levelFeatures of getFeaturesByLevel(characterClass)) {
-            const entries = byLevel.get(levelFeatures.level) ?? [];
-
-            for (const view of levelFeatures.features)
-                entries.push({ view, characterClass, tag: view.subclassName ?? classLabel });
-
-            byLevel.set(levelFeatures.level, entries);
+            for (const view of levelFeatures.features) {
+                featureShapes.push({
+                    key: `${characterClass.name}-${levelFeatures.level}-${view.feature.id}`,
+                    name: view.feature.name,
+                    paragraphs: view.paragraphs,
+                    tag: view.subclassName ?? classLabel,
+                    uses: view.feature.uses,
+                    characterClass,
+                    groupKey: `level-${levelFeatures.level}`,
+                    groupLabel: `Level ${levelFeatures.level}`,
+                    groupOrder: levelFeatures.level,
+                });
+            }
         }
     }
 
-    const groups: FeatureLevelGroup[] = [];
+    return featureShapes;
+}
 
-    for (const [level, entries] of byLevel)
-        groups.push({ level, entries });
 
-    return sortBy(groups, getGroupLevel);
+/**
+ * Gets a FeatureShape's name, for searching.
+ *
+ * @param featureShape the FeatureShape to get the name of.
+ *
+ * @returns its name.
+ */
+function getFeatureShapeName(featureShape: FeatureShape): string {
+    return featureShape.name;
+}
+
+
+/**
+ * Collects every feature into one flat list, then keeps the ones whose name matches a search.
+ * New sources (feats) are added here.
+ *
+ * @param characterRace the character's race, or null.
+ * @param classes every class the character has levels in.
+ * @param query the text typed into the search box. Defaults to no search.
+ *
+ * @returns the matching FeatureShapes.
+ */
+export function searchFeatureShapes(
+    characterRace: CharacterRace | null,
+    classes: CharacterClass[],
+    query: string = ""
+): FeatureShape[] {
+    const featureShapes = [
+        ...getRacialTraitFeatures(characterRace), 
+        ...getClassFeatureShapes(classes)
+    ];
+
+    return searchByText(featureShapes, query, getFeatureShapeName);
+}
+
+
+/**
+ * Gets a group's order, for sorting.
+ *
+ * @param group the group.
+ *
+ * @returns its order.
+ */
+function getGroupOrder(group: FeatureGroup): number {
+    return group.order;
+}
+
+
+/**
+ * Divides FeatureShapes into their bubbles. Only groups with a featureShape is made, so a search hides empty ones.
+ *
+ * @param featureShapes List of the FeatureShapes, ex. after searching.
+ *
+ * @returns The groups, racial traits first, then by class level.
+ */
+export function groupFeatureShapes(featureShapes: FeatureShape[]): FeatureGroup[] {
+    const byKey = new Map<string, FeatureGroup>();
+
+    for (const featureShape of featureShapes) {
+        const group = byKey.get(featureShape.groupKey);
+
+        if (group) {
+            group.featureShape.push(featureShape);
+        }
+        else {
+            byKey.set(featureShape.groupKey, { 
+                key: featureShape.groupKey, 
+                label: featureShape.groupLabel, 
+                order: featureShape.groupOrder, 
+                featureShape: [featureShape] 
+            });
+        }
+    }
+
+    return sortBy([...byKey.values()], getGroupOrder);
 }

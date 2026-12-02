@@ -9,6 +9,7 @@ import { formatOrdinal, formatSigned } from "@/lib/formatHelpers";
 import { getPreparePool, getSpellbookGroups, getSpellcastingStats } from "@/character/helpers/spellbookHelpers";
 import type { PrepareOption, PreparePool, SpellbookEntry, SpellcastingStats, SpellLevelGroup, SpellSource, } from "@/character/helpers/spellbookHelpers";
 import { Pips } from "../components/Pips";
+import { isSearching } from "@/lib/searchHelpers";
 
 
 //#region SMALL PIECES
@@ -109,19 +110,26 @@ function PactMagicBubble({ entries, slotLevel, slotCount, used }: PactMagicBubbl
 
 /** The spells the character can cast: cantrips, Pact Magic, then each spell level with slots or spells. */
 function SpellLists() {
-    const { character, derived } = useViewCharacterData();
-    const groups = getSpellbookGroups(character.classes);
+    const { character, derived, listControls } = useViewCharacterData();
+    const query = listControls.spellbook.query;
+    const searching = isSearching(query);
+    const groups = getSpellbookGroups(character.classes, query);
     const { spellSlotMaximums, pactMagic } = derived;
 
+
     /**
-     * Checks whether a spell level has anything to show.
+     * Checks whether a spell level has anything to show. 
+     * While searching, only matching spells count, so levels with slots but no matches are hidden.
      *
      * @param group the level's spells.
      *
-     * @returns true when it has spells or slots.
+     * @returns true when the level should be shown.
      */
     function hasLevelContent(group: SpellLevelGroup): boolean {
-        return (group.entries.length > 0) || (spellSlotMaximums[group.level - 1] > 0);
+        if (group.entries.length > 0)
+            return true;
+
+        return (!searching) && (spellSlotMaximums[group.level - 1] > 0);
     }
 
     /**
@@ -151,8 +159,13 @@ function SpellLists() {
     }
 
     const levelGroups = groups.levels.filter(hasLevelContent);
+    const showPact: boolean = ( (pactMagic !== null) && ( (!searching) || (groups.pact.length > 0) ) );
+    const hasAnything: boolean = ( (groups.cantrips.length > 0) || (showPact) || (levelGroups.length > 0) );
 
-    if ( (groups.cantrips.length === 0) && (groups.pact.length === 0) && (levelGroups.length === 0) && (!pactMagic) )
+    if ( (!hasAnything) && (searching) )
+        return <p className="SpellbookEmpty">No spells match “{query.trim()}”.</p>;
+
+    if (!hasAnything)
         return <p className="SpellbookEmpty">This character has no spellcasting.</p>;
 
     return (
@@ -163,7 +176,7 @@ function SpellLists() {
                 </ListBubble>
             }
 
-            {pactMagic &&
+            {showPact && pactMagic && 
                 <PactMagicBubble
                     entries={groups.pact}
                     slotLevel={pactMagic.slotLevel}
@@ -297,11 +310,12 @@ function renderPreparePool(pool: PreparePool) {
 
 /** A pool for each class that prepares spells. Known casters have none. */
 function PreparePools() {
-    const { character, derived } = useViewCharacterData();
+    const { character, derived, listControls } = useViewCharacterData();
+    const query = listControls.spellbook.query;
     const pools: PreparePool[] = [];
 
     for (const characterClass of character.classes) {
-        const pool = getPreparePool(characterClass, derived.abilitiesWithCalculatedFields);
+        const pool = getPreparePool(characterClass, derived.abilitiesWithCalculatedFields, query);
 
         if (pool)
             pools.push(pool);

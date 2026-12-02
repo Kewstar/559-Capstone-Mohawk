@@ -53,27 +53,6 @@
         color: var(--ink-soft);
     }
 
-    .SubclassName {
-        margin: 0 0 0.2rem;
-        font-weight: 700;
-        font-size: 0.9rem;
-    }
-
-    .SubclassFlavor {
-        font-weight: 400;
-        font-size: 0.75rem;
-        color: var(--ink-soft);
-    }
-
-    .SubclassDescription {
-        font-size: 0.8rem;
-        line-height: 1.4;
-    }
-
-    .SubclassDescription p {
-        margin: 0 0 0.3rem;
-    }
-
 
     /* ---------- Feature cards ---------- */
 
@@ -154,6 +133,12 @@
 
     .FeatureCardBody p {
         margin: 0 0 0.3rem;
+    }
+
+    .FeaturesEmpty {
+        margin: 1rem 0;
+        text-align: center;
+        color: var(--ink-soft);
     }
 
 }
