@@ -10,6 +10,11 @@ interface ListBubbleProps {
     count?: number;
     /** Extra class, so the page can style this bubble (e.g. set its --sticker-fill). */
     className?: string;
+    /** Shown at the end of the summary row, e.g. slot pips. Pushes the title to the left. */
+    summaryEnd?: ReactNode;
+    /** Starts expanded. Defaults to true. */
+    startOpen?: boolean;
+
     children: ReactNode;
 }
 
@@ -24,18 +29,19 @@ function ChevronIcon() {
 }
 
 
-/** A collapsible sticker bubble with a titled summary. Starts open. */
-export function ListBubble({ title, count, className, children }: ListBubbleProps) {
+/** A collapsible sticker bubble with a titled summary. */
+export function ListBubble({ title, count, className, summaryEnd, startOpen = true, children }: ListBubbleProps) {
     return (
-        <details open className={className ? `ListBubble ${className}` : "ListBubble"}>
+        <details open={startOpen} className={className ? `ListBubble ${className}` : "ListBubble"}>
             <summary className="ListBubbleTitle">
                 <ChevronIcon />
                 <span>{title}</span>
-                {count !== undefined && 
+                {count !== undefined &&
                     <span className="ListBubbleCount">
                         ({count})
                     </span>
                 }
+                {summaryEnd && <span className="ListBubbleSummaryEnd">{summaryEnd}</span>}
             </summary>
             <div className="ListBubbleBody">{children}</div>
         </details>

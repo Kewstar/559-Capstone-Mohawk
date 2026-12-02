@@ -1,0 +1,29 @@
+/* Pips.css — styles for Pips.tsx. */
+@scope (.Pips) {
+
+    :scope {
+        --pip-size: 0.7rem;
+        --pip-fill: var(--ink-soft);
+
+        display: inline-flex;
+        gap: 0.25rem;
+    }
+
+    :scope[data-tone="exhaustion"] { --pip-fill: #BA7517; }
+    :scope[data-tone="success"]    { --pip-fill: #3B6D11; }
+    :scope[data-tone="failure"]    { --pip-fill: #E24B4A; }
+
+    .Pip {
+        width: var(--pip-size);
+        height: var(--pip-size);
+        box-sizing: border-box;
+        border: 1.5px solid #6B6152;
+        border-radius: 50%;
+    }
+
+    .PipFilled {
+        background: var(--pip-fill);
+        border-color: var(--pip-fill);
+    }
+
+}

@@ -5,6 +5,8 @@ import type { IdentityField } from "@/components/BookContainer/types";
 import { useNewCharacterData } from "../NewCharacterContext";
 import { preventSubmit } from "../../HTMLRenderHelpers";
 import { CharacterImageFrame } from "@/character/components/CharacterImageFrame";
+import { Portrait } from "@/character/components/Portrait";
+import { getDisplayName } from "@/character/helpers/describeHelpers";
 
 /** How many of the grid's six columns a field takes: 2 is a third of a row, 3 a half, 6 the whole row. */
 type FieldSpan = 2 | 3 | 6;
@@ -70,7 +72,12 @@ export function CoreBlockLeft() {
 
         <NoFlip>
             <form className="PageForm CoreFieldGrid" onSubmit={preventSubmit}>
-                <div className="CharacterImgBox Sticker FieldSpan6"><h1>+</h1></div>
+                <Portrait
+                    name={getDisplayName(name)}
+                    pictureUrl={PLACEHOLDER_PORTRAIT_URL}
+                    className="CorePortrait FieldSpan6"
+                    emptyClassName="CorePortraitEmpty"
+                />
 
                 <CoreTextField id="CharacterName" label="Character Name" value={name} placeholder="Nameless Hero..." span={6} onChange={setName} />
                 <CoreTextField id="CharacterAlignment" label="Alignment" value={alignment} span={3} onChange={setAlignment} />
@@ -96,7 +103,8 @@ export function CoreBlockLeft() {
 
 /** Not saved yet. Becomes the uploaded full-body image once uploads exist. */
 const PLACEHOLDER_FULL_IMAGE_URL: string | null = null;
-
+/** Not saved yet. Becomes the uploaded portrait once uploads exist. */
+const PLACEHOLDER_PORTRAIT_URL: string | null = null;
 
 /**
  * Right page for `Core.tsx`.

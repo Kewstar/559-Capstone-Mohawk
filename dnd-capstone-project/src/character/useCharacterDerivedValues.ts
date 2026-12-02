@@ -21,6 +21,7 @@ import { SKILLS, type SkillDetails } from "@/data/dnd5e_2014/skills";
 import { findItem } from "@/data/dnd5e_2014/inventory/equipment";
 import { getLanguage } from "@/data/dnd5e_2014/languages";
 import { getRace } from "@/data/dnd5e_2014/races";
+import { getPactMagic, getSpellSlotMaximums, type PactMagic } from "./helpers/spellSlotHelpers";
 
 
 
@@ -650,26 +651,55 @@ export function useCharacterDerivedValues(characterData: CharacterData) {
 
     
     
+
+    /**
+     * Groups the calculated attributes shown on the character's attribute displays.
+     *
+     * @returns the proficiency bonus and armor class.
+     */
+    function computeCalculatedAttributes(): CalculatedAttributes {
+        return {
+            proficiencyBonus,
+            armorClass,
+            initiative,
+            concentration,
+            speed,
+        }
+    };
+    const calculatedAttributes = useMemo(
+        computeCalculatedAttributes,
+        [proficiencyBonus, armorClass, initiative, concentration, speed]
+    );
+
+
+
+    /**
+     * Works out the maximum regular spell slots per level.
+     *
+     * @returns the slot count per level. Index 0 is 1st level.
+     */
+    function computeSpellSlotMaximums(): number[] {
+        return getSpellSlotMaximums(classes);
+    }
+    const spellSlotMaximums = useMemo(
+        computeSpellSlotMaximums,
+        [classes]
+    );
+
+
+    /**
+     * Finds the Pact Magic slots.
+     *
+     * @returns the slot level and count, or null without warlock levels.
+     */
+    function computePactMagic(): PactMagic | null {
+        return getPactMagic(classes);
+    }
+    const pactMagic = useMemo(
+        computePactMagic,
+        [classes]
+    );
     
-        /**
-         * Groups the calculated attributes shown on the character's attribute displays.
-         *
-         * @returns the proficiency bonus and armor class.
-         */
-        function computeCalculatedAttributes(): CalculatedAttributes {
-            return {
-                proficiencyBonus,
-                armorClass,
-                initiative,
-                concentration,
-                speed,
-            }
-        };
-        const calculatedAttributes = useMemo(
-            computeCalculatedAttributes,
-            [proficiencyBonus, armorClass, initiative, concentration, speed]
-        );
-        
     
 
 
@@ -691,6 +721,8 @@ export function useCharacterDerivedValues(characterData: CharacterData) {
         calculatedAttributes,
         fullInventory, 
         coinPurse,
+        spellSlotMaximums, 
+        pactMagic,
     }
 }
 

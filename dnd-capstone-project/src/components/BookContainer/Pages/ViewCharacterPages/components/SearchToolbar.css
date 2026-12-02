@@ -1,0 +1,68 @@
+/* SearchToolbar.css — styles for SearchToolbar.tsx. */
+@scope (.SearchToolbar) {
+
+    :scope {
+        display: flex;
+        gap: 0.4rem;
+        align-items: stretch;
+    }
+
+    .ToolbarSearch {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.25rem 0.7rem;
+        background: var(--sticker-cream);
+        border: 2px solid #FFFFFF;
+        border-radius: 999px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+        color: var(--ink-soft);
+    }
+
+    .ToolbarSearchInput {
+        flex: 1;
+        min-width: 0;
+        border: none;
+        background: none;
+        font: inherit;
+        font-size: 0.85rem;
+        color: var(--ink);
+    }
+
+    .ToolbarSearchInput:focus {
+        outline: none;
+    }
+
+    .ToolbarSearch:focus-within,
+    .ToolbarButton:focus-visible {
+        outline: 2px solid var(--heading-outline);
+        outline-offset: 2px;
+    }
+
+    .ToolbarButton {
+        flex: none;
+        width: 2.1rem;
+        display: grid;
+        place-items: center;
+        padding: 0;
+        background: var(--sticker-sky);
+        border: 2px solid #FFFFFF;
+        border-radius: 10px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+        color: var(--ink);
+        cursor: pointer;
+    }
+
+    .ToolbarIcon {
+        width: 1rem;
+        height: 1rem;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+}

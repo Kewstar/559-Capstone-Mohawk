@@ -47,28 +47,27 @@
 
 
     /* —— Portrait —— */
-    /* The portrait circle: centered in its row, with the plus centered inside it. */
-    .CharacterImgBox {
-        --sticker-fill: var(--sticker-cream);
-
+    /* Same look as the view header's portrait: blue ring, white sticker edge. */
+    .CorePortrait {
+        justify-self: center;
         width: 100px;
         height: 100px;
+        box-sizing: border-box;
+        border: 3px solid var(--heading-outline);
         border-radius: 50%;
-        rotate: 0deg;
-        color: var(--heading-outline);
+        object-fit: cover;
+        box-shadow: 0 0 0 3px #FFFFFF, 0 1px 4px rgba(0, 0, 0, 0.3);
     }
 
-    .CoreFieldGrid .CharacterImgBox {
-        justify-self: center;
+    .CorePortraitEmpty {
         display: grid;
         place-items: center;
+        background: #e8f1fa;
+        color: var(--heading-outline);
+        font-size: 2.5rem;
+        font-weight: 700;
     }
-
-    .CoreFieldGrid .CharacterImgBox h1 {
-        margin: 0;
-        line-height: 1;
-    }
-
+    
     /* —— Full-body image —— */
     .CoreImageColumn {
         padding-top: 1.5rem;

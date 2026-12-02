@@ -2,7 +2,7 @@
 import type { Abilities, ASIChoice, BackgroundChoiceKey, CharacterBackground, CharacterClass, CharacterData, CharacterRace, InventoryItem, SpellChoices, StartingPick } from "@/components/BookContainer/types";
 import { ABILITY_KEYS, type AbilityKey } from "@/data/dnd5e_2014/abilities";
 import { makeEmptyList, padListToLength } from "@/lib/arrayHelpers";
-import type { CharacterFullData, ClassFullData, StartingPickFullData, StartingPickItemFullData } from "@shared/character/fullDataTypes";
+import type { CharacterFullData, ClassFullData, SpellSlotFullData, StartingPickFullData, StartingPickItemFullData } from "@shared/character/fullDataTypes";
 import { makeDefaultAbility } from "./helpers/abilityHelpers";
 import type { AbilityScorePayload, ASIChoicePayload, BackgroundChoiceCategory, BackgroundChoicePayload, ClassProficiencyPayload, ClassSpellPayload, EquippedItemPayload, InventoryPayload, RaceChoicePayload } from "@shared/character/rowTypes";
 import { getClass, isClassName, type ClassName } from "@/data/dnd5e_2014/classes";
@@ -12,6 +12,8 @@ import { BACKGROUND_CHOICE_CATEGORIES } from "@/character/constants";
 import { isBackgroundName } from "@/data/dnd5e_2014/backgrounds";
 import { getProficiencyBonusFromLevel } from "@/data/dnd5e_2014/levels";
 import { getTotalLevel } from "@/character/helpers/classHelpers";
+import { makeEmptySlotCounts, PACT_SLOT_TYPE, type SpellSlotsUsed } from "./helpers/spellSlotHelpers";
+import { SPELL_LEVEL_MAX } from "@/data/dnd5e_2014/classes/spellRules";
 
 
 
@@ -25,6 +27,8 @@ export type LoadedCharacter = CharacterData & {
     updatedAt: string;
     /** Hit dice spent per class, keyed by class name. */
     hitDiceUsed: Record<string, number>;
+    /** Spell slots spent, regular and Pact Magic. */
+    spellSlotsUsed: SpellSlotsUsed;
 };
 
 
@@ -84,6 +88,27 @@ function toHitDiceUsed(rows: ClassFullData[]): Record<string, number> {
 
     for (const row of rows)
         used[row.class_id] = row.hit_dice_used;
+
+    return used;
+}
+
+
+/**
+ * Rebuilds the spent spell slots.
+ *
+ * @param rows the `character_spell_slots` rows.
+ *
+ * @returns regular slots spent per level, and Pact Magic slots spent.
+ */
+function toSpellSlotsUsed(rows: SpellSlotFullData[]): SpellSlotsUsed {
+    const used: SpellSlotsUsed = { regular: makeEmptySlotCounts(), pact: 0 };
+
+    for (const row of rows) {
+        if (row.slot_type === PACT_SLOT_TYPE)
+            used.pact += row.used;
+        else if ( (row.slot_level >= 1) && (row.slot_level <= SPELL_LEVEL_MAX) )
+            used.regular[row.slot_level - 1] = row.used;
+    }
 
     return used;
 }
@@ -393,6 +418,7 @@ export function toLoadedCharacter(data: CharacterFullData): LoadedCharacter {
         status: data.status,
         currentHp: data.current_hp,
         hitDiceUsed: toHitDiceUsed(data.character_classes),
+        spellSlotsUsed: toSpellSlotsUsed(data.character_spell_slots),
         hpUseAverage: data.hp_use_average,
         profilePictureUrl: data.profile_picture_url,
         updatedAt: data.updated_at,

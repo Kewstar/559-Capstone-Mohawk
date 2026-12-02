@@ -9,7 +9,7 @@ import {
     toggleClassSpellPick,
 } from "./spellHelpers";
 import type { SpellGroup } from "./spellHelpers";
-import { makeClass } from "../Class/classEditHelpers";
+import { makeClass } from "@/components/BookContainer/Pages/NewCharacterPages/Class/classEditHelpers";
 import type { CharacterClass, SpellListKey } from "@/components/BookContainer/types";
 import type { ClassName } from "@/data/dnd5e_2014/classes";
 import type { SpellDetails } from "@/data/dnd5e_2014/spells";

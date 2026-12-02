@@ -6,8 +6,8 @@ import { SpellBody, SpellCard } from "./SpellCard";
 import type { CharacterClass, CharacterRace, SpellListKey } from "@/components/BookContainer/types";
 import { 
     getAlwaysPreparedSpells, getPickedSpellSections, getSpellcastingMod, getSpellGroups 
-} from "./spellHelpers";
-import type { SpellGroup, SpellSection } from "./spellHelpers";
+} from "../../../../../character/helpers/spellHelpers";
+import type { SpellGroup, SpellSection } from "../../../../../character/helpers/spellHelpers";
 import { getClass } from "@/data/dnd5e_2014/classes";
 import { preventSubmit, renderSpellCard } from "../../HTMLRenderHelpers";
 import { SPELL_STYLE } from "@/data/dnd5e_2014/classes/spellRules";

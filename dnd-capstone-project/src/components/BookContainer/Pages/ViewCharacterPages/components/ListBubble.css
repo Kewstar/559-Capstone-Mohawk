@@ -116,4 +116,14 @@
         overflow-wrap: break-word;
     }
 
+    /* The auto margin takes the free space, so the title moves left and this sits on the right. */
+    .ListBubbleSummaryEnd {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-weight: 400;
+        font-size: 0.8rem;
+    }
+
 }

@@ -1,0 +1,222 @@
+/* Spellbook.css — styles for the view character Spellbook page. */
+@scope (.view_character_spells) {
+
+    .SpellbookColumn {
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+        width: 93%;
+        margin-inline: auto;
+        text-align: left;
+        font-family: "Georgia", "Garamond", serif;
+    }
+
+    .SpellOverview {
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+    }
+
+    /* Two pages: the overview is on the right. Single page: it comes first, on the left block. */
+    .SpellOverview.StackedOnly            { display: none; }
+    :scope.stacked .SpellOverview.StackedOnly { display: flex; }
+    :scope.stacked .SpellOverview.TwoPageOnly { display: none; }
+
+
+    /* —— Sticker colours —— */
+    .CantripBubble  { --sticker-fill: var(--sticker-lilac); }
+    .PactBubble     { --sticker-fill: var(--sticker-pink); }
+    .PoolBubble     { --sticker-fill: var(--sticker-lime); }
+
+    .SpellLevel1 { --sticker-fill: var(--sticker-sky); }
+    .SpellLevel2 { --sticker-fill: var(--sticker-mint); }
+    .SpellLevel3 { --sticker-fill: var(--sticker-butter); }
+    .SpellLevel4 { --sticker-fill: var(--sticker-peach); }
+    .SpellLevel5 { --sticker-fill: var(--sticker-rose); }
+    .SpellLevel6 { --sticker-fill: var(--sticker-teal); }
+    .SpellLevel7 { --sticker-fill: var(--sticker-lime); }
+    .SpellLevel8 { --sticker-fill: var(--sticker-lilac); }
+    .SpellLevel9 { --sticker-fill: var(--sticker-pink); }
+
+    .CastingStats[data-class="bard"]     { --sticker-fill: var(--sticker-pink); }
+    .CastingStats[data-class="cleric"]   { --sticker-fill: var(--sticker-butter); }
+    .CastingStats[data-class="druid"]    { --sticker-fill: var(--sticker-lime); }
+    .CastingStats[data-class="paladin"]  { --sticker-fill: var(--sticker-sky); }
+    .CastingStats[data-class="ranger"]   { --sticker-fill: var(--sticker-mint); }
+    .CastingStats[data-class="sorcerer"] { --sticker-fill: var(--sticker-rose); }
+    .CastingStats[data-class="warlock"]  { --sticker-fill: var(--sticker-lilac); }
+    .CastingStats[data-class="wizard"]   { --sticker-fill: var(--sticker-teal); }
+
+
+    /* ---------- Casting stats ---------- */
+
+    .CastingStats {
+        padding: 0.35rem 0.6rem 0.45rem;
+        background: var(--sticker-fill, var(--sticker-cream));
+        border: 2px solid #FFFFFF;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+    }
+
+    .CastingStatsTitle {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        padding-bottom: 0.25rem;
+        margin-bottom: 0.25rem;
+        border-bottom: 1px solid rgba(74, 59, 34, 0.2);
+        font-weight: 700;
+        font-size: 0.9rem;
+        color: var(--ink-soft);
+    }
+
+    .CastingStatsAbility {
+        font-weight: 400;
+        font-size: 0.8rem;
+    }
+
+    .CastingStatsGrid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        margin: 0;
+        text-align: center;
+    }
+
+    .CastingStatsGrid > div + div {
+        border-left: 1px solid rgba(74, 59, 34, 0.2);
+    }
+
+    .CastingStatsGrid dt {
+        font-size: 0.72rem;
+        color: var(--ink-soft);
+    }
+
+    .CastingStatsGrid dd {
+        margin: 0;
+        font-family: "Signika Variable", "Signika", "Georgia", "Garamond";
+        font-size: 1.05rem;
+        font-weight: 700;
+    }
+
+
+    /* ---------- Slots ---------- */
+
+    /* Slot pips are a little smaller, to fit in a summary row. */
+    .Pips.SlotPips {
+        --pip-size: 0.55rem;
+        gap: 0.2rem;
+    }
+    
+    .SlotCount {
+        font-family: "Signika Variable", "Signika", "Georgia", "Garamond";
+    }
+
+
+    /* ---------- Spells ---------- */
+
+    .SpellCard {
+        padding: 0.2rem 0.5rem;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.55);
+        font-size: 0.85rem;
+    }
+
+    .SpellCard + .SpellCard {
+        margin-top: 0.35rem;
+    }
+
+    .SpellCard > summary {
+        cursor: pointer;
+    }
+
+    .SpellCard em {
+        font-size: 0.75rem;
+        color: var(--ink-soft);
+    }
+
+    .SpellTag {
+        display: inline-block;
+        margin-left: 0.3rem;
+        padding: 0 0.45rem;
+        font-size: 0.7rem;
+        background: rgba(255, 255, 255, 0.7);
+        border: 1px solid rgba(74, 59, 34, 0.3);
+        border-radius: 999px;
+    }
+
+    .SpellNote {
+        margin-left: 0.4rem;
+        font-size: 0.72rem;
+        font-style: italic;
+        color: var(--ink-soft);
+    }
+
+    .SpellBody {
+        padding: 0.3rem 0 0.2rem;
+        font-size: 0.8rem;
+        line-height: 1.4;
+    }
+
+    .SpellBody p {
+        margin: 0 0 0.3rem;
+    }
+
+    .SpellGroupNote {
+        margin: 0 0 0.35rem;
+        font-size: 0.75rem;
+        font-style: italic;
+        color: var(--ink-soft);
+    }
+
+    .SpellbookEmpty {
+        margin: 1rem 0;
+        text-align: center;
+        color: var(--ink-soft);
+    }
+
+
+    /* ---------- Prepare pools ---------- */
+
+    .PoolLevel + .PoolLevel {
+        margin-top: 0.4rem;
+    }
+
+    .PoolLevelTitle {
+        margin: 0 0 0.15rem;
+        font-size: 0.75rem;
+        color: var(--ink-soft);
+    }
+
+    .PoolList {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .PoolOption {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.15rem 0;
+        font-size: 0.85rem;
+        border-top: 1px solid rgba(74, 59, 34, 0.15);
+    }
+
+    .PoolOption:first-child {
+        border-top: none;
+    }
+
+    .PoolMark {
+        flex: none;
+        width: 0.7rem;
+        height: 0.7rem;
+        box-sizing: border-box;
+        border: 1.5px solid var(--ink-soft);
+        border-radius: 3px;
+    }
+
+    .PoolMarkOn {
+        background: var(--ink-soft);
+    }
+
+}

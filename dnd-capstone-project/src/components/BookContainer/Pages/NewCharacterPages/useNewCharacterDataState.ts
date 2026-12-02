@@ -18,7 +18,7 @@ import type { BackgroundName } from "@/data/dnd5e_2014/backgrounds";
 import { makeDefaultBackgroundSelection, toggleChoicePick } from "./Background/backgroundHelpers";
 import type { RaceName } from "@/data/dnd5e_2014/races";
 import { applyRaceTraitChoice, applySubrace, makeDefaultRaceSelection } from "./Race/raceEditHelpers";
-import { toggleClassSpellPick } from "./Spells/spellHelpers";
+import { toggleClassSpellPick } from "../../../../character/helpers/spellHelpers";
 import { removeItem, setEquippedCount } from "./Equipment/equipmentEditHelpers";
 import { getCharacterProficiencies } from "@/character/helpers/proficiencyHelpers";
 import { selectStartingOption, toggleStartingItem } from "./choiceHelpers";

@@ -131,24 +131,6 @@
         outline-offset: 2px;
     }
 
-    /* Pips (exhaustion and death saves) */
-    .Pips {
-        display: flex;
-        gap: 0.25rem;
-    }
-
-    .Pip {
-        width: 0.7rem;
-        height: 0.7rem;
-        box-sizing: border-box;
-        border: 1.5px solid #6B6152;
-        border-radius: 50%;
-    }
-
-    .PipExhaustion { background: #BA7517; border-color: #BA7517; }
-    .PipSuccess    { background: #3B6D11; border-color: #3B6D11; }
-    .PipFailure    { background: #E24B4A; border-color: #E24B4A; }
-
     .DeathSaveRows {
         display: grid;
         grid-template-columns: auto auto;

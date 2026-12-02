@@ -38,6 +38,18 @@ export function calculateInitiative(
 }
 
 
+/** @returns 8 + proficiency bonus + the ability modifier. Used for spell, ki, and feature save DCs. */
+export function calculateSaveDC(proficiencyBonus: number, abilityMod: number): number {
+    return 8 + proficiencyBonus + abilityMod;
+}
+
+
+/** @returns proficiency bonus + the ability modifier. Used for spell attacks. */
+export function calculateSpellAttackBonus(proficiencyBonus: number, abilityMod: number): number {
+    return proficiencyBonus + abilityMod;
+}
+
+
 /**
  * Calculates the concentration bonus. A concentration check is a CON saving throw, so bonuses to CON saves already count.
  *

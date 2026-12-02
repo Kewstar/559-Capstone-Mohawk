@@ -31,7 +31,7 @@ export interface SpellSection {
  * 
  * @returns The progression. Undefined if the class has none.  
  */
-function getLevelSpellcasting(characterClass: CharacterClass): SpellcastingLevel | undefined {
+export function getLevelSpellcasting(characterClass: CharacterClass): SpellcastingLevel | undefined {
     return getClass(characterClass.name).classTable[characterClass.level - 1]?.spellcasting;
 }
 
@@ -100,7 +100,7 @@ function compareSpells(a: SpellDetails, b: SpellDetails) {
  * 
  * @returns The spells, sorted by level then name. 
  */
-function spellsInRange(spellRefs: SpellReference[], minLevel: number, maxLevel: number): SpellDetails[] {
+export function spellsInRange(spellRefs: SpellReference[], minLevel: number, maxLevel: number): SpellDetails[] {
     const spells: SpellDetails[] = [];
 
     for (const ref of spellRefs) {
@@ -170,7 +170,7 @@ function buildSpellGroup(
  * 
  * @returns Array of SpellDetails. Same order. 
  */
-function toSpells(indexes: string[]): SpellDetails[] {
+export function toSpells(indexes: string[]): SpellDetails[] {
     const spells: SpellDetails[] = [];
 
     for (const index of indexes) {
@@ -192,7 +192,7 @@ function toSpells(indexes: string[]): SpellDetails[] {
  * 
  * @returns mod + level (level/2 for half casters). Cannot prepare less than 1.  
  */
-function getPreparedLimit(characterClass: CharacterClass, abilityMod: number): number {
+export function getPreparedLimit(characterClass: CharacterClass, abilityMod: number): number {
     const divisor = PREPARED_LEVEL_DIVISOR[characterClass.name] ?? 1;
 
     return Math.max( 1, abilityMod + Math.floor(characterClass.level / divisor) );
@@ -206,7 +206,7 @@ function getPreparedLimit(characterClass: CharacterClass, abilityMod: number): n
  * 
  * @returns 6 at level 1, + 2 every level in wizard after that.  
  */
-function getSpellbookLimit(characterClass: CharacterClass): number {
+export function getSpellbookLimit(characterClass: CharacterClass): number {
     return SPELLBOOK_STARTING_SPELLS + SPELLBOOK_SPELLS_PER_LEVEL * (characterClass.level - 1);
 }
 
@@ -266,7 +266,7 @@ export function getSpellGroups(characterClass: CharacterClass, abilityMod: numbe
  * 
  * @returns The group if it is found, or undefined if unfound.  
  */
-function findGroup(groups: SpellGroup[], spellListKey: SpellListKey): SpellGroup | undefined {
+export function findGroup(groups: SpellGroup[], spellListKey: SpellListKey): SpellGroup | undefined {
     for (const group of groups) {
         if (group.key === spellListKey)
             return group

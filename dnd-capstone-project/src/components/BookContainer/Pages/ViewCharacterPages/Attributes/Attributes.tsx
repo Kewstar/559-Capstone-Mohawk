@@ -10,6 +10,7 @@ import { InfoTooltip } from "../components/InfoTooltip";
 import type { CharacterClass } from "@/components/BookContainer/types";
 import { getClass } from "@/data/dnd5e_2014/classes";
 import { sortBy } from "@/lib/sortHelpers";
+import { Pips } from '../components/Pips';
 
 
 //#region PLAY STATE PLACEHOLDERS
@@ -24,28 +25,6 @@ const PLACEHOLDER_DEATH_FAILURES = 0;
 const PLACEHOLDER_CONDITIONS: ConditionIndex[] = [];
 
 //#endregion PLAY STATE PLACEHOLDERS
-
-
-/**
- * Builds a row of pips. 
- * 
- * @param total How many pips to build. 
- * @param filled How many are filled, from the left. 
- * @param filledClass The class given to filled pips. 
- * 
- * @returns List of the pip `<span>` elements. 
- */
-function renderPips(total: number, filled: number, filledClass: string) {
-    const pips = [];
-
-    for (let i = 0; i < total; i++) {
-        pips.push(
-            <span key={i} className={`Pip ${i < filled ? filledClass : ""}`} />
-        )
-    }
-
-    return pips;
-}
 
 
 //#region LEFT PAGE 
@@ -153,7 +132,7 @@ function ExhaustionBubble() {
         <div className="SmallBubble Exhaustion" role="group" aria-label="Exhaustion">
             <span className="SmallBubbleTitle">Exhaustion</span>
             <span className="Pips" aria-hidden="true">
-                {renderPips(MAX_EXHAUSTION_LEVEL, level, "PipExhaustion")}
+            <Pips total={MAX_EXHAUSTION_LEVEL} filled={level} tone="exhaustion" />
             </span>
             
             {level === 0
@@ -176,14 +155,10 @@ function DeathSavesBubble() {
             <div className="DeathSaveRows">
 
                 <span>Successes</span>
-                <span className="Pips" aria-label={`${PLACEHOLDER_DEATH_SUCCESSES} of 3 successes`}>
-                    {renderPips(3, PLACEHOLDER_DEATH_SUCCESSES, "PipSuccess")}
-                </span>
+                <Pips total={3} filled={PLACEHOLDER_DEATH_SUCCESSES} tone="success" label={`${PLACEHOLDER_DEATH_SUCCESSES} of 3 successes`} />
                 
                 <span>Failures</span>
-                <span className="Pips" aria-label={`${PLACEHOLDER_DEATH_FAILURES} of 3 failures`}>
-                    {renderPips(3, PLACEHOLDER_DEATH_FAILURES, "PipFailure")}
-                </span>
+                <Pips total={3} filled={PLACEHOLDER_DEATH_FAILURES} tone="failure" label={`${PLACEHOLDER_DEATH_FAILURES} of 3 failures`} />
 
             </div>
         </div>

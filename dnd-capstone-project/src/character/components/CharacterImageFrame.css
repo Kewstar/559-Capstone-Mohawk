@@ -10,13 +10,12 @@
         overflow: hidden;
         background: rgba(255, 255, 255, 0.5);
         border: 2px dashed #B9A882;
-        border-radius: 12px;
+        border-radius: 12px;    
+        box-shadow: 0 0 0 4px #FFFFFF, 0 2px 5px rgba(0, 0, 0, 0.25);
     }
 
     :scope.CharacterImageFrameFilled {
-        border-style: solid;
-        border-color: #FFFFFF;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+        border: none;
     }
 
     /* Any shape of image fits inside the frame instead of stretching or cropping. */
