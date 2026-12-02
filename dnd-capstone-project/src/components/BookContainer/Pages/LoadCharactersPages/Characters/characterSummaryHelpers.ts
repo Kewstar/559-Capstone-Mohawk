@@ -81,3 +81,20 @@ export function describeSummaryDetails(summary: CharacterSummary): string {
 
     return parts.join(" | ");
 }
+
+
+/** How many sticker colours the summary cards cycle through. Must match the `data-sticker` rules in `Characters.css`. */
+export const SUMMARY_STICKER_COUNT = 9;
+
+
+/**
+ * Picks a sticker colour for a character from its id, so it keeps the same colour
+ * when other characters are added or deleted.
+ *
+ * @param characterId the character's id.
+ *
+ * @returns a colour index from 0 to {@link SUMMARY_STICKER_COUNT} - 1.
+ */
+export function getSummaryStickerIndex(characterId: number): number {
+    return characterId % SUMMARY_STICKER_COUNT;
+}

@@ -6,15 +6,25 @@
     }
 
     /* —— Sticker Colours —— */
-    /* Saved characters are finished, not choices, so they're cream instead of the lilac ChoiceBubble default */
-    .CharacterSummaryCard { --sticker-fill: var(--sticker-cream); }
+
+    /* Each card's colour comes from its character id (see getSummaryStickerIndex). */
+    .CharacterSummaryCard[data-sticker="0"] { --sticker-fill: var(--sticker-sky); }
+    .CharacterSummaryCard[data-sticker="1"] { --sticker-fill: var(--sticker-peach); }
+    .CharacterSummaryCard[data-sticker="2"] { --sticker-fill: var(--sticker-lime); }
+    .CharacterSummaryCard[data-sticker="3"] { --sticker-fill: var(--sticker-rose); }
+    .CharacterSummaryCard[data-sticker="4"] { --sticker-fill: var(--sticker-butter); }
+    .CharacterSummaryCard[data-sticker="5"] { --sticker-fill: var(--sticker-teal); }
+    .CharacterSummaryCard[data-sticker="6"] { --sticker-fill: var(--sticker-pink); }
+    .CharacterSummaryCard[data-sticker="7"] { --sticker-fill: var(--sticker-lilac); }
+    .CharacterSummaryCard[data-sticker="8"] { --sticker-fill: var(--sticker-mint); }
+    
     .StickerBtn           { --sticker-fill: var(--sticker-sky); }
 
 
     /* —— Character List —— */
     .CharacterList {
         width: 90%;
-        margin: 0 auto;
+        margin: 1.25rem auto 0;
         padding: 0;
         list-style: none;
 

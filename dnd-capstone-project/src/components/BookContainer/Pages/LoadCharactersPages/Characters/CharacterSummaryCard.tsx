@@ -1,7 +1,7 @@
 // CharacterSummaryCard.tsx
 import "./CharacterSummaryCard.css";
 // import { NAMELESS_CHARACTER } from "@/character/helpers/describeHelpers";
-import { describeSummaryDetails } from "./characterSummaryHelpers";
+import { describeSummaryDetails, getSummaryStickerIndex } from "./characterSummaryHelpers";
 import type { CharacterSummary } from "@shared/character/summaryTypes";
 import { Portrait } from "@/character/components/Portrait";
 import { getDisplayName } from "@/character/helpers/describeHelpers";
@@ -69,7 +69,11 @@ export function CharacterSummaryCard({
 
 
     return (
-        <article className="CharacterSummaryCard ChoiceBubble Stylized Sticker" aria-label={name}>
+        <article 
+            className="CharacterSummaryCard ChoiceBubble Stylized Sticker" 
+            data-sticker={getSummaryStickerIndex(chSummary.id)}
+            aria-label={name}
+        >
             <Portrait
                 name={name}
                 pictureUrl={chSummary.profile_picture_url}
