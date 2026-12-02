@@ -50,7 +50,7 @@ function BookContainer() {
     // const { singlePageFlag, setOrientation } = useBookOrientation();
     const { bookMode, setBookMode, pages, tabs } = useBookPages(singlePageFlag);
     const { activeTab, setActiveTab } = useBookNavigation(bookMode, tabs);
-    const { getPageForIndex } = useTabSplit(bookMode, tabs);
+    const { getPageForIndex } = useTabSplit(activeTab, tabs);
     // const handleFlip = useHandlePageFlip(tabs, activeTab, setActiveTab, setSplitByTabKey);
 
     /** Width of the flip book's parent: exactly one or two pages, so react-pageflip picks the same layout. */
@@ -127,7 +127,6 @@ function BookContainer() {
      */
     function syncBookToActiveTab(event: PageFlipStateEvent) {
         const targetPage = tabs.find(isActiveTab)?.pgIndex ?? 0;
-        console.log("syncBookToActiveTab", { landedOn: event.data.page, targetPage, activeTab });
         
 
         if (event.data.page !== targetPage)
