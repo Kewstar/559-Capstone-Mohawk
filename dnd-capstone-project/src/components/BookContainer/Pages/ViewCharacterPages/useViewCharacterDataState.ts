@@ -2,8 +2,10 @@
 import type { CharacterFullData } from "@shared/character/fullDataTypes";
 import type { ViewCharacterContextValue } from "./ViewCharacterContext";
 import { toLoadedCharacter, type LoadedCharacter } from "@/character/characterMapper";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useCharacterDerivedValues } from "@/character/useCharacterDerivedValues";
+import type { AbilityOverrides } from "@/character/helpers/checkHelpers";
+import type { AbilityKey } from "@/data/dnd5e_2014/abilities";
 
 
 /**
@@ -33,5 +35,40 @@ export function useViewCharacterDataState(characterFullData: CharacterFullData):
     
     const derived = useCharacterDerivedValues(character);
 
-    return { character, derived };
+    
+    const [abilityOverrides, setAbilityOverrides] = useState<AbilityOverrides>({});
+    const [hasInspiration, setHasInspiration] = useState(false);
+
+
+    /**
+     * Picks the ability for a skill, tool or vehicle row. Picking its default removes the override, so only real overrides are kept.
+     *
+     * @param rowIndex the row.
+     * @param ability the ability picked.
+     * @param defaultAbility the row's default ability.
+     */
+    function setAbilityOverride(rowIndex: string, ability: AbilityKey, defaultAbility: AbilityKey) {
+        
+        /**
+         * Builds the next overrides record.
+         *
+         * @param previous the current overrides.
+         *
+         * @returns a new record with the change applied.
+         */
+        function applyOverride(previous: AbilityOverrides): AbilityOverrides {
+            const next = { ...previous };
+
+            if (ability === defaultAbility)
+                delete next[rowIndex];
+            else
+                next[rowIndex] = ability;
+
+            return next;
+        }
+
+        setAbilityOverrides(applyOverride);
+    }
+
+    return { character, derived, abilityOverrides, setAbilityOverride, hasInspiration, setHasInspiration };
 }

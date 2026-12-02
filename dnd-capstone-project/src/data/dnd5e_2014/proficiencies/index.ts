@@ -6,7 +6,7 @@ import type { ProficiencyData } from "./types";
 export * from "./types";
 export { PROFICIENCY_INDEXES, PROFICIENCIES } from "./proficiencies";
 export type { ProficiencyIndex } from "./proficiencies";
-
+export { getTypicalCheckAbility } from "./typicalAbilities";
 
 /**
  * Type guard for proficiency indexes.

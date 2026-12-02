@@ -8,7 +8,7 @@ import { formatSigned } from "@/lib/formatHelpers";
 import { Portrait } from "@/character/components/Portrait";
 import { ShieldIcon } from "@/character/components/ShieldIcon";
 import { useViewCharacterData } from "./ViewCharacterContext";
-import { describeBackground, describeRace, getClassLabelParts, getDisplayName, type ClassLabel } from "@/character/helpers/describeHelpers";
+import { describeBackground, describeRace, describeSize, getClassLabelParts, getDisplayName, type ClassLabel } from "@/character/helpers/describeHelpers";
 import { NavScrollGroup } from "@/components/BookContainer/Navbar/NavScrollGroup";
 
 
@@ -82,6 +82,7 @@ function Identity() {
     const { character } = useViewCharacterData();
 
     const originLine = [
+        describeSize(character.race?.name ?? null),
         describeRace(character.race?.name ?? null, character.race?.subraceId ?? null),
         describeBackground(character.background?.name ?? null),
         character.alignment,

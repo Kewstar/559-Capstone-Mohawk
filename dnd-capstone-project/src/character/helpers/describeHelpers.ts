@@ -67,6 +67,21 @@ export function getDisplayName(name: string): string {
 
 
 /**
+ * Looks up a race's size.
+ *
+ * @param raceId the race, or null.
+ *
+ * @returns "Small" or "Medium", or null when there is no race or it isn't in /data.
+ */
+export function describeSize(raceId: string | null): string | null {
+    if ( (!raceId) || (!isRaceName(raceId)) )
+        return null;
+
+    return getRace(raceId).size;
+}
+
+
+/**
  * Names a race, using the subrace's name when one is chosen (e.g. "Hill Dwarf").
  *
  * @param raceId the race, or null.

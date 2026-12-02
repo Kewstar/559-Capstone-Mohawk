@@ -1,9 +1,9 @@
 // useCharacterDerivedValues.ts
 import { getASIBonuses, getASIBonusSources } from "@/character/helpers/ASIHelpers";
 import { calculateMaxHP } from "@/character/helpers/HPHelpers";
-import { getTotalLevel } from "@/character/helpers/classHelpers";
+import { getTotalLevel, hasClassFeature } from "@/character/helpers/classHelpers";
 import { getCharacterProficiencies } from "@/character/helpers/proficiencyHelpers";
-import { getRacialAbilityBonus, getRacialAbilityBonusSources, getRacialHpBonusPerLevel } from "@/character/helpers/raceHelpers";
+import { getKnownLanguages, getRacialAbilityBonus, getRacialAbilityBonusSources, getRacialHpBonusPerLevel } from "@/character/helpers/raceHelpers";
 import type { Abilities, AbilitiesWithCalcFields, AbilityBonus, CharacterData } from "@/components/BookContainer/types";
 import { ABILITY_KEYS, getAbilityModifier, type AbilityKey } from "@/data/dnd5e_2014/abilities";
 import { getProficiencyBonusFromLevel } from "@/data/dnd5e_2014/levels";
@@ -15,6 +15,12 @@ import { getEquippedItems, getFullInventory, type InventoryStack } from "./helpe
 import { calculateArmorClass, type ArmorClassResult } from "./helpers/armorClassHelpers";
 import { getStartingItems } from "./helpers/startingEquipmentHelpers";
 import { calculateConcentration, calculateInitiative, calculateSpeed, NO_ATTRIBUTE_BONUSES, type AttributeBonuses } from "./helpers/attributeHelpers";
+import { getTypicalCheckAbility, PROFICIENCY_LIST, type ProficiencyData, type ProficiencyType } from "@/data/dnd5e_2014/proficiencies";
+import { getProficiencyLevel, type CheckRow } from "./helpers/checkHelpers";
+import { SKILLS, type SkillDetails } from "@/data/dnd5e_2014/skills";
+import { findItem } from "@/data/dnd5e_2014/inventory/equipment";
+import { getLanguage } from "@/data/dnd5e_2014/languages";
+import { getRace } from "@/data/dnd5e_2014/races";
 
 
 
@@ -31,6 +37,33 @@ export interface CalculatedAttributes {
     /** Walking speed in feet, from the race. */
     speed: number;
 }
+
+
+
+/** Skill, tool and vehicle rows for the character's lists. */
+export interface CheckRows {
+    skills: CheckRow[];
+    tools: CheckRow[];
+    vehicles: CheckRow[];
+}
+
+/** Armor and weapon proficiencies, as display names. */
+export interface EquipmentProficiencies {
+    armor: string[];
+    /** Categories first. Individual weapons a held category already covers are left out. */
+    weapons: string[];
+}
+
+/** Expertise isn't stored yet. Replace with the character's saved picks once creation can choose them. */
+const NO_EXPERTISE: ReadonlySet<string> = new Set<string>();
+
+/** Proficiency types listed under Tools. */
+const TOOL_TYPES: ProficiencyType[] = [
+    "Artisan's Tools", 
+    "Musical Instruments", 
+    "Gaming Sets", 
+    "Other"
+];
 
 
 
@@ -88,6 +121,193 @@ export function useCharacterDerivedValues(characterData: CharacterData) {
         computeProficiencies, 
         [classes, race, background]
     );
+
+
+    /**
+     * Checks for Jack of All Trades (Bard 2), which adds half proficiency to unproficient ability checks.
+     *
+     * @returns true when the character has it.
+     */
+    function computeHasJackOfAllTrades(): boolean {
+        return hasClassFeature(classes, "jack-of-all-trades");
+    }
+    const hasJackOfAllTrades = useMemo(
+        computeHasJackOfAllTrades,
+        [classes]
+    );
+
+
+
+
+    /**
+     * Builds the skill, tool and vehicle rows: each with its default ability and proficiency level.
+     *
+     * @returns the rows for each list. Tools and vehicles only include ones the character is proficient with.
+     */
+    function computeCheckRows(): CheckRows {
+        
+        /**
+         * Builds a skill row.
+         *
+         * @param skillDetails the skill.
+         *
+         * @returns the row.
+         */
+        function toSkillRow(skillDetails: SkillDetails): CheckRow {
+            return {
+                index: skillDetails.index,
+                name: skillDetails.name,
+                defaultAbility: skillDetails.ability,
+                level: getProficiencyLevel(skillDetails.proficiencyIndex, proficiencies, NO_EXPERTISE, hasJackOfAllTrades),
+            };
+        }
+
+        /**
+         * Builds a tool or vehicle row. Listed ones are always proficient or better, so Jack of All Trades doesn't apply.
+         *
+         * @param data the proficiency.
+         *
+         * @returns the row.
+         */
+        function toProficiencyRow(data: ProficiencyData): CheckRow {
+            return {
+                index: data.index,
+                name: data.name,
+                defaultAbility: getTypicalCheckAbility(data.index),
+                level: getProficiencyLevel(data.index, proficiencies, NO_EXPERTISE, false),
+            };
+        }
+
+        const tools: CheckRow[] = [];
+        const vehicles: CheckRow[] = [];
+
+        for (const data of PROFICIENCY_LIST) {
+            if ( !proficiencies.has(data.index) )
+                continue;
+
+            if ( TOOL_TYPES.includes(data.type) )
+                tools.push( toProficiencyRow(data) );
+
+            else if ( data.type === "Vehicles" )
+                vehicles.push( toProficiencyRow(data) );
+        }
+
+        return { 
+            skills: SKILLS.map(toSkillRow), 
+            tools, 
+            vehicles 
+        };
+    }
+    const checkRows = useMemo(
+        computeCheckRows,
+        [proficiencies, hasJackOfAllTrades]
+    );
+
+
+
+    /**
+     * Lists armor and weapon proficiencies. When both simple and martial weapons are held they show as "All weapons",
+     * and individual weapons a held category already covers are left out.
+     *
+     * @returns the display names.
+     */
+    function computeEquipmentProficiencies(): EquipmentProficiencies {
+        const armor: string[] = [];
+        const weaponData: ProficiencyData[] = [];
+        const heldCategories = new Set<string>();
+
+        for (const data of PROFICIENCY_LIST) {
+            if ( !proficiencies.has(data.index) )
+                continue;
+
+            if (data.type === "Armor")
+                armor.push(data.name);
+
+            if (data.type === "Weapons") {
+                weaponData.push(data);
+
+                if (data.covers.kind === "category")
+                    heldCategories.add(data.covers.index);
+            }
+        }
+
+        /**
+         * Checks whether a held category already covers a category name.
+         *
+         * @param category the category.
+         *
+         * @returns true when the character holds it.
+         */
+        function isHeldCategory(category: string): boolean {
+            return heldCategories.has(category);
+        }
+
+        const hasAllWeapons = heldCategories.has("simple-weapons") && heldCategories.has("martial-weapons");
+        const weapons: string[] = hasAllWeapons ? ["All Weapons"] : [];
+
+        for (const data of weaponData) {
+            if (data.covers.kind === "category") {
+                if (!hasAllWeapons)
+                    weapons.unshift(data.name);
+
+                continue;
+            }
+
+            const item = findItem(data.covers.index);
+
+            if ( (!item) || (!item.categories.some(isHeldCategory)) )
+                weapons.push(data.name);
+        }
+
+        return { armor, weapons };
+    }
+    const equipmentProficiencies = useMemo(
+        computeEquipmentProficiencies,
+        [proficiencies]
+    );
+
+
+    /**
+     * Lists the languages the character knows.
+     *
+     * @remarks From the race only for now; background language picks are added here once backgrounds store them.
+     *
+     * @returns the language names.
+     */
+    function computeKnownLanguages(): string[] {
+        if (race === null)
+            return [];
+
+        const names: string[] = [];
+
+        for ( const index of getKnownLanguages(race) )
+            names.push( getLanguage(index).name );
+
+        return names;
+    }
+    const knownLanguages = useMemo(
+        computeKnownLanguages,
+        [race]
+    );
+
+
+    /**
+     * Looks up the character's darkvision range.
+     *
+     * @returns the range in feet, or 0 for none.
+     */
+    function computeDarkvision(): number {
+        if (race)
+            return getRace(race.name).darkvision 
+        else 
+            return 0;
+    }
+    const darkvision = useMemo(
+        computeDarkvision,
+        [race]
+    );
+
+
 
 
     
@@ -461,6 +681,11 @@ export function useCharacterDerivedValues(characterData: CharacterData) {
         abilitiesWithCalculatedFields,
         savingThrows,
         abilityBonusSources,
+        hasJackOfAllTrades,
+        checkRows,
+        equipmentProficiencies,
+        knownLanguages,
+        darkvision,
         hpBonusPerLevel,
         maxHp,
         calculatedAttributes,

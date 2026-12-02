@@ -153,3 +153,29 @@ function toLevelFeatures(pair: [number, FeatureView[]]): LevelFeatures {
 }
 
 //#endregion
+
+
+/**
+ * Checks whether any of the character's classes has reached a feature.
+ *
+ * @param classes The character's class entries.
+ * @param featureId The feature, ex. "jack-of-all-trades".
+ *
+ * @returns True when a class (or subclass) has the feature at its current level. 
+ *          False if not.
+ */
+export function hasClassFeature(classes: CharacterClass[], featureId: string): boolean {
+    for (const characterClass of classes) {
+        const feature = getClass(characterClass.name).features[featureId];
+
+        if ( (!feature) || (feature.level > characterClass.level) )
+            continue;
+
+        if ( (feature.subclassId) && (feature.subclassId !== characterClass.subclassId) )
+            continue;
+
+        return true;
+    }
+
+    return false;
+}

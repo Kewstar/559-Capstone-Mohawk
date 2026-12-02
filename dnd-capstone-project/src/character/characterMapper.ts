@@ -23,6 +23,8 @@ export type LoadedCharacter = CharacterData & {
     hpUseAverage: boolean;
     profilePictureUrl: string | null;
     updatedAt: string;
+    /** Hit dice spent per class, keyed by class name. */
+    hitDiceUsed: Record<string, number>;
 };
 
 
@@ -68,6 +70,24 @@ function toAbilities(rows: AbilityScorePayload[]): Record<AbilityKey, Abilities>
 
 
 //#region CLASSES 
+
+
+/**
+ * Collects how many hit dice each class has spent.
+ *
+ * @param rows the `character_classes` rows.
+ *
+ * @returns spent hit dice keyed by class name.
+ */
+function toHitDiceUsed(rows: ClassFullData[]): Record<string, number> {
+    const used: Record<string, number> = {};
+
+    for (const row of rows)
+        used[row.class_id] = row.hit_dice_used;
+
+    return used;
+}
+
 
 /**
  * Rebuilds a class' proficiency picks: 
@@ -372,6 +392,7 @@ export function toLoadedCharacter(data: CharacterFullData): LoadedCharacter {
         id: data.id,
         status: data.status,
         currentHp: data.current_hp,
+        hitDiceUsed: toHitDiceUsed(data.character_classes),
         hpUseAverage: data.hp_use_average,
         profilePictureUrl: data.profile_picture_url,
         updatedAt: data.updated_at,
