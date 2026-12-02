@@ -8,10 +8,11 @@ import { CoinPurse } from "../../NewCharacterPages/Equipment/CoinPurse";
 import { ItemBody } from "../../NewCharacterPages/Equipment/ItemBody";
 import {
     getEquippedItems, groupInventoryByType, isSingleEquip,
-    type EquippedItem, type InventoryGroup,
+    type EquippedItem, type InventoryGroup, searchInventory
 } from "@/character/helpers/equipmentHelpers";
 import type { ItemDetails } from "@/data/dnd5e_2014/inventory/equipment";
 import type { InventoryStack } from "@/character/helpers/equipmentHelpers";
+import { isSearching } from "@/lib/searchHelpers";
 
 
 
@@ -197,15 +198,26 @@ export function InventoryBlockLeft() {
 
 /**
  * Right page for `Inventory.tsx`.
- * Contains the toolbar, then every item grouped by kind.
+ * Contains every item grouped by kind. While searching, only matching items and their kinds are shown.
+ * The section's toolbar sits above this page.
  */
 export function InventoryBlockRight() {
-    const { derived } = useViewCharacterData();
-    const groups = groupInventoryByType(derived.fullInventory, false);
+    const { derived, listControls } = useViewCharacterData();
+    const query = listControls.inventory.query;
+    const searching = isSearching(query);
+    const matches = searchInventory(derived.fullInventory, query);
+    // While searching, kinds with no matches are hidden; otherwise every kind is shown.
+    const groups = groupInventoryByType(matches, searching);
+
+    if (derived.fullInventory.length === 0)
+        return null;
 
     return (
         <NoFlip className="InventoryColumn">
-            {groups.map(renderInventoryGroup)}
+            {(searching) && (matches.length === 0)
+                ? <p className="InventoryEmpty">No items match “{query.trim()}”.</p>
+                : groups.map(renderInventoryGroup)
+            }
         </NoFlip>
     );
 }

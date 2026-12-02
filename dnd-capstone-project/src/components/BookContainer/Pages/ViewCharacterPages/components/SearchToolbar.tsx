@@ -1,6 +1,11 @@
 // SearchToolbar.tsx
+import type { ChangeEvent } from "react";
+import type { ListKey } from "../listControls";
+import { useViewCharacterData } from "../ViewCharacterContext";
 import "./SearchToolbar.css";
 
+
+//#region SVG 
 
 /** Magnifying glass for the search box. */
 function SearchIcon() {
@@ -30,8 +35,13 @@ function SortIcon() {
     );
 }
 
+//#endregion SVG
+
+
 
 interface SearchToolbarProps {
+    /** Which list this toolbar controls. */
+    listKey: ListKey;
     /** Placeholder and accessible name for the search box, e.g. "Search spells". */
     searchLabel: string;
 }
@@ -40,14 +50,32 @@ interface SearchToolbarProps {
 /**
  * Search, filter and sort in one row. Search takes the spare width.
  *
- * @remarks Markup only for now. Nothing is connected yet.
+ * @remarks Search is connected; filter and sort are markup only for now.
  */
-export function SearchToolbar({ searchLabel }: SearchToolbarProps) {
+export function SearchToolbar({ listKey, searchLabel }: SearchToolbarProps) {
+    const { listControls, setListQuery } = useViewCharacterData();
+
+    /**
+     * Saves what's typed as this list's search.
+     *
+     * @param event the search box's change event.
+     */
+    function handleSearchChange(event: ChangeEvent<HTMLInputElement>) {
+        setListQuery(listKey, event.target.value);
+    }
+
     return (
         <div className="SearchToolbar" role="search">
             <label className="ToolbarSearch">
                 <SearchIcon />
-                <input type="search" className="ToolbarSearchInput" placeholder={searchLabel} aria-label={searchLabel} />
+                <input
+                    type="search"
+                    className="ToolbarSearchInput"
+                    placeholder={searchLabel}
+                    aria-label={searchLabel}
+                    value={listControls[listKey].query}
+                    onChange={handleSearchChange}
+                />
             </label>
             <button type="button" className="ToolbarButton" aria-label="Filter"><FilterIcon /></button>
             <button type="button" className="ToolbarButton" aria-label="Sort"><SortIcon /></button>

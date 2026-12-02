@@ -8,6 +8,7 @@ import type { LoadedCharacter } from "@/character/characterMapper";
 import type { CharacterDerivedValues } from "@/character/useCharacterDerivedValues";
 import type { AbilityOverrides } from "@/character/helpers/checkHelpers";
 import type { AbilityKey } from "@/data/dnd5e_2014/abilities";
+import type { ListControlsByKey, ListKey } from "./listControls";
 
 
 /** What every view page can read. Only provided once a character is loaded. */
@@ -16,13 +17,20 @@ export interface ViewCharacterContextValue {
     character: LoadedCharacter;
     /** Values calculated from the character: ability values and modifiers, AC, max HP, and more. */
     derived: CharacterDerivedValues;
+    
     /** Abilities picked for skill, tool and vehicle rows this visit. Not saved yet. */
     abilityOverrides: AbilityOverrides;
     /** Picks a row's ability. Picking its default removes the override. */
     setAbilityOverride: (rowIndex: string, ability: AbilityKey, defaultAbility: AbilityKey) => void;
+    
     /** Whether the character has inspiration. Not saved yet. */
     hasInspiration: boolean;
     setHasInspiration: Dispatch<SetStateAction<boolean>>;
+    
+    /** Each list's search, sort and filter choices. Reset when a different character is viewed. */
+    listControls: ListControlsByKey;
+    /** Changes one list's search text. */
+    setListQuery: (listKey: ListKey, query: string) => void;
 }
 
 
@@ -91,7 +99,7 @@ export function ViewCharacterProvider({ character, children }: ViewCharacterProv
         return <NoCharacterSelected />;
 
     return (
-        <LoadedCharacterProvider character={character}>
+        <LoadedCharacterProvider key={character.id} character={character}>
             {children}
         </LoadedCharacterProvider>
     );
