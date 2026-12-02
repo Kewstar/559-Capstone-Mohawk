@@ -11,7 +11,7 @@ import { useBookDimensions } from './hooks/useBookDimensions';
 import { useTabSplit } from './Navbar/hooks/useTabSplit';
 import { BookModeContextProvider } from './BookModeContextProvider';
 
-import type {  /* PageFlipStateEvent, PageFlipInitEvent, OrientationChangeEvent, */ NavigationSection } from './types';
+import type { PageFlipStateEvent, /* PageFlipInitEvent, OrientationChangeEvent, */ NavigationSection } from './types';
 import { NavBar } from './Navbar/NavBar';
 import type { NavButton, NavigatableBookModes, PageConfig } from './Navbar/types';
 import { NAVIGATION_CONFIG } from './Navbar/NavBarConfig';
@@ -50,7 +50,7 @@ function BookContainer() {
     // const { singlePageFlag, setOrientation } = useBookOrientation();
     const { bookMode, setBookMode, pages, tabs } = useBookPages(singlePageFlag);
     const { activeTab, setActiveTab } = useBookNavigation(bookMode, tabs);
-    const { getPageForIndex, setSplitByTabKey } = useTabSplit(bookMode, tabs);
+    const { getPageForIndex } = useTabSplit(bookMode, tabs);
     // const handleFlip = useHandlePageFlip(tabs, activeTab, setActiveTab, setSplitByTabKey);
 
     /** Width of the flip book's parent: exactly one or two pages, so react-pageflip picks the same layout. */
@@ -111,11 +111,28 @@ function BookContainer() {
             // console.log("onclick", tabKey);
             setActiveTab(tab.key);
             bookRef.current?.pageFlip().flip(tab.pgIndex, "bottom");
-            setSplitByTabKey(tab.key);
         },
         isActive: tab.key === activeTab,
         page: getPageForIndex(i)
     }));
+
+
+    /**
+     * Puts the book back on the active tab's page if react-pageflip landed somewhere else,
+     * e.g. after rebuilding its pages. The active tab is the source of truth, so the book follows it.
+     *
+     * @remarks Safe to run twice (Strict Mode): turning to the page it's already on does nothing.
+     *
+     * @param event react-pageflip's init or update event, with the page it's on.
+     */
+    function syncBookToActiveTab(event: PageFlipStateEvent) {
+        const targetPage = tabs.find(isActiveTab)?.pgIndex ?? 0;
+        console.log("syncBookToActiveTab", { landedOn: event.data.page, targetPage, activeTab });
+        
+
+        if (event.data.page !== targetPage)
+            bookRef.current?.pageFlip().turnToPage(targetPage);
+    }
 
 
     return (
@@ -147,8 +164,8 @@ function BookContainer() {
                             shadowOpacity={0.15}
                             useMouseEvents={false}
                             
-                            // onInit={(e: PageFlipStateEvent) => setOrientation(e.data.mode)}
-                            // onUpdate={(e: PageFlipStateEvent) => setOrientation(e.data.mode)}
+                            onInit={syncBookToActiveTab}
+                            onUpdate={syncBookToActiveTab}
                             // onChangeOrientation={(e: OrientationChangeEvent) => setOrientation(e.data)}
                             // onFlip={handleFlip}
                         >

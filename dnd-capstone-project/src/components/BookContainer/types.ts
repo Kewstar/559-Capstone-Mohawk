@@ -25,13 +25,13 @@ export type PageProps = {
 // export type OrientationType = 'landscape' | 'portrait';
 
 
-// export interface PageFlipStateEvent {
-//     data: {
-//         page: number;
-//         mode: 'portrait' | 'landscape';
-//     }
-//     object: unknown;
-// }
+export interface PageFlipStateEvent {
+    data: {
+        page: number;
+        mode: 'portrait' | 'landscape';
+    }
+    object: unknown;
+}
 
 // export interface PageFlipInitEvent {
 //     data: PageFlipStateEvent ;
