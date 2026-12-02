@@ -8,7 +8,6 @@ import { ABILITY_LABELS } from "@/data/dnd5e_2014/abilities";
 import { formatOrdinal, formatSigned } from "@/lib/formatHelpers";
 import { getPreparePool, getSpellbookGroups, getSpellcastingStats } from "@/character/helpers/spellbookHelpers";
 import type { PrepareOption, PreparePool, SpellbookEntry, SpellcastingStats, SpellLevelGroup, SpellSource, } from "@/character/helpers/spellbookHelpers";
-import { SearchToolbar } from "../components/SearchToolbar";
 import { Pips } from "../components/Pips";
 
 
@@ -225,7 +224,6 @@ function CastingOverview() {
 
     return (
         <>
-            <SearchToolbar searchLabel="Search spells..." />
             {stats.map(renderStatsBubble)}
         </>
     )

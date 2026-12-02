@@ -8,8 +8,9 @@ import { GM_TOOLS_SECTIONS } from "./GMToolsPages/GmToolsPages";
 
 import { Page } from "./Page";
 import type { PageSection, NavigationSection } from "../types";
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { VIEW_CHARACTER_SECTIONS } from "./ViewCharacterPages/ViewCharacterPages";
+import { NoFlip } from "./hooks/NoFlip";
 
 
 
@@ -101,6 +102,23 @@ function pagesAndTabsBuilder(
 
 
 
+/**
+ * Wraps a section's toolbar so it lines up with the page columns, and so the flip book doesn't
+ * treat typing or clicking in it as a page turn.
+ *
+ * @param toolbar the section's toolbar.
+ *
+ * @returns the wrapped toolbar.
+ */
+function renderSectionToolbar(toolbar: ReactNode) {
+    return  <NoFlip className="SectionToolbar">
+                {toolbar}
+            </NoFlip>;
+}
+
+
+
+
 
 /**
  * When {@link singlePageFlag} is `true`, constructs the two block objects. 
@@ -120,9 +138,17 @@ function handleSinglePage(
             key={pageSectionSingle.key} 
             className={`stacked ${pageSectionSingle.key}`}
         >
+            {/* Header, optional. */}
             {pageSectionSingle.header &&
                 <div className="SectionHeader">{pageSectionSingle.header("stacked")}</div>
             }
+
+            {/* Toolbar, optional. */}
+            {pageSectionSingle.toolbar && 
+                renderSectionToolbar(pageSectionSingle.toolbar)
+            }
+            
+            {/* both Page blocks, stacked */}
             {pageSectionSingle.blocks.map((block, i) => (
                 <div className="StackedBlock" key={i}>{block}</div>
             ))}
@@ -156,7 +182,15 @@ function handleTwoPages(
                 key={`${pageSectionDouble.key}_${i}`}
                 className={`${pageSectionDouble.key} ${side}`}
             >
+                {/* Header, optional. Spread across both Page blocks. */}
                 {pageSectionDouble.header?.(headerPart)}
+
+                {/* Toolbar, optional. Rendered only on right Page block. */}
+                {(i === 1) && pageSectionDouble.toolbar && 
+                    renderSectionToolbar(pageSectionDouble.toolbar)
+                }
+
+                {/* The Page block. */}
                 {block}
             </Page>
         );

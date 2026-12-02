@@ -12,8 +12,6 @@
     }
 
     /* Two pages vs single page */
-    .StackedOnly                 { display: none; }
-    :scope.stacked .StackedOnly  { display: block; }
     :scope.stacked .TwoPageOnly  { display: none; }
 
 

@@ -3,7 +3,6 @@ import "./Inventory.css";
 import { NoFlip } from "../../hooks/NoFlip";
 import { useViewCharacterData } from "../ViewCharacterContext";
 import { ListBubble } from "../components/ListBubble";
-import { SearchToolbar } from "../components/SearchToolbar";
 import { ArmorClassShield } from "../../NewCharacterPages/Equipment/ArmorClassShield";
 import { CoinPurse } from "../../NewCharacterPages/Equipment/CoinPurse";
 import { ItemBody } from "../../NewCharacterPages/Equipment/ItemBody";
@@ -14,8 +13,6 @@ import {
 import type { ItemDetails } from "@/data/dnd5e_2014/inventory/equipment";
 import type { InventoryStack } from "@/character/helpers/equipmentHelpers";
 
-
-const SEARCH_LABEL = "Search items";
 
 
 //#region ITEM CARDS
@@ -187,10 +184,6 @@ export function InventoryBlockLeft() {
 
     return (
         <NoFlip className="InventoryColumn">
-            <div className="StackedOnly">
-                <SearchToolbar searchLabel={SEARCH_LABEL} />
-            </div>
-
             <ArmorClassShield armorClass={derived.calculatedAttributes.armorClass} className="InventoryArmorClass" />
             <CoinPurse coins={derived.coinPurse} />
 
@@ -212,10 +205,6 @@ export function InventoryBlockRight() {
 
     return (
         <NoFlip className="InventoryColumn">
-            <div className="TwoPageOnly">
-                <SearchToolbar searchLabel={SEARCH_LABEL} />
-            </div>
-
             {groups.map(renderInventoryGroup)}
         </NoFlip>
     );

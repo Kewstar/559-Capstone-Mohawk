@@ -11,11 +11,6 @@
         font-family: "Georgia", "Garamond", serif;
     }
 
-    /* Two pages vs single page */
-    .StackedOnly                 { display: none; }
-    :scope.stacked .StackedOnly  { display: block; }
-    :scope.stacked .TwoPageOnly  { display: none; }
-
 
     /* —— Sticker colours —— */
     .OriginBackground    { --sticker-fill: var(--sticker-butter); }

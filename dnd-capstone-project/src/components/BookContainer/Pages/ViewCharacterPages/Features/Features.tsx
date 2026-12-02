@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import { NoFlip } from "../../hooks/NoFlip";
 import { useViewCharacterData } from "../ViewCharacterContext";
 import { ChipList, ListBubble } from "../components/ListBubble";
-import { SearchToolbar } from "../components/SearchToolbar";
 import { Pips } from "../components/Pips";
 import { renderParagraph } from "../../HTMLRenderHelpers";
 import { getBackground } from "@/data/dnd5e_2014/backgrounds";
@@ -18,8 +17,6 @@ import {
 } from "@/character/helpers/featureHelpers";
 import type { CharacterClass, RacialBonusLine, TraitView } from "@/components/BookContainer/types";
 
-
-const SEARCH_LABEL = "Search features";
 
 /** Above this many uses, a count is shown instead of pips (e.g. ki points). */
 const MAX_USE_PIPS = 6;
@@ -320,10 +317,6 @@ export function FeaturesBlockLeft() {
 
     return (
         <NoFlip className="FeaturesColumn">
-            <div className="StackedOnly">
-                <SearchToolbar searchLabel={SEARCH_LABEL} />
-            </div>
-
             <BackgroundBubble />
             <RaceBubble />
             {character.classes.map(renderClassBubble)}
@@ -339,10 +332,6 @@ export function FeaturesBlockLeft() {
 export function FeaturesBlockRight() {
     return (
         <NoFlip className="FeaturesColumn">
-            <div className="TwoPageOnly">
-                <SearchToolbar searchLabel={SEARCH_LABEL} />
-            </div>
-
             <RacialTraitsBubble />
             <FeatureLevels />
         </NoFlip>

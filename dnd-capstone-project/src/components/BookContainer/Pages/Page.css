@@ -308,6 +308,13 @@
 
 
     /* —— Shared Layout Section —— */
+    
+    /* A section's toolbar: same width as the page columns, with the columns' gap below it. */
+    .SectionToolbar {
+        width: 93%;
+        margin: 0 auto 0.6rem;
+    }
+
     .PageBlockRight {
         width: 100%;
         margin-top: 5%;

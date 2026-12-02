@@ -68,6 +68,13 @@ export type PageSection = {
      *  - In single-page mode, the stacked part goes above both blocks.
      */
     header?: (part: HeaderPart) => React.ReactNode;
+    /**
+     * Optional toolbar (search/filter/sort) for the section's lists:
+     *  - In two-page mode, it goes at the top of the right page, under the header.
+     *  - In single-page mode, it goes under the header, above both blocks.
+     * Rendered once, so it never exists twice in the page.
+     */
+    toolbar?: React.ReactNode;
 };
 
 
