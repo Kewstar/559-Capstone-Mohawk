@@ -2,6 +2,7 @@
 import type { InventoryItem } from "@/components/BookContainer/types";
 import { findItem, type ItemDetails } from "@/data/dnd5e_2014/inventory/equipment";
 import { replaceAt } from "@/lib/arrayHelpers";
+import { sortBy } from "@/lib/sortHelpers";
 
 
 /** Which equipped limit an item falls under. Body armor and shields allow one each; everything else is free. */
@@ -56,12 +57,12 @@ export function mergeInventoryItems(...lists: InventoryItem[][]): InventoryItem[
     const totals = new Map<string, number>();
 
     for (const list of lists) {
-        for (const entry of list) {
+        for (const item of list) {
 
-            const previousTotal = totals.get(entry.itemIndex) ?? 0;
-            const newTotal = previousTotal + entry.quantity;
+            const previousTotal = totals.get(item.itemIndex) ?? 0;
+            const newTotal = previousTotal + item.quantity;
 
-            totals.set(entry.itemIndex, newTotal);
+            totals.set(item.itemIndex, newTotal);
         }
     }
 
@@ -186,4 +187,93 @@ export function findItemPosition(inventory: InventoryItem[], itemIndex: string):
     }
 
     return -1;
+}
+
+
+
+/**
+ * Checks whether an item is equipped one at a time (a checkbox) rather than as a count.
+ *
+ * @param stack the stack.
+ * @param itemDetails the stack's item.
+ *
+ * @returns true for armor and shields, and for any stack of one.
+ */
+export function isSingleEquip(stack: InventoryStack, itemDetails: ItemDetails): boolean {
+    return (getEquipSlot(itemDetails) !== "other") || (stack.quantity === 1);
+}
+
+
+/** The kinds of item, in the order the inventory lists them. */
+export const ITEM_TYPE_GROUPS: { type: ItemDetails["type"]; label: string }[] = [
+    { type: "weapon",     label: "Weapons" },
+    { type: "armor",      label: "Armor" },
+    { type: "ammunition", label: "Ammunition" },
+    { type: "tool",       label: "Tools" },
+    { type: "pack",       label: "Packs" },
+    { type: "gear",       label: "Adventuring Gear" },
+];
+
+
+/** The inventory items of one kind. */
+export interface InventoryGroup {
+    type: ItemDetails["type"];
+    label: string;
+    /** Each stack with its item details, sorted by name. */
+    items: EquippedItem[];
+    /** Optional boolean that determines if empty groups should be skipped or not. */
+    skipEmpty?: boolean;
+}
+
+
+/**
+ * Gets an item's name, for sorting.
+ *
+ * @param equippedItem the stack and its item.
+ *
+ * @returns the item's name.
+ */
+function getEquippedItemName(equippedItem: EquippedItem): string {
+    return equippedItem.itemDetails.name;
+}
+
+
+/**
+ * Groups the inventory by kind of item: weapons, armor, ammunition, tools, packs, then gear.
+ *
+ * @param stacks The full inventory.
+ * @param skipEmpty Optional boolean that determines if empty groups should be skipped or not. 
+ *                  Default value of true, to skip empty groups.  
+ *
+ * @returns the groups that have items, each sorted by name. Unknown items are skipped.
+ */
+export function groupInventoryByType(
+    stacks: InventoryStack[], 
+    skipEmpty = true
+): InventoryGroup[] {
+    const byType = new Map<ItemDetails["type"], EquippedItem[]>();
+
+    for (const stack of stacks) {
+        const itemDetails = findItem(stack.itemIndex);
+
+        if (!itemDetails)
+            continue;
+
+        const items = byType.get(itemDetails.type) ?? [];
+        items.push({ inventoryStack: stack, itemDetails });
+        byType.set(itemDetails.type, items);
+    }
+
+    const groups: InventoryGroup[] = [];
+
+    for (const group of ITEM_TYPE_GROUPS) {
+        const items = byType.get(group.type) ?? [];
+
+        if ( (skipEmpty) && (items.length === 0) )
+            continue;
+
+        groups.push({ ...group, items: sortBy(items, getEquippedItemName) });
+    }
+
+    return groups;
 }

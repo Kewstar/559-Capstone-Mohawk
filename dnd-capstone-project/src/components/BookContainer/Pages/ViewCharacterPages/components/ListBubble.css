@@ -92,6 +92,7 @@
     .TextList {
         margin: 0;
         padding-left: 1.1rem;
+        list-style: disc outside;
         font-size: 0.85rem;
         line-height: 1.4;
         text-align: left;

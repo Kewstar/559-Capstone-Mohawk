@@ -18,12 +18,14 @@ function renderWarning(warning: string) {
 
 type ArmorClassShieldProps = {
     armorClass: ArmorClassResult;
+    /** Extra class, so a page can lay the shield out differently. */
+    className?: string;
 };
 
 /** The character's armor class on a shield, with where it comes from and any warnings. */
-export function ArmorClassShield({ armorClass }: ArmorClassShieldProps) {
+export function ArmorClassShield({ armorClass, className }: ArmorClassShieldProps) {
     return (
-        <div className="ArmorClassShield">
+        <div className={className ? `ArmorClassShield ${className}` : "ArmorClassShield"}>
             <ShieldIcon total={armorClass.total} className="ShieldSvg" />
 
             <p className="ArmorClassSource">{armorClass.source}</p>

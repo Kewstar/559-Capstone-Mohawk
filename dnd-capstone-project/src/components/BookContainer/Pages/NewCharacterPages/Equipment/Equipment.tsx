@@ -10,7 +10,7 @@ import { ItemBody } from "./ItemBody";
 import { CoinPurse } from "./CoinPurse";
 import { StartingWealthChoice } from "./StartingWealthChoice";
 import { ArmorClassShield } from "./ArmorClassShield";
-import { getEquipSlot, type InventoryStack } from '@/character/helpers/equipmentHelpers';
+import { isSingleEquip, type InventoryStack } from '@/character/helpers/equipmentHelpers';
 import { getSelectedOption, getStartingChoices, isOptionAvailable, type StartingChoiceRef } from '@/character/helpers/startingEquipmentHelpers';
 
 
@@ -163,7 +163,7 @@ function InventoryRow({ stack }: InventoryRowProps) {
     if (!itemDetails) 
         return null;
 
-    const isSingle = getEquipSlot(itemDetails) !== "other" || stack.quantity === 1;
+    const isSingle: boolean = isSingleEquip(stack, itemDetails);
 
     function handleToggle() {
         setItemEquipped(stack.itemIndex, stack.equipped > 0 ? 0 : 1);
