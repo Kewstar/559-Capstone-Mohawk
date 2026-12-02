@@ -21,7 +21,8 @@ export function ShieldIcon({ total, className }: ShieldIconProps) {
     const classes = className ? `ShieldIcon ${className}` : "ShieldIcon";
 
     return (
-        <svg className={classes} viewBox="0 0 100 120" role="img" aria-label={`Armor class ${total}`}>
+        <svg className={classes} viewBox="-6 -6 112 132" role="img" aria-label={`Armor class ${total}`}>
+            <path className="ShieldSticker" d={SHIELD_PATH} />
             <path className="ShieldBody" d={SHIELD_PATH} />
             <path className="ShieldRim" d={SHIELD_PATH} transform="translate(50 60) scale(0.86) translate(-50 -60)" />
             <text className="ShieldLabel" x="50" y="34">AC</text>

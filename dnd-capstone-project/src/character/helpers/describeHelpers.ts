@@ -17,6 +17,40 @@ export interface ClassLabel {
 }
 
 
+/** One class's label, split for display in a cell. */
+export interface ClassLabelParts {
+    /** The class and its level, e.g. "Fighter 3". */
+    title: string;
+    /** The subclass name, or null when none is chosen. */
+    subclass: string | null;
+}
+
+
+
+/**
+ * Splits one class's label into its class-and-level line and its subclass.
+ *
+ * @param classLabel the class.
+ *
+ * @returns the two parts. The title falls back to the raw id if the class isn't in /data.
+ */
+export function getClassLabelParts(classLabel: ClassLabel): ClassLabelParts {
+    if (!isClassName(classLabel.classId))
+        return { title: `${classLabel.classId} ${classLabel.level}`, subclass: null };
+
+    const classDetails = getClass(classLabel.classId);
+    const title = `${classDetails.label} ${classLabel.level}`;
+
+    for (const subclass of classDetails.subclasses) {
+        if (subclass.id === classLabel.subclassId)
+            return { title, subclass: subclass.name };
+    }
+
+    return { title, subclass: null };
+}
+
+
+
 /**
  * Picks the name to show for a character.
  *

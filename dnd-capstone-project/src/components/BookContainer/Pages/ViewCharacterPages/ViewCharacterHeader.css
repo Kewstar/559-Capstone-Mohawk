@@ -3,10 +3,14 @@
 
     :scope {
         /* Both two-page halves share this height, so the content below lines up across the spine. */
-        --header-half-height: 10.5rem;
+        --header-half-height: 11rem;
         /* Height of the AC / Init / Speed row. Every item in it sizes from this. */
         --stat-row-height: 3.75rem;
-        --portrait-size: 4.25rem;
+        --portrait-size: 4rem;
+        /* Width of the single-page left column (HP, stat row, proficiency table). */
+        --side-column-width: 10rem;
+        /* Width of the fade on a cut-off end of the class row. */
+        --overflow-fade: 28px;
 
         --bubble-bg: var(--sticker-cream);
         --bubble-border: 2px solid #FFFFFF;
@@ -17,63 +21,79 @@
         container-type: inline-size;
         color: var(--ink);
         width: 95%;
-        margin: 0 auto 0.75rem; 
+        margin: 0 auto 0.75rem;
         text-align: left;
+        font-family: "Georgia", "Garamond", serif;
+    }
+    
+    /* Numbers use Signika; everything else inherits Georgia from :scope. */
+    .HpMeterValue,
+    .HpField,
+    .StatValue,
+    .ShieldNumber,
+    .AbilityMod,
+    .AbilityScore,
+    .TableCell,
+    .TooltipBonus {
+        font-family: "Signika Variable", "Signika", "Georgia", "Garamond";
+    }
+
+    /* Children of number elements that are actually words go back to Georgia. */
+    .StatUnit,
+    .HpField::placeholder {
+        font-family: "Georgia", "Garamond", serif;
     }
 
 
     /* ---------- Layouts ---------- */
 
+    /* Two-page, left: name block stretches, bottom stat row stays fixed. */
     :scope.HeaderLeft {
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr);
-        grid-template-rows: 1fr auto;
-        align-items: center;
-        column-gap: 0.75rem;
-        row-gap: 0.6rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
         min-height: var(--header-half-height);
     }
 
     :scope.HeaderLeft .HeaderIdentity {
-        align-self: stretch;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
+        flex: 1;
     }
 
-    .HeaderStatRowFull {
-        grid-column: 1 / -1;
+    :scope.HeaderLeft .HitPoints {
+        flex: 1;
+        min-width: 0;
     }
 
+    /* Two-page, right: the proficiency pair stays fixed, the abilities stretch. */
     :scope.HeaderRight {
         display: flex;
         flex-direction: column;
-        justify-content: space-between;
         gap: 0.5rem;
         min-height: var(--header-half-height);
     }
 
     :scope.HeaderRight .AbilityRow {
-        flex: none;
+        flex: 1;
     }
 
+    /* Single-page: name block across the top, then the side column beside the abilities. */
     :scope.HeaderStacked {
         display: grid;
-        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-columns: var(--side-column-width) minmax(0, 1fr);
         grid-template-rows: auto auto;
         column-gap: 0.6rem;
-        row-gap: 0.6rem;
-        align-items: center;
+        row-gap: 0.5rem;
     }
 
-    :scope.HeaderStacked .HeaderPortrait {
-        justify-self: center;
+    :scope.HeaderStacked .HeaderIdentity {
+        grid-column: 1 / -1;
     }
 
     .HeaderSideColumn {
         grid-column: 1;
         grid-row: 2;
         align-self: stretch;
+        min-width: 0;
         display: flex;
         flex-direction: column;
         gap: 0.35rem;
@@ -85,7 +105,6 @@
         align-self: stretch;
     }
 
-
     /* ---------- Portrait & identity ---------- */
 
     .HeaderPortrait {
@@ -95,6 +114,7 @@
         border-radius: 50%;
         object-fit: cover;
         box-sizing: border-box;
+        flex: none;
     }
 
     .HeaderPortraitEmpty {
@@ -108,7 +128,9 @@
 
     .HeaderIdentity {
         min-width: 0;
-        align-self: center;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
         padding: 0.45rem 0.75rem;
         background: var(--bubble-bg);
         border: var(--bubble-border);
@@ -123,10 +145,144 @@
         overflow-wrap: anywhere;
     }
 
+    /* min-width: 0 lets the class row scroll instead of stretching the bubble. */
+    .HeaderIdentityText {
+        flex: 1;
+        min-width: 0;
+    }
+
     .HeaderLine {
         margin: 0.15rem 0 0;
         font-size: 0.85rem;
         color: var(--ink-soft);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+
+    /* ---------- Class cells ---------- */
+
+    .ClassCells {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        margin-top: 0.15rem;
+        padding-bottom: 0.2rem;
+        scrollbar-width: thin;
+    }
+
+    .ClassCell {
+        flex: 1 1 auto;
+        min-width: min-content;
+        display: flex;
+        flex-direction: column;
+        padding: 0 0.5rem;
+        font-size: 0.75rem;
+        line-height: 1.25;
+        white-space: nowrap;
+        color: var(--ink-soft);
+    }
+
+    .ClassCell:first-child {
+        padding-left: 0;
+    }
+
+    .ClassCell + .ClassCell {
+        border-left: var(--divider);
+    }
+
+    .ClassCellTitle {
+        font-weight: 700;
+        color: var(--ink);
+    }
+
+    /* Fade whichever end has classes scrolled out of view. data-overflow-* comes from NavScrollGroup. */
+    .ClassCells[data-overflow-start="true"] {
+        -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--overflow-fade));
+                mask-image: linear-gradient(to right, transparent, #000 var(--overflow-fade));
+    }
+
+    .ClassCells[data-overflow-end="true"] {
+        -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--overflow-fade)), transparent);
+                mask-image: linear-gradient(to right, #000 calc(100% - var(--overflow-fade)), transparent);
+    }
+
+    .ClassCells[data-overflow-start="true"][data-overflow-end="true"] {
+        -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--overflow-fade), #000 calc(100% - var(--overflow-fade)), transparent);
+                mask-image: linear-gradient(to right, transparent, #000 var(--overflow-fade), #000 calc(100% - var(--overflow-fade)), transparent);
+    }
+
+
+    /* ---------- Hit points ---------- */
+
+    .HitPoints {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 0.2rem;
+        padding: 0.25rem 0.4rem;
+    }
+
+    .HpMeter {
+        position: relative;
+        height: 1.6rem;
+        overflow: hidden;
+        box-sizing: border-box;
+        border: var(--divider);
+        border-radius: 999px;
+        background: #2B2B2B;
+        border: 1px solid rgba(0, 0, 0, 0.35);
+    }
+
+    .HpMeterFill {
+        position: absolute;
+        inset: 0 auto 0 0;
+        background: #2A652A;
+        transition: width 0.3s ease;
+    }
+
+    .HpMeterValue {
+        position: relative;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        color: #FFFFFF;
+    }
+
+    .HpFields {
+        display: flex;
+        justify-content: center;
+        gap: 0.3rem;
+    }
+
+    .HpField {
+        width: 3.25rem;
+        box-sizing: border-box;
+        padding: 0;
+        font: inherit;
+        font-size: 0.7rem;
+        line-height: 1.3;
+        text-align: center;
+        color: var(--ink);
+        background: transparent;
+        border: 1px dashed rgba(74, 59, 34, 0.4);
+        border-radius: 5px;
+        appearance: textfield;
+        -moz-appearance: textfield;
+    }
+
+    .HpField::placeholder {
+        color: var(--ink-soft);
+        opacity: 0.8;
+    }
+
+    .HpField::-webkit-outer-spin-button,
+    .HpField::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
     }
 
 
@@ -152,6 +308,14 @@
         border-radius: 12px;
         box-shadow: var(--bubble-shadow);
     }
+
+    /* —— Sticker colours: each bubble overrides the default cream fill —— */
+    .IdentityBubble         { --bubble-bg: var(--sticker-butter); }
+    .HpBubble               { --bubble-bg: var(--sticker-mint); }
+    .SpeedBubble            { --bubble-bg: var(--sticker-rose); }
+    .InitBubble             { --bubble-bg: var(--sticker-peach); }
+    .ProficiencyBubble      { --bubble-bg: var(--sticker-lilac); }
+    .ConcentrationBubble    { --bubble-bg: var(--sticker-sky); }
 
     .StatSquare {
         height: 100%;
@@ -180,13 +344,15 @@
         color: var(--ink-soft);
     }
 
-    /* Two-page: proficiency and concentration as two stacked bubbles. */
-    .ProficiencyStack {
-        flex: 1;
-        min-width: 0;
+    /* Two-page: proficiency and concentration side by side at the top of the right page. */
+    .ProficiencyPair {
         display: flex;
-        flex-direction: column;
-        gap: 0.2rem;
+        gap: 0.35rem;
+    }
+
+    .ProficiencyPair .ValueLabelRow {
+        flex: 1;
+        padding: 0.2rem 0.5rem;
     }
 
     .ValueLabelRow {
@@ -249,26 +415,10 @@
         background: rgba(255, 255, 255, 0.45);
     }
 
-    .AbilityRowTitle {
-        align-self: center;
-        width: fit-content;
-        margin: 0;
-        padding: 2px 22px;
-        rotate: -1.5deg;
-
-        font-size: 1.35rem;
-        letter-spacing: 0.04em;
-        color: #FFFFFF;
-        -webkit-text-stroke-width: 5px;
-
-        background-color: color-mix(in srgb, var(--sticker-sky) 90%, transparent);
-        background-image: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.35) 0 10px, transparent 10px 20px);
-        box-shadow: 0 2px 3px rgba(0, 0, 0, 0.12);
-    }
-
     .AbilityBubble {
         min-width: 0;
         display: flex;
+        justify-content: space-between;
         flex-direction: column;
         align-items: center;
         padding: 0.25rem 0;
@@ -307,7 +457,7 @@
     .AbilityScore {
         margin-top: 1px;
         padding: 0 0.4rem;
-        font-size: 0.75rem;
+        font-size: 0.85rem;
         color: var(--ink-soft);
         border: var(--divider);
         border-radius: 10px;

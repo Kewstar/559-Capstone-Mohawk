@@ -7,9 +7,9 @@ import { NoFlip } from "../hooks/NoFlip";
 import { formatSigned } from "@/lib/formatHelpers";
 import { Portrait } from "@/character/components/Portrait";
 import { ShieldIcon } from "@/character/components/ShieldIcon";
-import { describeBackground, describeClasses, describeRace, getDisplayName, type ClassLabel } from "@/character/helpers/describeHelpers";
 import { useViewCharacterData } from "./ViewCharacterContext";
-
+import { describeBackground, describeRace, getClassLabelParts, getDisplayName, type ClassLabel } from "@/character/helpers/describeHelpers";
+import { NavScrollGroup } from "@/components/BookContainer/Navbar/NavScrollGroup";
 
 
 //#region IDENTITY
@@ -53,11 +53,34 @@ function HeaderPortrait() {
 }
 
 
-/** The character's name, classes, and race/background/alignment line. Missing parts are left out. */
-function IdentityLines() {
+/**
+ * Renders one class cell: the class and level on top, the subclass below.
+ *
+ * @param characterClass the class.
+ *
+ * @returns the cell.
+ */
+function renderClassCell(characterClass: CharacterClass) {
+    const { title, subclass } = getClassLabelParts(toClassLabelEntry(characterClass));
+
+    return (
+        <span key={characterClass.name} className="ClassCell">
+            <span className="ClassCellTitle">{title}</span>
+            {subclass && 
+                <span className="ClassCellSubclass">{subclass}</span>
+            }
+        </span>
+    );
+}
+
+
+/**
+ * The name block: the portrait on the left, then the name, a scrolling row of class cells, 
+ * and the race/background/alignment line. Missing parts are left out.
+ */
+function Identity() {
     const { character } = useViewCharacterData();
 
-    const classLine = describeClasses(character.classes.map(toClassLabelEntry));
     const originLine = [
         describeRace(character.race?.name ?? null, character.race?.subraceId ?? null),
         describeBackground(character.background?.name ?? null),
@@ -65,15 +88,117 @@ function IdentityLines() {
     ].filter(hasText).join(" · ");
 
     return (
-        <div className="HeaderIdentity">
-            <h2 className="HeaderName Stylized">{getDisplayName(character.name)}</h2>
-            {classLine && <p className="HeaderLine">{classLine}</p>}
-            {originLine && <p className="HeaderLine">{originLine}</p>}
+        <div className="HeaderIdentity IdentityBubble">
+            <HeaderPortrait />
+
+            <div className="HeaderIdentityText">
+                <h2 className="HeaderName Stylized">{getDisplayName(character.name)}</h2>
+
+                {character.classes.length > 0 &&
+                    <NavScrollGroup className="ClassCells">
+                        {character.classes.map(renderClassCell)}
+                    </NavScrollGroup>
+                }
+
+                {originLine && 
+                    <p className="HeaderLine" title={originLine}>{originLine}</p>
+                }
+            </div>
         </div>
     );
 }
 
 //#endregion IDENTITY
+
+
+
+//#region HIT POINTS
+
+/**
+ * Temporary HP and the max HP bonus aren't saved yet. They show their placeholders until they get
+ * database columns, and become editable once editing is added.
+ */
+const PLACEHOLDER_TEMP_HP = 0;
+const PLACEHOLDER_MAX_HP_BONUS = 0;
+
+
+/**
+ * Works out how full the HP meter is.
+ *
+ * @param current the current hit points.
+ * @param max the maximum hit points.
+ *
+ * @returns a percentage from 0 to 100. Overheal and negative HP are clamped.
+ */
+function getHpPercent(current: number, max: number): number {
+    if (max <= 0)
+        return 0;
+
+    return Math.min( 100, Math.max(0, (current / max) * 100) );
+}
+
+
+/**
+ * Turns a field's number into what the input shows. 0 shows as empty, so the placeholder label appears instead.
+ *
+ * @param value the stored number.
+ *
+ * @returns the value for the input.
+ */
+function toFieldValue(value: number): number | "" {
+    if (value === 0)  
+        return ""; 
+    else 
+        return value;
+}
+
+
+/** Current and maximum HP inside a meter, with the temp HP and max HP bonus fields underneath. */
+function HitPoints() {
+    const { character, derived } = useViewCharacterData();
+
+    const maxHp = derived.maxHp + PLACEHOLDER_MAX_HP_BONUS;
+    const fillPercent = getHpPercent(character.currentHp, maxHp);
+
+    return (
+        <div className="StatBubble HitPoints HpBubble" role="group" aria-label="Hit points">
+            <div
+                className="HpMeter"
+                role="meter"
+                aria-label="Current hit points"
+                aria-valuemin={0}
+                aria-valuemax={maxHp}
+                aria-valuenow={character.currentHp}
+            >
+                <span className="HpMeterFill" style={{ width: `${fillPercent}%` }} />
+                <span className="HpMeterValue">
+                    {character.currentHp} / {maxHp}
+                </span>
+            </div>
+
+            <div className="HpFields">
+                <input
+                    className="HpField"
+                    type="number"
+                    readOnly
+                    placeholder="Temp"
+                    aria-label="Temporary hit points"
+                    value={toFieldValue(PLACEHOLDER_TEMP_HP)}
+                />
+                <input
+                    className="HpField"
+                    type="number"
+                    readOnly
+                    placeholder="Max +"
+                    aria-label="Max hit point bonus"
+                    value={toFieldValue(PLACEHOLDER_MAX_HP_BONUS)}
+                />
+            </div>
+        </div>
+    );
+}
+
+//#endregion HIT POINTS
 
 
 
@@ -87,14 +212,14 @@ function CombatStats() {
     return <>
         <ShieldIcon total={armorClass.total} className="HeaderShield" />
 
-        <div className="StatBubble StatSquare">
-            <span className="StatLabel">Init</span>
-            <span className="StatValue">{formatSigned(initiative)}</span>
-        </div>
-
-        <div className="StatBubble StatSquare">
+        <div className="StatBubble StatSquare SpeedBubble">
             <span className="StatLabel">Speed</span>
             <span className="StatValue">{speed}<small className="StatUnit"> ft</small></span>
+        </div>
+
+        <div className="StatBubble StatSquare InitBubble">
+            <span className="StatLabel">Init.</span>
+            <span className="StatValue">{formatSigned(initiative)}</span>
         </div>
     </>;
 }
@@ -102,10 +227,10 @@ function CombatStats() {
 
 interface ProficiencyStatsProps {
     /** "split": 
-     *  - two separate bubbles (two-page mode). 
+     *  - two bubbles side by side (two-page mode). 
      *  - "combined": one bubble with two rows (single-page mode). 
      */
-    variant: "split" | "combined";
+    variant: "pair" | "combined";
 }
 
 
@@ -114,14 +239,14 @@ function ProficiencyStats({ variant }: ProficiencyStatsProps) {
     const { derived } = useViewCharacterData();
     const { proficiencyBonus, concentration } = derived.calculatedAttributes;
 
-    if (variant === "split") {
+    if (variant === "pair") {
         return (
-            <div className="ProficiencyStack">
-                <div className="StatBubble ValueLabelRow">
+            <div className="ProficiencyPair">
+                <div className="StatBubble ValueLabelRow ProficiencyBubble">
                     <span className="StatValue">{formatSigned(proficiencyBonus)}</span>
                     <span className="StatLabel">Proficiency bonus</span>
                 </div>
-                <div className="StatBubble ValueLabelRow">
+                <div className="StatBubble ValueLabelRow ConcentrationBubble">
                     <span className="StatValue">{formatSigned(concentration)}</span>
                     <span className="StatLabel">Concentration save</span>
                 </div>
@@ -130,7 +255,7 @@ function ProficiencyStats({ variant }: ProficiencyStatsProps) {
     }
 
     return (
-        <div className="StatBubble ValueLabelTable">
+        <div className="StatBubble ValueLabelTable ProficiencyBubble">
             <span className="StatValue">{formatSigned(proficiencyBonus)}</span>
             <span className="StatLabel">Proficiency<br />bonus</span>
             <span className="StatValue RowDivider">{formatSigned(concentration)}</span>
@@ -257,39 +382,41 @@ function AbilityRow() {
 
 //#region LAYOUTS
 
-/** Two-page mode, left page: portrait and identity on top, combat stats along the bottom. */
+/** Two-page mode, left page: the name block on top, then HP, AC, speed and initiative along the bottom. */
 function HeaderLeft() {
     return (
         <div className="ViewCharacterHeader HeaderLeft">
-            <HeaderPortrait />
-            <IdentityLines />
-            <div className="HeaderStatRow HeaderStatRowFull">
+            <Identity />
+            <div className="HeaderStatRow">
+                <HitPoints />
                 <CombatStats />
-                <ProficiencyStats variant="split" />
             </div>
         </div>
     );
 }
 
 
-/** Two-page mode, right page: the abilities, sitting on the same bottom edge as the left page's stats. */
+/** Two-page mode, right page: proficiency bonus and concentration save on top, the abilities below. */
 function HeaderRight() {
     return (
         <div className="ViewCharacterHeader HeaderRight">
-            <h3 className="AbilityRowTitle OutlineBlue Stylized">ABILITY SCORES</h3>
+            <ProficiencyStats variant="pair" />
             <AbilityRow />
         </div>
     );
 }
 
 
-/** Single-page mode: portrait and identity on top; combat stats beside the abilities, flush top and bottom. */
+/**
+ * Single-page mode: the name block across the top. Below it, HP, the stat row and the proficiency 
+ * table stacked beside the abilities, flush at the top and bottom.
+ */
 function HeaderStacked() {
     return (
         <div className="ViewCharacterHeader HeaderStacked">
-            <HeaderPortrait />
-            <IdentityLines />
+            <Identity />
             <div className="HeaderSideColumn">
+                <HitPoints />
                 <div className="HeaderStatRow">
                     <CombatStats />
                 </div>
