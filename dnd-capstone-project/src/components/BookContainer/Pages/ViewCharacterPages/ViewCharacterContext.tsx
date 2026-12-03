@@ -8,7 +8,7 @@ import type { LoadedCharacter } from "@/character/characterMapper";
 import type { CharacterDerivedValues } from "@/character/useCharacterDerivedValues";
 import type { AbilityOverrides } from "@/character/helpers/checkHelpers";
 import type { AbilityKey } from "@/data/dnd5e_2014/abilities";
-import type { ListControlsByKey, ListKey } from "./listControls";
+import type { ListControlsByKey, ListKey, SortMode } from "./listControls";
 
 
 /** What every view page can read. Only provided once a character is loaded. */
@@ -31,6 +31,9 @@ export interface ViewCharacterContextValue {
     listControls: ListControlsByKey;
     /** Changes one list's search text. */
     setListQuery: (listKey: ListKey, query: string) => void;
+
+    /** Presses one of a view Page's sort buttons. */
+    pressListSort: (listKey: ListKey, mode: SortMode) => void;
 }
 
 

@@ -2,7 +2,7 @@
 import type { CharacterClass, CharacterRace } from "@/components/BookContainer/types";
 import type { AbilityKey } from "@/data/dnd5e_2014/abilities";
 import { getClass, type FeatureRefresh, type FeatureUses } from "@/data/dnd5e_2014/classes";
-import { sortBy } from "@/lib/sortHelpers";
+import { sortBy, type SortDirection } from "@/lib/sortHelpers";
 import { getFeaturesByLevel } from "./classHelpers";
 import { getRace } from "@/data/dnd5e_2014/races";
 import { getTraitViews } from "./raceHelpers";
@@ -239,4 +239,20 @@ export function groupFeatureShapes(featureShapes: FeatureShape[]): FeatureGroup[
     }
 
     return sortBy([...byKey.values()], getGroupOrder);
+}
+
+
+/**
+ * Sorts features into one flat list by name.
+ *
+ * @param featureShapes The features to sort.
+ * @param direction `asc` for A-Z, `desc` for Z-A.
+ *
+ * @returns the sorted features.
+ */
+export function sortFeatureShapesByName(
+    featureShapes: FeatureShape[], 
+    direction: SortDirection = "asc"
+): FeatureShape[] {
+    return sortBy(featureShapes, getFeatureShapeName, direction);
 }

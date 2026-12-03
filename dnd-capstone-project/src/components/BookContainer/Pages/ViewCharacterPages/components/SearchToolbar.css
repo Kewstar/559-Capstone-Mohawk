@@ -2,18 +2,22 @@
 @scope (.SearchToolbar) {
 
     :scope {
+        --toolbar-height: 1.85rem;
+
         display: flex;
-        gap: 0.4rem;
-        align-items: stretch;
+        gap: 0.35rem;
+        align-items: center;
     }
 
     .ToolbarSearch {
         flex: 1;
         min-width: 0;
+        box-sizing: border-box;
+        height: var(--toolbar-height);
         display: flex;
         align-items: center;
         gap: 0.35rem;
-        padding: 0.25rem 0.7rem;
+        padding: 0 0.7rem;
         background: var(--sticker-cream);
         border: 2px solid #FFFFFF;
         border-radius: 999px;
@@ -43,16 +47,28 @@
 
     .ToolbarButton {
         flex: none;
-        width: 2.1rem;
+        box-sizing: border-box;
+        width: var(--toolbar-height);
+        height: var(--toolbar-height);
         display: grid;
         place-items: center;
         padding: 0;
-        background: var(--sticker-sky);
+        background: var(--sticker-cream);
         border: 2px solid #FFFFFF;
-        border-radius: 10px;
+        border-radius: 8px;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
         color: var(--ink);
         cursor: pointer;
+    }
+
+    /* Sort buttons: the active one is sky with ink, the inactive one cream with a grayed icon.
+       The filter button has no aria-pressed, so it keeps the plain cream and ink. */
+    .ToolbarButton[aria-pressed="true"] {
+        background: var(--sticker-sky);
+    }
+
+    .ToolbarButton[aria-pressed="false"] {
+        color: #9B978D;
     }
 
     .ToolbarIcon {
@@ -63,6 +79,12 @@
         stroke-width: 2;
         stroke-linecap: round;
         stroke-linejoin: round;
+    }
+
+    .ToolbarIconText {
+        fill: currentColor;
+        stroke: none;
+        font: 700 8px "Georgia", serif;
     }
 
 }

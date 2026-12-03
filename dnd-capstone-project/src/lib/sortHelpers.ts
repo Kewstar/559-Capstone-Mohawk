@@ -93,3 +93,19 @@ export function sortValues<T extends SortKey>(values: readonly T[], direction: S
 
     return sortBy(values, identity, direction);
 }
+
+
+/**
+ * Keeps a list in its current order, or reverses it.
+ *
+ * @param items The list, already in its ascending order.
+ * @param direction `asc` preserves the ascending order, `desc` reverses it.
+ *
+ * @returns A copy of the items list, in ascending or descending order. 
+ */
+export function orderByDirection<T>(items: readonly T[], direction: SortDirection): T[] {
+    if (direction === "asc") 
+        return [...items]; 
+    else 
+        return [...items].reverse();
+}

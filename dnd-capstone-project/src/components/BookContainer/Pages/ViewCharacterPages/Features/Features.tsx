@@ -11,10 +11,11 @@ import { getRace } from "@/data/dnd5e_2014/races";
 import { getClass, UNLIMITED_USES, type FeatureUses } from "@/data/dnd5e_2014/classes";
 import { getActiveSubclass, getSubclassUnlockLevel } from "@/character/helpers/classHelpers";
 import { getRacialBonusLines, getSelectedSubrace, getTraitViews } from "@/character/helpers/raceHelpers";
-import { FEATURE_REFRESH_LABELS, getFeatureUsesMax, groupFeatureShapes, searchFeatureShapes } from "@/character/helpers/featureHelpers";
+import { FEATURE_REFRESH_LABELS, getFeatureUsesMax, groupFeatureShapes, searchFeatureShapes, sortFeatureShapesByName } from "@/character/helpers/featureHelpers";
 import type { FeatureGroup, FeatureShape, FeatureUsesContext } from "@/character/helpers/featureHelpers";
 import type { CharacterClass, RacialBonusLine } from "@/components/BookContainer/types";
 import { isSearching } from "@/lib/searchHelpers";
+import { orderByDirection } from "@/lib/sortHelpers";
 
 /** Above this many uses, a count is shown instead of pips (e.g. ki points). */
 const MAX_USE_PIPS = 6;
@@ -200,8 +201,8 @@ function renderClassBubble(characterClass: CharacterClass) {
 /** Racial traits and class features as one list, searched, then divided back into bubbles. */
 function FeatureGroups() {
     const { character, derived, listControls } = useViewCharacterData();
-    const query = listControls.features.query;
-    const groups = groupFeatureShapes(searchFeatureShapes(character.race, character.classes, query));
+    const { query, sort } = listControls.features;
+    const featureShapes = searchFeatureShapes(character.race, character.classes, query);
 
     /**
      * Renders one feature or trait, with its uses when it's limited.
@@ -247,8 +248,20 @@ function FeatureGroups() {
         );
     }
 
-    if ( (groups.length === 0) && (isSearching(query)) )
+    if ( (featureShapes.length === 0) && (isSearching(query)) )
         return <p className="FeaturesEmpty">No features match “{query.trim()}”.</p>;
+
+    if (sort.mode === "name") {
+        const sorted = sortFeatureShapesByName(featureShapes, sort.direction);
+
+        return (
+            <ListBubble title="All Features" count={sorted.length} className="AllFeaturesBubble">
+                {sorted.map(renderFeatureShape)}
+            </ListBubble>
+        );
+    }
+
+    const groups = orderByDirection(groupFeatureShapes(featureShapes), sort.direction);
 
     return <>{groups.map(renderFeatureGroup)}</>;
 }

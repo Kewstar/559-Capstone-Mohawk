@@ -8,11 +8,13 @@ import { CoinPurse } from "../../NewCharacterPages/Equipment/CoinPurse";
 import { ItemBody } from "../../NewCharacterPages/Equipment/ItemBody";
 import {
     getEquippedItems, groupInventoryByType, isSingleEquip,
-    type EquippedItem, type InventoryGroup, searchInventory
+    type EquippedItem, type InventoryGroup, searchInventory,
+    listInventoryByName
 } from "@/character/helpers/equipmentHelpers";
 import type { ItemDetails } from "@/data/dnd5e_2014/inventory/equipment";
 import type { InventoryStack } from "@/character/helpers/equipmentHelpers";
 import { isSearching } from "@/lib/searchHelpers";
+import { orderByDirection } from "@/lib/sortHelpers";
 
 
 
@@ -198,26 +200,45 @@ export function InventoryBlockLeft() {
 
 /**
  * Right page for `Inventory.tsx`.
- * Contains every item grouped by kind. While searching, only matching items and their kinds are shown.
- * The section's toolbar sits above this page.
+ * While searching, only matching items (and their kinds) are shown.
+ * Sorted by kind: every item grouped by kind, in order or reversed.
+ * Sorted by name: one list of every item, A-Z or Z-A.
  */
 export function InventoryBlockRight() {
     const { derived, listControls } = useViewCharacterData();
-    const query = listControls.inventory.query;
+    const { query, sort } = listControls.inventory;
     const searching = isSearching(query);
     const matches = searchInventory(derived.fullInventory, query);
-    // While searching, kinds with no matches are hidden; otherwise every kind is shown.
-    const groups = groupInventoryByType(matches, searching);
 
     if (derived.fullInventory.length === 0)
         return null;
 
+    if ( (searching) && (matches.length === 0) ) {
+        return (
+            <NoFlip className="InventoryColumn">
+                <p className="InventoryEmpty">No items match “{query.trim()}”.</p>
+            </NoFlip>
+        );
+    }
+
+    if (sort.mode === "name") {
+        const inventoryByName = listInventoryByName(matches, sort.direction);
+
+        return (
+            <NoFlip className="InventoryColumn">
+                <ListBubble title="All Items" count={inventoryByName.length} className="ItemGroup ItemGroup-all">
+                    {inventoryByName.map(renderItemCard)}
+                </ListBubble>
+            </NoFlip>
+        );
+    }
+
+    // While searching, kinds with no matches are hidden; otherwise every kind is shown.
+    const groups = orderByDirection(groupInventoryByType(matches, searching), sort.direction);
+
     return (
         <NoFlip className="InventoryColumn">
-            {(searching) && (matches.length === 0)
-                ? <p className="InventoryEmpty">No items match “{query.trim()}”.</p>
-                : groups.map(renderInventoryGroup)
-            }
+            {groups.map(renderInventoryGroup)}
         </NoFlip>
     );
 }

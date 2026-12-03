@@ -3,7 +3,7 @@ import type { InventoryItem } from "@/components/BookContainer/types";
 import { findItem, type ItemDetails } from "@/data/dnd5e_2014/inventory/equipment";
 import { replaceAt } from "@/lib/arrayHelpers";
 import { searchByText } from "@/lib/searchHelpers";
-import { sortBy } from "@/lib/sortHelpers";
+import { sortBy, type SortDirection } from "@/lib/sortHelpers";
 
 
 /** Which equipped limit an item falls under. Body armor and shields allow one each; everything else is free. */
@@ -312,4 +312,29 @@ export function searchInventory(stacks: InventoryStack[], query: string): Invent
  */
 function getStackItemName(stack: InventoryStack): string {
     return findItem(stack.itemIndex)?.name ?? "";
+}
+
+
+/**
+ * Lists every InventoryStack with its item as one flat list, sorted by item name.
+ *
+ * @param stacks List of TnventoryStacks
+ * @param direction `asc` for A-Z, `desc` for Z-A.
+ *
+ * @returns A flattened list of the stacks with their items. Unknown items are skipped.
+ */
+export function listInventoryByName(
+    stacks: InventoryStack[], 
+    direction: SortDirection = "asc"
+): EquippedItem[] {
+    const equippedItems: EquippedItem[] = [];
+
+    for (const stack of stacks) {
+        const itemDetails = findItem(stack.itemIndex);
+
+        if (itemDetails)
+            equippedItems.push({ inventoryStack: stack, itemDetails });
+    }
+
+    return sortBy(equippedItems, getEquippedItemName, direction);
 }

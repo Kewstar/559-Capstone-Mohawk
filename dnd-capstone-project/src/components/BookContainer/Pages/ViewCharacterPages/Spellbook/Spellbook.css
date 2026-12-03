@@ -24,19 +24,20 @@
 
 
     /* —— Sticker colours —— */
-    .CantripBubble  { --sticker-fill: var(--sticker-lilac); }
-    .PactBubble     { --sticker-fill: var(--sticker-pink); }
-    .PoolBubble     { --sticker-fill: var(--sticker-lime); }
+    .CantripBubble      { --sticker-fill: var(--sticker-lilac); }
+    .PactBubble         { --sticker-fill: var(--sticker-pink); }
+    .PoolBubble         { --sticker-fill: var(--sticker-lime); }
+    .AllSpellsBubble    { --sticker-fill: var(--sticker-lilac); }
 
-    .SpellLevel1 { --sticker-fill: var(--sticker-sky); }
-    .SpellLevel2 { --sticker-fill: var(--sticker-mint); }
-    .SpellLevel3 { --sticker-fill: var(--sticker-butter); }
-    .SpellLevel4 { --sticker-fill: var(--sticker-peach); }
-    .SpellLevel5 { --sticker-fill: var(--sticker-rose); }
-    .SpellLevel6 { --sticker-fill: var(--sticker-teal); }
-    .SpellLevel7 { --sticker-fill: var(--sticker-lime); }
-    .SpellLevel8 { --sticker-fill: var(--sticker-lilac); }
-    .SpellLevel9 { --sticker-fill: var(--sticker-pink); }
+    .SpellLevel1    { --sticker-fill: var(--sticker-sky); }
+    .SpellLevel2    { --sticker-fill: var(--sticker-mint); }
+    .SpellLevel3    { --sticker-fill: var(--sticker-butter); }
+    .SpellLevel4    { --sticker-fill: var(--sticker-peach); }
+    .SpellLevel5    { --sticker-fill: var(--sticker-rose); }
+    .SpellLevel6    { --sticker-fill: var(--sticker-teal); }
+    .SpellLevel7    { --sticker-fill: var(--sticker-lime); }
+    .SpellLevel8    { --sticker-fill: var(--sticker-lilac); }
+    .SpellLevel9    { --sticker-fill: var(--sticker-pink); }
 
     .CastingStats[data-class="bard"]     { --sticker-fill: var(--sticker-pink); }
     .CastingStats[data-class="cleric"]   { --sticker-fill: var(--sticker-butter); }
@@ -47,7 +48,62 @@
     .CastingStats[data-class="warlock"]  { --sticker-fill: var(--sticker-lilac); }
     .CastingStats[data-class="wizard"]   { --sticker-fill: var(--sticker-teal); }
 
+    /* ---------- Slot summary (sorted by name) ---------- */
 
+    .SlotSummary {
+        padding: 0.35rem 0.6rem 0.4rem;
+        background: var(--sticker-mint);
+        border: 2px solid #FFFFFF;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+    }
+
+    .SlotSummaryTitle {
+        margin: 0 0 0.25rem;
+        padding-bottom: 0.25rem;
+        border-bottom: 1px solid rgba(74, 59, 34, 0.2);
+        font-weight: 700;
+        font-size: 0.9rem;
+        color: var(--ink-soft);
+    }
+
+    /* Two columns when there's room (1st–5th, then 6th–9th), one on narrow pages. */
+    .SlotSummaryList {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+        column-gap: 1rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    /* Pact Magic's label is longer, so it gets the full width. */
+    .SlotSummaryPact {
+        grid-column: 1 / -1;
+    }
+
+    /* Level, then count, then pips, close together. */
+    .SlotSummaryRow {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.1rem 0;
+        font-size: 0.8rem;
+    }
+
+    .SlotSummaryLabel {
+        min-width: 4.25rem;
+    }
+
+    .SlotSummaryRow .SlotCount {
+        order: 1;
+        min-width: 2.2rem;
+    }
+
+    .SlotSummaryRow .Pips {
+        order: 2;
+    }
+    
     /* ---------- Casting stats ---------- */
 
     .CastingStats {

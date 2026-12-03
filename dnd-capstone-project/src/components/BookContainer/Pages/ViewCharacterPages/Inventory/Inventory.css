@@ -23,6 +23,7 @@
     .ItemGroup-tool          { --sticker-fill: var(--sticker-teal); }
     .ItemGroup-pack          { --sticker-fill: var(--sticker-lilac); }
     .ItemGroup-gear          { --sticker-fill: var(--sticker-butter); }
+    .ItemGroup-all           { --sticker-fill: var(--sticker-lilac); }
 
 
     /* ---------- Armor class: header-sized shield, text beside it ---------- */

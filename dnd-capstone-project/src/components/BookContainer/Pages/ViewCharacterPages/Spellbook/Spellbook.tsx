@@ -6,10 +6,12 @@ import { ListBubble } from "../components/ListBubble";
 import { SpellCard } from "../../NewCharacterPages/Spells/SpellCard";
 import { ABILITY_LABELS } from "@/data/dnd5e_2014/abilities";
 import { formatOrdinal, formatSigned } from "@/lib/formatHelpers";
-import { getPreparePool, getSpellbookGroups, getSpellcastingStats } from "@/character/helpers/spellbookHelpers";
-import type { PrepareOption, PreparePool, SpellbookEntry, SpellcastingStats, SpellLevelGroup, SpellSource, } from "@/character/helpers/spellbookHelpers";
+import { flattenPreparePool, flattenSpellbookGroups, getPreparePool, getSpellbookGroups, getSpellcastingStats } from "@/character/helpers/spellbookHelpers";
+import type { PrepareOption, PreparePool, CastableSpell, SpellcastingStats, SpellLevelGroup, SpellSource, } from "@/character/helpers/spellbookHelpers";
 import { Pips } from "../components/Pips";
 import { isSearching } from "@/lib/searchHelpers";
+import type { ReactNode } from "react";
+import { orderByDirection } from "@/lib/sortHelpers";
 
 
 //#region SMALL PIECES
@@ -63,17 +65,17 @@ function getSourceTags(sources: SpellSource[]): string[] {
 /**
  * Renders one spell with its class tags.
  *
- * @param entry the spell and its sources.
+ * @param castable the spell and its sources.
  *
  * @returns the spell card.
  */
-function renderSpellEntry(entry: SpellbookEntry) {
-    return <SpellCard key={entry.spell.index} spellDetails={entry.spell} tags={getSourceTags(entry.sources)} />;
+function renderSpell({ spell, sources }: CastableSpell) {
+    return <SpellCard key={spell.index} spellDetails={spell} tags={getSourceTags(sources)} />;
 }
 
 
 interface PactMagicBubbleProps {
-    entries: SpellbookEntry[];
+    castableSpells: CastableSpell[];
     slotLevel: number;
     slotCount: number;
     used: number;
@@ -81,26 +83,26 @@ interface PactMagicBubbleProps {
 
 
 /** Warlock spells, all cast at the pact slot level. */
-function PactMagicBubble({ entries, slotLevel, slotCount, used }: PactMagicBubbleProps) {
+function PactMagicBubble({ castableSpells, slotLevel, slotCount, used }: PactMagicBubbleProps) {
 
     /**
      * Renders one pact spell, noting the level it's cast at when that's higher than its own.
      *
-     * @param entry the spell and its sources.
+     * @param castable the spell and its sources.
      *
      * @returns the spell card.
      */
-    function renderPactEntry(entry: SpellbookEntry) {
-        const note = entry.spell.level < slotLevel ? `cast at ${formatOrdinal(slotLevel)}` : undefined;
+    function renderPactSpell({ spell }: CastableSpell) {
+        const note = (spell.level < slotLevel) ? `cast at ${formatOrdinal(slotLevel)}` : undefined;
 
-        return <SpellCard key={entry.spell.index} spellDetails={entry.spell} note={note} />;
+        return <SpellCard key={spell.index} spellDetails={spell} note={note} />;
     }
 
     return (
         <ListBubble title="Pact Magic" className="PactBubble" summaryEnd={<SlotPips max={slotCount} used={used} />}>
             <p className="SpellGroupNote">Every pact slot is {formatOrdinal(slotLevel)} level · recovers on a short rest</p>
-            {entries.length > 0
-                ? entries.map(renderPactEntry)
+            {castableSpells.length > 0
+                ? castableSpells.map(renderPactSpell)
                 : <p className="ChipListEmpty">No warlock spells known.</p>
             }
         </ListBubble>
@@ -108,13 +110,59 @@ function PactMagicBubble({ entries, slotLevel, slotCount, used }: PactMagicBubbl
 }
 
 
-/** The spells the character can cast: cantrips, Pact Magic, then each spell level with slots or spells. */
+/** Every slot the character has, listed down the page. Shown above the flat list when sorting by name. */
+function SpellSlotSummary() {
+    const { character, derived } = useViewCharacterData();
+    const { spellSlotMaximums, pactMagic } = derived;
+    const rows: ReactNode[] = [];
+
+    if (pactMagic) {
+        rows.push(
+            <li key="pact" className="SlotSummaryRow SlotSummaryPact">
+                <span className="SlotSummaryLabel">Pact Magic ({formatOrdinal(pactMagic.slotLevel)})</span>
+                <SlotPips max={pactMagic.slotCount} used={character.spellSlotsUsed.pact} />
+            </li>
+        );
+    }
+
+    for (const [index, max] of spellSlotMaximums.entries()) {
+        if (max > 0) {
+            rows.push(
+                <li key={index} className="SlotSummaryRow">
+                    <span className="SlotSummaryLabel">{formatOrdinal(index + 1)} Level</span>
+                    <SlotPips max={max} used={character.spellSlotsUsed.regular[index]} />
+                </li>
+            );
+        }
+    }
+
+    if (rows.length === 0)
+        return null;
+
+    return (
+        <section className="SlotSummary" aria-label="Spell slots">
+            <p className="SlotSummaryTitle">Spell Slots</p>
+            <ul className="SlotSummaryList">{rows}</ul>
+        </section>
+    );
+}
+
+
+/**
+ * The spells the character can cast.
+ * Sorted by level: Cantrips, Pact Magic, then each level, in order or fully reversed.
+ * Sorted by name: a slot summary, then one list of every spell.
+ */
 function SpellLists() {
     const { character, derived, listControls } = useViewCharacterData();
-    const query = listControls.spellbook.query;
+    const { query, sort } = listControls.spellbook;
     const searching = isSearching(query);
     const groups = getSpellbookGroups(character.classes, query);
     const { spellSlotMaximums, pactMagic } = derived;
+    const pactIndexes = new Set<string>();
+
+    for (const group of groups.pact)
+        pactIndexes.add(group.spell.index);
 
 
     /**
@@ -126,7 +174,7 @@ function SpellLists() {
      * @returns true when the level should be shown.
      */
     function hasLevelContent(group: SpellLevelGroup): boolean {
-        if (group.entries.length > 0)
+        if (group.castables.length > 0)
             return true;
 
         return (!searching) && (spellSlotMaximums[group.level - 1] > 0);
@@ -150,12 +198,27 @@ function SpellLists() {
                 className={`SpellLevelBubble SpellLevel${group.level}`}
                 summaryEnd={max > 0 ? <SlotPips max={max} used={used} /> : undefined}
             >
-                {group.entries.length > 0
-                    ? group.entries.map(renderSpellEntry)
+                {group.castables.length > 0
+                    ? group.castables.map(renderSpell)
                     : <p className="ChipListEmpty">No spells of this level.</p>
                 }
             </ListBubble>
         );
+    }
+
+
+    /**
+     * Renders one spell in the flat list. Pact spells keep their "cast at" note.
+     *
+     * @param castable the spell and its sources.
+     *
+     * @returns the spell card.
+     */
+    function renderFlatSpellGroup(castable: CastableSpell) {
+        const castsHigher: boolean = (pactMagic !== null) && (pactIndexes.has(castable.spell.index)) && (castable.spell.level < pactMagic.slotLevel);
+        const note = (castsHigher && pactMagic) ? `cast at ${formatOrdinal(pactMagic.slotLevel)}` : undefined;
+
+        return <SpellCard key={castable.spell.index} spellDetails={castable.spell} tags={getSourceTags(castable.sources)} note={note} />;
     }
 
     const levelGroups = groups.levels.filter(hasLevelContent);
@@ -168,26 +231,46 @@ function SpellLists() {
     if (!hasAnything)
         return <p className="SpellbookEmpty">This character has no spellcasting.</p>;
 
-    return (
-        <>
-            {groups.cantrips.length > 0 &&
-                <ListBubble title="Cantrips" className="CantripBubble" summaryEnd={<span>at will</span>}>
-                    {groups.cantrips.map(renderSpellEntry)}
+    if (sort.mode === "name") {
+        const flattenedSpells = flattenSpellbookGroups(groups, sort.direction);
+
+        return (
+            <>
+                {!searching && <SpellSlotSummary />}
+                <ListBubble title="All Spells" count={flattenedSpells.length} className="AllSpellsBubble">
+                    {flattenedSpells.map(renderFlatSpellGroup)}
                 </ListBubble>
-            }
+            </>
+        );
+    }
 
-            {showPact && pactMagic && 
-                <PactMagicBubble
-                    entries={groups.pact}
-                    slotLevel={pactMagic.slotLevel}
-                    slotCount={pactMagic.slotCount}
-                    used={character.spellSlotsUsed.pact}
-                />
-            }
+    // Built in ascending order (Cantrips, Pact Magic, 1st to 9th), then kept or reversed.
+    const bubbles: ReactNode[] = [];
 
-            {levelGroups.map(renderLevelBubble)}
-        </>
-    );
+    if (groups.cantrips.length > 0) {
+        bubbles.push(
+            <ListBubble key="cantrips" title="Cantrips" className="CantripBubble" summaryEnd={<span>at will</span>}>
+                {groups.cantrips.map(renderSpell)}
+            </ListBubble>
+        );
+    }
+
+    if (showPact && pactMagic) {
+        bubbles.push(
+            <PactMagicBubble
+                key="pact"
+                castableSpells={groups.pact}
+                slotLevel={pactMagic.slotLevel}
+                slotCount={pactMagic.slotCount}
+                used={character.spellSlotsUsed.pact}
+            />
+        );
+    }
+
+    for (const group of levelGroups)
+        bubbles.push(renderLevelBubble(group));
+
+    return <>{orderByDirection(bubbles, sort.direction)}</>;
 }
 
 //#endregion SPELL LISTS
@@ -286,32 +369,10 @@ function renderPoolLevel(level: PreparePool["levels"][number]) {
 }
 
 
-/**
- * Renders a prepared caster's pool. Starts collapsed, since a full class list is long.
- *
- * @param pool the class's pool.
- *
- * @returns the bubble.
- */
-function renderPreparePool(pool: PreparePool) {
-    return (
-        <ListBubble
-            key={pool.className}
-            title={`Prepare ${pool.label} Spells`}
-            className="PoolBubble"
-            startOpen={false}
-            summaryEnd={<span>{pool.count} / {pool.limit}</span>}
-        >
-            {pool.levels.map(renderPoolLevel)}
-        </ListBubble>
-    );
-}
-
-
-/** A pool for each class that prepares spells. Known casters have none. */
+/** A pool for each class that prepares spells, sorted like the left page. Known casters have none. */
 function PreparePools() {
     const { character, derived, listControls } = useViewCharacterData();
-    const query = listControls.spellbook.query;
+    const { query, sort } = listControls.spellbook;
     const pools: PreparePool[] = [];
 
     for (const characterClass of character.classes) {
@@ -319,6 +380,41 @@ function PreparePools() {
 
         if (pool)
             pools.push(pool);
+    }
+
+    /**
+     * Renders a pool's contents: level headings in order or reversed, or one list by name.
+     *
+     * @param pool the class's pool.
+     *
+     * @returns the pool's body.
+     */
+    function renderPoolBody(pool: PreparePool) {
+        if (sort.mode === "name")
+            return <ul className="PoolList">{flattenPreparePool(pool, sort.direction).map(renderPrepareOption)}</ul>;
+
+        return orderByDirection(pool.levels, sort.direction).map(renderPoolLevel);
+    }
+
+    /**
+     * Renders a prepared caster's pool. Starts collapsed, since a full class list is long.
+     *
+     * @param pool the class's pool.
+     *
+     * @returns the bubble.
+     */
+    function renderPreparePool(pool: PreparePool) {
+        return (
+            <ListBubble
+                key={pool.className}
+                title={`Prepare ${pool.label} Spells`}
+                className="PoolBubble"
+                startOpen={false}
+                summaryEnd={<span>{pool.count} / {pool.limit}</span>}
+            >
+                {renderPoolBody(pool)}
+            </ListBubble>
+        );
     }
 
     return <>{pools.map(renderPreparePool)}</>;

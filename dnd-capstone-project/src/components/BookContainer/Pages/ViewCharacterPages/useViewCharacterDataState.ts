@@ -7,6 +7,7 @@ import { useCharacterDerivedValues } from "@/character/useCharacterDerivedValues
 import type { AbilityOverrides } from "@/character/helpers/checkHelpers";
 import type { AbilityKey } from "@/data/dnd5e_2014/abilities";
 import { EMPTY_LIST_CONTROLS, type ListControlsByKey, type ListKey } from "./listControls";
+import { getNextSort, type SortMode } from "./listControls";
 
 /**
  * Builds the view pages' data from a loaded character: maps it to the pages' shape, then works out its calculated values.
@@ -39,6 +40,7 @@ export function useViewCharacterDataState(characterFullData: CharacterFullData):
     const [hasInspiration, setHasInspiration] = useState(false);
     const [listControls, setListControls] = useState<ListControlsByKey>(EMPTY_LIST_CONTROLS);
 
+    //#region ATTRIBUTES PAGE 
 
     /**
      * Picks the ability for a skill, tool or vehicle row. Picking its default removes the override, so only real overrides are kept.
@@ -70,6 +72,10 @@ export function useViewCharacterDataState(characterFullData: CharacterFullData):
         setAbilityOverrides(applyOverride);
     }
 
+    //#endregion ATTRIBUTES PAGE 
+
+
+    //#region SearchToolbar 
 
     /**
      * Changes one list's search text. Keeps the other lists, and this list's other choices.
@@ -99,6 +105,32 @@ export function useViewCharacterDataState(characterFullData: CharacterFullData):
     }
 
 
+    /**
+     * Presses one of a view Page's sort buttons. Preserves search and other Pages. 
+     * 
+     * @param listKey The key for the Page which is to be sorted. 
+     * @param mode The sort mode button pressed. 
+     */
+    function pressListSort(listKey: ListKey, mode: SortMode) {
+        
+        function applySort(previous: ListControlsByKey): ListControlsByKey {
+            const listSort = getNextSort(previous[listKey].sort, mode);
+
+            return {
+                ...previous, 
+                [listKey]: {
+                    ...previous[listKey],
+                    sort: listSort
+                }
+            }
+        }
+
+        setListControls(applySort);
+    }
+
+    //#endregion SearchToolbar
+
+
     return { 
         character, 
         derived, 
@@ -108,5 +140,6 @@ export function useViewCharacterDataState(characterFullData: CharacterFullData):
         setHasInspiration,
         listControls, 
         setListQuery,
+        pressListSort,
     };
 }

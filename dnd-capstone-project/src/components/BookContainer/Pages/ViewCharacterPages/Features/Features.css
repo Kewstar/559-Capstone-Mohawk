@@ -30,12 +30,13 @@
     .OriginClass-warlock   { --sticker-fill: var(--sticker-lilac); }
     .OriginClass-wizard    { --sticker-fill: var(--sticker-teal); }
 
-    .FeatureLevel0 { --sticker-fill: var(--sticker-sky); }
-    .FeatureLevel1 { --sticker-fill: var(--sticker-lime); }
-    .FeatureLevel2 { --sticker-fill: var(--sticker-butter); }
-    .FeatureLevel3 { --sticker-fill: var(--sticker-peach); }
-    .FeatureLevel4 { --sticker-fill: var(--sticker-rose); }
-    .FeatureLevel5 { --sticker-fill: var(--sticker-lilac); }
+    .FeatureLevel0          { --sticker-fill: var(--sticker-sky); }
+    .FeatureLevel1          { --sticker-fill: var(--sticker-lime); }
+    .FeatureLevel2          { --sticker-fill: var(--sticker-butter); }
+    .FeatureLevel3          { --sticker-fill: var(--sticker-peach); }
+    .FeatureLevel4          { --sticker-fill: var(--sticker-rose); }
+    .FeatureLevel5          { --sticker-fill: var(--sticker-lilac); }
+    .AllFeaturesBubble      { --sticker-fill: var(--sticker-lilac); }
 
 
     /* ---------- Origins ---------- */
