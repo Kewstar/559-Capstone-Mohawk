@@ -1,5 +1,6 @@
 // characterPayloadValidator.ts
 import type { CharacterPayload } from '@shared/character/payloadTypes';
+import { invalid, isFilledString, isRecord } from './validatorHelpers';
 
 
 /** The highest total level across every class. */
@@ -29,47 +30,6 @@ const CLASS_LIST_KEYS = ['proficiencies', 'asi_choices', 'spells'] as const;
 export type CharacterPayloadValidation =
     | { isValid: true; payload: CharacterPayload }
     | { isValid: false; message: string };
-
-
-
-//#region HELPERS
-
-/**
- * Checks that a value is a plain object (not null, not an array).
- *
- * @param value the value to check.
- *
- * @returns true when it is an object whose keys can be read.
- */
-function isRecord(value: unknown): value is Record<string, unknown> {
-    return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-
-/**
- * Checks that a value is a string with something in it besides spaces.
- *
- * @param value the value to check.
- *
- * @returns true for a non-empty string.
- */
-function isFilledString(value: unknown): value is string {
-    return typeof value === 'string' && value.trim() !== '';
-}
-
-
-/**
- * Builds a failed validation.
- *
- * @param message the message to send back to the user.
- *
- * @returns the failed result.
- */
-function invalid(message: string): CharacterPayloadValidation {
-    return { isValid: false, message };
-}
-
-//#endregion HELPERS
 
 
 

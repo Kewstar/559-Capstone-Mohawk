@@ -322,6 +322,27 @@
         justify-content: center;
         font-size: 1rem;
         color: #FFFFFF;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+        column-gap: 0.25rem;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 0 0.3rem;
+    }
+
+    .HpCurrentValue {
+        text-align: right;
+    }
+
+    .HpMaxValue {
+        text-align: left;
+    }
+
+    .HpMeterValue .HpCurrentInput {
+        box-sizing: border-box;
+        width: 100%;
+        text-align: right;
     }
 
     .HpFields {

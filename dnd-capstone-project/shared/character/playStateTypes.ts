@@ -1,0 +1,9 @@
+// playStateTypes.ts
+
+/**
+ * The in-play values an owner can change from the view pages.
+ * Every field is optional: only the fields sent are saved. More are added here (temp HP, inspiration, spent slots…).
+ */
+export interface PlayStatePatch {
+    current_hp?: number;
+}

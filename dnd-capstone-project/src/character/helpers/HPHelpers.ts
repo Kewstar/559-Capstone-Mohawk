@@ -102,3 +102,60 @@ function getFirstLevelHp(size: number, conMod: number): number {
 function getAverageHpGain(size: number, conMod: number): number {
     return Math.max(1, size / 2 + 1 + conMod);
 }
+
+
+
+/** What was typed into the current HP box. */
+export interface HpChange {
+    kind: "set" | "heal" | "damage";
+    amount: number;
+}
+
+
+/**
+ * Reads what was typed into the current HP box: 
+ *  - "`52`" sets to the value.
+ *  - "`+7`" adds the value (heals).
+ *  - "`-20`" subracts the value (deals damage).
+ *
+ * @param text What was typed. Spaces are ignored, "+ 7" works too.
+ *
+ * @returns The change, or null when it isn't a whole number with an optional + or -.
+ */
+export function parseHpInput(text: string): HpChange | null {
+    const match = /^([+-]?)(\d+)$/.exec(text.replace(/\s+/g, ""));
+
+    if (!match)
+        return null;
+
+    const amount = Number(match[2]);
+
+    if (match[1] === "+")
+        return { kind: "heal", amount };
+
+    if (match[1] === "-")
+        return { kind: "damage", amount };
+
+    return { kind: "set", amount };
+}
+
+
+/**
+ * Works out the new current HP, kept between 0 and the maximum.
+ *
+ * @param currentHp the HP now.
+ * @param maxHp the maximum.
+ * @param change what was typed.
+ *
+ * @returns the new current HP.
+ */
+export function applyHpChange(currentHp: number, maxHp: number, change: HpChange): number {
+    let next = change.amount;
+
+    if (change.kind === "heal")
+        next = currentHp + change.amount;
+    else if (change.kind === "damage")
+        next = currentHp - change.amount;
+
+    return Math.min(maxHp, Math.max(0, next));
+}

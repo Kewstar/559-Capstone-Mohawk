@@ -1,60 +1,29 @@
 // ViewCharacterContext.tsx
 import "./ViewCharacterContext.css";
-import { createContext, useContext, type Dispatch, type ReactNode, type SetStateAction } from "react";
-import { useViewCharacterDataState } from "./useViewCharacterDataState";
+import { createContext, useContext, type ReactNode } from "react";
+import { useViewCharacterDataState } from "./viewState/useViewCharacterDataState";
 import type { CharacterFullData } from "@shared/character/fullDataTypes";
 import { useBookMode } from "../../BookModeContextProvider";
 import type { LoadedCharacter } from "@/character/characterMapper";
 import type { CharacterDerivedValues } from "@/character/useCharacterDerivedValues";
-import type { AbilityOverrides } from "@/character/helpers/checkHelpers";
-import type { AbilityKey } from "@/data/dnd5e_2014/abilities";
-import type { ListControlsByKey, ListKey, SortMode } from "./listControls";
+import type { EditMode } from "./viewState/useEditMode";
+import type { ListControlState } from "./viewState/useListControls";
+import type { AttributeChoices } from "./viewState/useAttributeChoices";
+import type { HPEdits } from "./viewState/useHPEdits";
 
 
-/** What every view page can read. Only provided once a character is loaded. */
-export interface ViewCharacterContextValue {
-    /** The character's choices, in the same shape as character creation, plus its stored values. */
+/** Everything the view pages read from context. Each area's fields come from its own hook. */
+export type ViewCharacterContextValue = {
     character: LoadedCharacter;
-    /** Values calculated from the character: ability values and modifiers, AC, max HP, and more. */
     derived: CharacterDerivedValues;
-
-    /** True when the viewer owns the character, so editing is allowed. */
-    canEdit: boolean;
-    /** True while edit mode is on. Always false when `canEdit` is false. */
-    isEditing: boolean;
-    /** Switches edit mode on or off. */
-    toggleEditing: () => void;
     
-    /** Abilities picked for skill, tool and vehicle rows this visit. Not saved yet. */
-    abilityOverrides: AbilityOverrides;
-    /** Picks a row's ability. Picking its default removes the override. */
-    setAbilityOverride: (rowIndex: string, ability: AbilityKey, defaultAbility: AbilityKey) => void;
-    
-    /** Whether the character has inspiration. Not saved yet. */
-    hasInspiration: boolean;
-    setHasInspiration: Dispatch<SetStateAction<boolean>>;
-    
-    /** Each list's search, sort and filter choices. Reset when a different character is viewed. */
-    listControls: ListControlsByKey;
-    /** Changes one list's search text. */
-    setListQuery: (listKey: ListKey, query: string) => void;
-
-    /** Presses one of a view Page's sort buttons. */
-    pressListSort: (listKey: ListKey, mode: SortMode) => void;
-
-    /** Turns one filter chip on or off. */
-    toggleListFilter: (listKey: ListKey, rowKey: string, value: string) => void;
-    
-    /** Turns every filter chip off. */
-    clearListFilters: (listKey: ListKey) => void;
-    
-    /** Opens or closes a list's filter panel. */
-    toggleFilterPanel: (listKey: ListKey) => void;
-    
-    /** Shows or hides the filter rows past the first few. */
-    toggleMoreFilters: (listKey: ListKey) => void;
-
+    /** The last save's error message, or null. */
+    saveError: string | null;
 }
+    & EditMode
+    & ListControlState
+    & AttributeChoices
+    & HPEdits;
 
 
 const ViewCharacterContext = createContext<ViewCharacterContextValue | null>(null);

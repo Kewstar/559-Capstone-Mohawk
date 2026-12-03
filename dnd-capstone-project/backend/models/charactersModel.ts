@@ -3,9 +3,10 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { CharacterPayload } from "@shared/character/payloadTypes";
 import type { CharacterSummary } from "@shared/character/summaryTypes";
 import type { CharacterFullData } from "@shared/character/fullDataTypes";
+import type { PlayStatePatch } from "@shared/character/playStateTypes";
 
 
-
+//#region CREATE 
 
 /**
  * Saves a character and its choices to the supabase DB. 
@@ -20,9 +21,13 @@ export async function postNewCharacter(supabase: SupabaseClient, payload: Charac
     return supabase.rpc('save_character', { p_payload: payload });
 }
 
+//#endregion CREATE 
 
 
 
+
+
+//#region READ 
 
 /**
  * Retrieves a summary of each of the user's characters, for the character list.
@@ -137,7 +142,42 @@ export async function getSingleCharacterData(supabase: SupabaseClient, character
         .overrideTypes<CharacterFullData, { merge: false }>();
 }
 
+//#region UPDATE 
 
+/**
+ * Saves in-play values for one of the user's characters.
+ *
+ * @remarks Filters by user_id as well as RLS, so only the owner's row can ever match.
+ *
+ * @param supabase The request's client.
+ * @param characterId The character.
+ * @param userId The signed-in user.
+ * @param patch The fields to save.
+ *
+ * @returns The updated row's id, or an empty list when the user doesn't own a character with that id.
+ */
+export async function updateCharacterPlayState(
+    supabase: SupabaseClient,
+    characterId: number,
+    userId: string,
+    patch: PlayStatePatch
+) {
+    return supabase
+        .from('characters')
+        .update(patch)
+        .eq('id', characterId)
+        .eq('user_id', userId)
+        .select('id');
+}
+
+//#region UPDATE 
+
+
+
+
+
+
+//#endregion UPDATE 
 
 /**
  * Deletes one of the user's characters. Its child rows are removed by ON DELETE CASCADE.
@@ -154,3 +194,5 @@ export async function deleteCharacter(supabase: SupabaseClient, characterId: num
         .eq('id', characterId)
         .select('id');
 }
+
+//#endregion DELETE 

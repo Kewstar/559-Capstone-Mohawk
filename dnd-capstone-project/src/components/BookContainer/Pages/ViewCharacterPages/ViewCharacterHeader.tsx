@@ -11,6 +11,7 @@ import { useViewCharacterData } from "./ViewCharacterContext";
 import { describeBackground, describeRace, describeSize, getClassLabelParts, getDisplayName, type ClassLabel } from "@/character/helpers/describeHelpers";
 import { NavScrollGroup } from "@/components/BookContainer/Navbar/NavScrollGroup";
 import { EditControl } from "./components/EditControl";
+import { CurrentHPInput } from "./components/CurrentHPInput";
 
 
 //#region IDENTITY
@@ -163,7 +164,7 @@ function toFieldValue(value: number): number | "" {
 
 /** Current and maximum HP inside a meter, with the temp HP and max HP bonus fields underneath. */
 function HitPoints() {
-    const { character, derived } = useViewCharacterData();
+    const { character, derived, isEditing, saveError } = useViewCharacterData();
 
     const maxHp = derived.maxHp + PLACEHOLDER_MAX_HP_BONUS;
     const fillPercent = getHpPercent(character.currentHp, maxHp);
@@ -180,7 +181,11 @@ function HitPoints() {
             >
                 <span className="HpMeterFill" style={{ width: `${fillPercent}%` }} />
                 <span className="HpMeterValue">
-                    {character.currentHp} / {maxHp}
+                    {isEditing
+                        ? <CurrentHPInput key={character.currentHp} currentHP={character.currentHp} maxHP={maxHp} />
+                        : <span className="HpCurrentValue">{character.currentHp}</span>
+                    }
+                    <span className="HpMaxValue">/ {maxHp}</span>
                 </span>
             </div>
 
@@ -202,6 +207,7 @@ function HitPoints() {
                     value={toFieldValue(PLACEHOLDER_MAX_HP_BONUS)}
                 />
             </div>
+            {saveError && <p className="SaveError" role="alert">{saveError}</p>}
         </div>
     );
 }
