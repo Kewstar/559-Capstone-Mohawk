@@ -15,18 +15,45 @@
     position: absolute;
     inset: 0;
     overflow-y: auto;
-    container-type: inline-size;     /* lets Core.css's @container query work */
-
     display: flex;
     flex-direction: column;
     gap: 1rem;
-    padding: 24px 0 12rem;
+    
+    /* lets Core.css's @container query work */
+    container-type: inline-size;    
+
+    /* Bottom margin so the last item clears the scroll fade.
+       If useMouseEvents is turned back on, the bottom corners start page turns: keep them clear of clickable content. */
+    padding: 24px 0 3rem;
     width: 100%;
+    --page-fade: 32px;
 }
 
 .PageScroll > * {
     flex-shrink: 0;
 }
+
+
+/* Fade whichever end has content scrolled out of view. data-overflow-* comes from useScrollEdges.
+   Only the content fades; the paper is drawn on .Page behind it. */
+/* .PageScroll {
+} */
+
+.PageScroll[data-overflow-start="true"] {
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--page-fade));
+            mask-image: linear-gradient(to bottom, transparent, #000 var(--page-fade));
+}
+
+.PageScroll[data-overflow-end="true"] {
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--page-fade)), transparent);
+            mask-image: linear-gradient(to bottom, #000 calc(100% - var(--page-fade)), transparent);
+}
+
+.PageScroll[data-overflow-start="true"][data-overflow-end="true"] {
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--page-fade), #000 calc(100% - var(--page-fade)), transparent);
+            mask-image: linear-gradient(to bottom, transparent, #000 var(--page-fade), #000 calc(100% - var(--page-fade)), transparent);
+}
+
 
 @scope (.PageScroll) {
 

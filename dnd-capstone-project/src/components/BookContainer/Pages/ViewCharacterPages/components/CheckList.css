@@ -21,16 +21,36 @@
         min-width: 0;
     }
 
+    /* A small chip in the ability's colour. Still a real select: only its closed look changes. */
     .CheckAbility {
-        padding: 0 0.1rem;
+        --chip-fill: var(--sticker-cream);
+
+        box-sizing: border-box;
+        width: 3.1rem;
+        text-align: center;
+        text-align-last: center;
+        appearance: none;
+        padding: 0 0.4rem;
         font: inherit;
-        font-size: 0.7rem;
-        color: var(--ink-soft);
-        background: transparent;
-        border: none;
-        border-bottom: 1px dotted rgba(74, 59, 34, 0.5);
+        font-size: 0.68rem;
+        line-height: 1.35;
+        color: var(--ink);
+        background: color-mix(in srgb, var(--chip-fill) 60%, white);
+        border: 1px solid rgba(74, 59, 34, 0.2);
+        border-radius: 999px;
         cursor: pointer;
     }
+
+    .CheckAbility:hover {
+        background: var(--chip-fill);
+    }
+
+    .CheckAbility[data-ability="str"] { --chip-fill: var(--ability-str-fill); }
+    .CheckAbility[data-ability="dex"] { --chip-fill: var(--ability-dex-fill); }
+    .CheckAbility[data-ability="con"] { --chip-fill: var(--ability-con-fill); }
+    .CheckAbility[data-ability="int"] { --chip-fill: var(--ability-int-fill); }
+    .CheckAbility[data-ability="wis"] { --chip-fill: var(--ability-wis-fill); }
+    .CheckAbility[data-ability="cha"] { --chip-fill: var(--ability-cha-fill); }
 
     .CheckAbility:focus-visible {
         outline: 2px solid var(--heading-outline);

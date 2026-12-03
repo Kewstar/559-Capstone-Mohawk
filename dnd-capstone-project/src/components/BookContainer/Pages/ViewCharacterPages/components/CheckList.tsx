@@ -93,6 +93,8 @@ function CheckRowItem({ row, showPassive }: CheckRowItemProps) {
 
             <select
                 className="CheckAbility"
+                data-ability={ability}
+                data-changed={isChanged}
                 value={ability}
                 onChange={handleAbilityChange}
                 aria-label={`Ability for ${row.name}`}

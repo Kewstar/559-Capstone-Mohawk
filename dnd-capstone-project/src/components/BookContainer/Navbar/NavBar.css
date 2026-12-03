@@ -2,6 +2,10 @@
 
 @scope (.NavRoot) {
 
+    :scope {
+        font-family: "Georgia", "Garamond", serif;
+    }
+    
     /* —— Tab Colours Section —— */
     /* Each tab reads its colours from data-tab (set in NavBar.tsx).
        --tab-fill: inactive tint, --tab-ink: inactive text, --tab-strong: active fill (white text). */
@@ -142,6 +146,7 @@
         background-color: var(--tab-fill);
         color: var(--tab-ink);
         font-weight: 700;
+        font-family: inherit;
         letter-spacing: 0.06em;
         white-space: nowrap;
         cursor: pointer;
