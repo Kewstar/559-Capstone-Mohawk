@@ -58,13 +58,13 @@ function EquipStatus({ stack, itemDetails }: EquipStatusProps) {
 
 
 interface ItemCardProps {
-    entry: EquippedItem;
+    equippedItem: EquippedItem;
 }
 
 
 /** One item: name, quantity and equip status in the header; its details below when opened. */
-function ItemCard({ entry }: ItemCardProps) {
-    const { inventoryStack: stack, itemDetails } = entry;
+function ItemCard({ equippedItem }: ItemCardProps) {
+    const { inventoryStack: stack, itemDetails } = equippedItem;
 
     return (
         <details className={stack.equipped > 0 ? "ItemCard IsEquipped" : "ItemCard"}>
@@ -82,12 +82,12 @@ function ItemCard({ entry }: ItemCardProps) {
 /**
  * Renders one item card.
  *
- * @param entry the stack and its item.
+ * @param equippedItem the stack and its item.
  *
  * @returns the card.
  */
-function renderItemCard(entry: EquippedItem) {
-    return <ItemCard key={entry.inventoryStack.itemIndex} entry={entry} />;
+function renderItemCard(equippedItem: EquippedItem) {
+    return <ItemCard key={equippedItem.inventoryStack.itemIndex} equippedItem={equippedItem} />;
 }
 
 
@@ -145,12 +145,12 @@ function describeEquippedItem(itemDetails: ItemDetails): string {
 /**
  * Renders one equipped item's line.
  *
- * @param entry the stack and its item.
+ * @param equippedItem the stack and its item.
  *
  * @returns the list item.
  */
-function renderEquippedRow(entry: EquippedItem) {
-    const { inventoryStack: stack, itemDetails } = entry;
+function renderEquippedRow(equippedItem: EquippedItem) {
+    const { inventoryStack: stack, itemDetails } = equippedItem;
 
     return (
         <li key={stack.itemIndex} className="EquippedRow">

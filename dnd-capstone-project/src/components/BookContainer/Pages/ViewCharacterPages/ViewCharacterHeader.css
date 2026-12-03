@@ -163,6 +163,7 @@
     /* ---------- Portrait & identity ---------- */
 
     .HeaderPortrait {
+        grid-area: portrait;
         width: var(--portrait-size);
         height: var(--portrait-size);
         border: 3px solid var(--heading-outline);
@@ -185,9 +186,15 @@
 
     .HeaderIdentity {
         min-width: 0;
-        display: flex;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-areas:
+            "name     name     actions"
+            "portrait classes  classes"
+            "portrait origin   origin";
+        column-gap: 0.75rem;
+        row-gap: 0.15rem;
         align-items: center;
-        gap: 0.75rem;
         padding: 0.45rem 0.75rem;
         background: var(--bubble-bg);
         border: var(--bubble-border);
@@ -196,6 +203,7 @@
     }
 
     .HeaderName {
+        grid-area: name;
         margin: 0;
         font-size: 1.3rem;
         line-height: 1.2;
@@ -204,11 +212,11 @@
 
     /* min-width: 0 lets the class row scroll instead of stretching the bubble. */
     .HeaderIdentityText {
-        flex: 1;
-        min-width: 0;
+        display: contents;
     }
 
     .HeaderLine {
+        grid-area: origin;
         margin: 0.15rem 0 0;
         font-size: 0.85rem;
         color: var(--ink-soft);
@@ -217,10 +225,17 @@
         text-overflow: ellipsis;
     }
 
+    /* The lock, top right, level with the name. */
+    .HeaderActions {
+        grid-area: actions;
+        align-self: start;
+    }
+
 
     /* ---------- Class cells ---------- */
 
     .ClassCells {
+        grid-area: classes;
         display: flex;
         flex-wrap: nowrap;
         overflow-x: auto;

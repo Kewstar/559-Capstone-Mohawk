@@ -111,7 +111,7 @@ function renderClassFeatures(characterClass: CharacterClass) {
 }
 
 type ClassRowProps = {
-    entry: CharacterClass;
+    characterClass: CharacterClass;
     index: number;
 };
 
@@ -122,7 +122,7 @@ type ClassRowProps = {
  * 
  * @returns The HTML elements containing the selects for a class and level. 
  */
-function ClassRow({ entry: characterClass, index: classIdx }: ClassRowProps) {
+function ClassRow({ characterClass, index: classIdx }: ClassRowProps) {
     const { classes, setClassName, setClassLevel, removeClass, setSubclass } = useNewCharacterData();
     const levels = Array.from({ length: getMaxLevelForClass(classes, classIdx) }, toLevel);
 
@@ -199,19 +199,19 @@ function renderSubclassOption(subclass: Subclass) {
 
 
 /**
- * Renders a ClassRow for one entry.
+ * Renders a ClassRow for one characterClass.
  * 
- * @param characterClass the class entry.
+ * @param characterClass One class the character has taken levels in.
  * @param index its position.
  * 
  * @returns the row.
  */
 function renderClassRow(characterClass: CharacterClass, index: number) {
-    return <ClassRow key={characterClass.name} entry={characterClass} index={index} />;
+    return <ClassRow key={characterClass.name} characterClass={characterClass} index={index} />;
 }
 
 /** 
- * The placeholder row shown before any class is chosen; picking a class creates the first entry. 
+ * The placeholder row shown before any class is chosen; picking a class creates the first CharacterClass in their list of classes. 
  * 
  * @returns The HTML placeholder row. 
  */

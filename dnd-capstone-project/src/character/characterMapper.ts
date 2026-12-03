@@ -20,6 +20,8 @@ import { SPELL_LEVEL_MAX } from "@/data/dnd5e_2014/classes/spellRules";
 /** A saved character in the shape the pages use, plus the stored values `CharacterData` doesn't hold. */
 export type LoadedCharacter = CharacterData & {
     id: number;
+    /** The owner's auth user id, to decide who can edit. */
+    ownerId: string;
     status: CharacterFullData["status"];
     currentHp: number;
     hpUseAverage: boolean;
@@ -415,6 +417,7 @@ export function toLoadedCharacter(data: CharacterFullData): LoadedCharacter {
 
     return {
         id: data.id,
+        ownerId: data.user_id,
         status: data.status,
         currentHp: data.current_hp,
         hitDiceUsed: toHitDiceUsed(data.character_classes),

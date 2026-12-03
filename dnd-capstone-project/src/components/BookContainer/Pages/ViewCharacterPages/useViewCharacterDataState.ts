@@ -9,6 +9,14 @@ import type { AbilityKey } from "@/data/dnd5e_2014/abilities";
 import { EMPTY_LIST_CONTROLS, type ListControls, type ListControlsByKey, type ListKey } from "./listControls";
 import { getNextSort, type SortMode } from "./listControls";
 import { toggleFilterValue } from "@/lib/filterHelpers";
+import { useAuth } from "@/context/AuthContext";
+
+
+/** 
+ * Flag that determines if an owner's sheet opens in edit mode. 
+ * Viewers who can't edit always see it read-only. 
+ */
+const START_IN_EDIT_MODE = true;
 
 /**
  * Builds the view pages' data from a loaded character: maps it to the pages' shape, then works out its calculated values.
@@ -37,9 +45,39 @@ export function useViewCharacterDataState(characterFullData: CharacterFullData):
     
     const derived = useCharacterDerivedValues(character);
     
+    const { user } = useAuth();
+    const [isEditingRequested, setIsEditingRequested] = useState(START_IN_EDIT_MODE);
+
+    /** Only the owner can edit. Party members viewing the sheet never can. */
+    const canEdit: boolean = ( (user !== null) && (user.id === character.ownerId) );
+
+    /** Editing is on only when it was switched on and the viewer is allowed to. */
+    const isEditing: boolean = (canEdit && isEditingRequested);
+
+    // Character States: 
     const [abilityOverrides, setAbilityOverrides] = useState<AbilityOverrides>({});
     const [hasInspiration, setHasInspiration] = useState(false);
     const [listControls, setListControls] = useState<ListControlsByKey>(EMPTY_LIST_CONTROLS);
+
+
+    //#region EDITING 
+
+    /**
+     * Switches edit mode on or off. Does nothing for viewers who can't edit.
+     */
+    function toggleEditing() {
+
+        /** @returns Flips edit mode to its opposite state (on/off). */
+        function flip(previous: boolean): boolean {
+            return !previous;
+        }
+
+        if (canEdit)
+            setIsEditingRequested(flip);
+    }
+    
+    //#endregion
+
 
     //#region ATTRIBUTES PAGE 
 
@@ -202,6 +240,9 @@ export function useViewCharacterDataState(characterFullData: CharacterFullData):
     return { 
         character, 
         derived, 
+        canEdit, 
+        isEditing, 
+        toggleEditing,
         abilityOverrides, 
         setAbilityOverride, 
         hasInspiration, 

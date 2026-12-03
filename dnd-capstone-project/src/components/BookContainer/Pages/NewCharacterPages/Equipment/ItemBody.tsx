@@ -35,7 +35,7 @@ function formatIndex(index: string): string {
 
 
 /**
- * Formats a damage entry, e.g. "1d8 slashing".
+ * Formats a damage label, ex. "`1d8 slashing`".
  *
  * @param damage the damage.
  *

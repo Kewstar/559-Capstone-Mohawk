@@ -73,7 +73,7 @@ export async function getSingleCharacterData(supabase: SupabaseClient, character
     return supabase
         .from('characters')
         .select(`
-            id, status, name, alignment,
+            id, user_id, status, name, alignment,
             race_id, subrace_id, background_id,
             player_name, pronouns, deity, age, height, weight, eyes, hair, skin,
             appearance, backstory, allies, notes,

@@ -10,18 +10,19 @@ import { ShieldIcon } from "@/character/components/ShieldIcon";
 import { useViewCharacterData } from "./ViewCharacterContext";
 import { describeBackground, describeRace, describeSize, getClassLabelParts, getDisplayName, type ClassLabel } from "@/character/helpers/describeHelpers";
 import { NavScrollGroup } from "@/components/BookContainer/Navbar/NavScrollGroup";
+import { EditControl } from "./components/EditControl";
 
 
 //#region IDENTITY
 
 /**
- * Turns a class entry into the shape the label helpers take.
+ * Turns a character class into the shape the label helpers take.
  *
- * @param characterClass the class.
+ * @param characterClass One class the character has taken levels in.
  *
- * @returns the entry.
+ * @returns The labelled class.
  */
-function toClassLabelEntry(characterClass: CharacterClass): ClassLabel {
+function toCharacterClassLabel(characterClass: CharacterClass): ClassLabel {
     return { classId: characterClass.name, level: characterClass.level, subclassId: characterClass.subclassId };
 }
 
@@ -61,7 +62,7 @@ function HeaderPortrait() {
  * @returns the cell.
  */
 function renderClassCell(characterClass: CharacterClass) {
-    const { title, subclass } = getClassLabelParts(toClassLabelEntry(characterClass));
+    const { title, subclass } = getClassLabelParts(toCharacterClassLabel(characterClass));
 
     return (
         <span key={characterClass.name} className="ClassCell">
@@ -79,7 +80,7 @@ function renderClassCell(characterClass: CharacterClass) {
  * and the race/background/alignment line. Missing parts are left out.
  */
 function Identity() {
-    const { character } = useViewCharacterData();
+    const { character, isEditing } = useViewCharacterData();
 
     const originLine = [
         describeSize(character.race?.name ?? null),
@@ -89,7 +90,8 @@ function Identity() {
     ].filter(hasText).join(" · ");
 
     return (
-        <div className="HeaderIdentity IdentityBubble">
+        <div className="HeaderIdentity IdentityBubble" data-editing={isEditing}>
+            
             <HeaderPortrait />
 
             <div className="HeaderIdentityText">
@@ -105,6 +107,11 @@ function Identity() {
                     <p className="HeaderLine" title={originLine}>{originLine}</p>
                 }
             </div>
+
+            <div className="HeaderActions">
+                <EditControl />
+            </div>
+
         </div>
     );
 }

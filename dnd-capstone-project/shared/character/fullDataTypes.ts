@@ -60,6 +60,8 @@ export interface ConditionFullData {
  */
 export type CharacterFullData = CharacterRowPayload & {
     id: number;
+    /** The owner's auth user id. Only the owner can edit. */
+    user_id: string;
     profile_picture_url: string | null;
     updated_at: string;
 

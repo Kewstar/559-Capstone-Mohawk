@@ -17,6 +17,13 @@ export interface ViewCharacterContextValue {
     character: LoadedCharacter;
     /** Values calculated from the character: ability values and modifiers, AC, max HP, and more. */
     derived: CharacterDerivedValues;
+
+    /** True when the viewer owns the character, so editing is allowed. */
+    canEdit: boolean;
+    /** True while edit mode is on. Always false when `canEdit` is false. */
+    isEditing: boolean;
+    /** Switches edit mode on or off. */
+    toggleEditing: () => void;
     
     /** Abilities picked for skill, tool and vehicle rows this visit. Not saved yet. */
     abilityOverrides: AbilityOverrides;
