@@ -8,13 +8,15 @@ import { CoinPurse } from "../../NewCharacterPages/Equipment/CoinPurse";
 import { ItemBody } from "../../NewCharacterPages/Equipment/ItemBody";
 import {
     getEquippedItems, groupInventoryByType, isSingleEquip,
-    type EquippedItem, type InventoryGroup, searchInventory,
+    type EquippedItem, type InventoryGroup,
     listInventoryByName
 } from "@/character/helpers/equipmentHelpers";
 import type { ItemDetails } from "@/data/dnd5e_2014/inventory/equipment";
 import type { InventoryStack } from "@/character/helpers/equipmentHelpers";
 import { isSearching } from "@/lib/searchHelpers";
 import { orderByDirection } from "@/lib/sortHelpers";
+import { countActiveFilters, describeNoMatches } from "@/lib/filterHelpers";
+import { narrowInventory } from "@/character/filters/inventoryFilters";
 
 
 
@@ -206,17 +208,17 @@ export function InventoryBlockLeft() {
  */
 export function InventoryBlockRight() {
     const { derived, listControls } = useViewCharacterData();
-    const { query, sort } = listControls.inventory;
-    const searching = isSearching(query);
-    const matches = searchInventory(derived.fullInventory, query);
+    const { query, sort, filters } = listControls.inventory;
+    const narrowing = isSearching(query) || (countActiveFilters(filters) > 0);
+    const matches = narrowInventory(derived.fullInventory, query, filters);
 
     if (derived.fullInventory.length === 0)
         return null;
 
-    if ( (searching) && (matches.length === 0) ) {
+    if ( (narrowing) && (matches.length === 0) ) {
         return (
             <NoFlip className="InventoryColumn">
-                <p className="InventoryEmpty">No items match “{query.trim()}”.</p>
+                <p className="InventoryEmpty">{describeNoMatches("items", query)}</p>
             </NoFlip>
         );
     }
@@ -234,7 +236,7 @@ export function InventoryBlockRight() {
     }
 
     // While searching, kinds with no matches are hidden; otherwise every kind is shown.
-    const groups = orderByDirection(groupInventoryByType(matches, searching), sort.direction);
+    const groups = orderByDirection(groupInventoryByType(matches, narrowing), sort.direction);
 
     return (
         <NoFlip className="InventoryColumn">

@@ -1,4 +1,5 @@
 // listControls.ts
+import type { FilterSelections } from "@/lib/filterHelpers";
 import type { SortDirection } from "@/lib/sortHelpers";
 
 
@@ -30,13 +31,22 @@ export const DEFAULT_LIST_SORT: ListSort = {
 
 
 
-/** One list's search, sort and filter choices. Sort and filter are added here later. */
+/** One list's search, sort and filter choices. */
 export interface ListControls {
     /** Text typed into the search box. Empty when not searching. */
     query: string;
     
     /** How the list is sorted. */
     sort: ListSort;
+    
+    /** Which filter chips are on. */
+    filters: FilterSelections;
+    
+    /** Whether the filter panel is open. */
+    isFilterOpen: boolean;
+    
+    /** Whether the filter rows past the first few are shown. */
+    showAllFilters: boolean;
 }
 
 
@@ -44,11 +54,21 @@ export interface ListControls {
 export type ListControlsByKey = Record<ListKey, ListControls>;
 
 
+/** A list with nothing chosen. */
+const DEFAULT_LIST_CONTROLS: ListControls = {
+    query: "",
+    sort: DEFAULT_LIST_SORT,
+    filters: {},
+    isFilterOpen: false,
+    showAllFilters: false,
+};
+
+
 /** No choices made: the starting state, and what a reset looks like. */
 export const EMPTY_LIST_CONTROLS: ListControlsByKey = {
-    inventory:  { query: "", sort: DEFAULT_LIST_SORT },
-    spellbook:  { query: "", sort: DEFAULT_LIST_SORT },
-    features:   { query: "", sort: DEFAULT_LIST_SORT },
+    inventory:  DEFAULT_LIST_CONTROLS,
+    spellbook:  DEFAULT_LIST_CONTROLS,
+    features:   DEFAULT_LIST_CONTROLS,
 };
 
 

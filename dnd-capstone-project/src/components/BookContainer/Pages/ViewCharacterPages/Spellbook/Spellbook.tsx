@@ -6,12 +6,14 @@ import { ListBubble } from "../components/ListBubble";
 import { SpellCard } from "../../NewCharacterPages/Spells/SpellCard";
 import { ABILITY_LABELS } from "@/data/dnd5e_2014/abilities";
 import { formatOrdinal, formatSigned } from "@/lib/formatHelpers";
-import { flattenPreparePool, flattenSpellbookGroups, getPreparePool, getSpellbookGroups, getSpellcastingStats } from "@/character/helpers/spellbookHelpers";
+import { flattenPreparePool, flattenSpellbookGroups, getPreparePool, getSpellcastingStats } from "@/character/helpers/spellbookHelpers";
 import type { PrepareOption, PreparePool, CastableSpell, SpellcastingStats, SpellLevelGroup, SpellSource, } from "@/character/helpers/spellbookHelpers";
 import { Pips } from "../components/Pips";
 import { isSearching } from "@/lib/searchHelpers";
 import type { ReactNode } from "react";
 import { orderByDirection } from "@/lib/sortHelpers";
+import { filterPreparePool, narrowSpellbookGroups } from "@/character/filters/spellFilters";
+import { countActiveFilters, describeNoMatches } from "@/lib/filterHelpers";
 
 
 //#region SMALL PIECES
@@ -155,9 +157,9 @@ function SpellSlotSummary() {
  */
 function SpellLists() {
     const { character, derived, listControls } = useViewCharacterData();
-    const { query, sort } = listControls.spellbook;
-    const searching = isSearching(query);
-    const groups = getSpellbookGroups(character.classes, query);
+    const { query, sort, filters } = listControls.spellbook;
+    const narrowing = isSearching(query) || (countActiveFilters(filters) > 0);
+    const groups = narrowSpellbookGroups(character.classes, query, filters);
     const { spellSlotMaximums, pactMagic } = derived;
     const pactIndexes = new Set<string>();
 
@@ -177,7 +179,7 @@ function SpellLists() {
         if (group.castables.length > 0)
             return true;
 
-        return (!searching) && (spellSlotMaximums[group.level - 1] > 0);
+        return (!narrowing) && (spellSlotMaximums[group.level - 1] > 0);
     }
 
     /**
@@ -222,11 +224,11 @@ function SpellLists() {
     }
 
     const levelGroups = groups.levels.filter(hasLevelContent);
-    const showPact: boolean = ( (pactMagic !== null) && ( (!searching) || (groups.pact.length > 0) ) );
+    const showPact: boolean = ( (pactMagic !== null) && ( (!narrowing) || (groups.pact.length > 0) ) );
     const hasAnything: boolean = ( (groups.cantrips.length > 0) || (showPact) || (levelGroups.length > 0) );
 
-    if ( (!hasAnything) && (searching) )
-        return <p className="SpellbookEmpty">No spells match “{query.trim()}”.</p>;
+    if ( (!hasAnything) && (narrowing) )
+        return <p className="SpellbookEmpty">{describeNoMatches("spells", query)}</p>;
 
     if (!hasAnything)
         return <p className="SpellbookEmpty">This character has no spellcasting.</p>;
@@ -236,7 +238,7 @@ function SpellLists() {
 
         return (
             <>
-                {!searching && <SpellSlotSummary />}
+                {!narrowing && <SpellSlotSummary />}
                 <ListBubble title="All Spells" count={flattenedSpells.length} className="AllSpellsBubble">
                     {flattenedSpells.map(renderFlatSpellGroup)}
                 </ListBubble>
@@ -372,14 +374,15 @@ function renderPoolLevel(level: PreparePool["levels"][number]) {
 /** A pool for each class that prepares spells, sorted like the left page. Known casters have none. */
 function PreparePools() {
     const { character, derived, listControls } = useViewCharacterData();
-    const { query, sort } = listControls.spellbook;
+    const { query, sort, filters } = listControls.spellbook;
     const pools: PreparePool[] = [];
 
     for (const characterClass of character.classes) {
         const pool = getPreparePool(characterClass, derived.abilitiesWithCalculatedFields, query);
+        const filtered = pool ? filterPreparePool(pool, filters) : null;
 
-        if (pool)
-            pools.push(pool);
+        if (filtered)
+            pools.push(filtered);
     }
 
     /**

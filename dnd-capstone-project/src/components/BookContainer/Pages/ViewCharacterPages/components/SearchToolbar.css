@@ -1,13 +1,24 @@
 /* SearchToolbar.css — styles for SearchToolbar.tsx. */
 @scope (.SearchToolbar) {
 
+    /* The toolbar row, then the filter panel under it when open. */
     :scope {
+        /* One height for the whole row: the search box and the square buttons. */
         --toolbar-height: 1.85rem;
 
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+    }
+
+    .ToolbarRow {
         display: flex;
         gap: 0.35rem;
         align-items: center;
     }
+
+
+    /* ---------- Search ---------- */
 
     .ToolbarSearch {
         flex: 1;
@@ -45,6 +56,9 @@
         outline-offset: 2px;
     }
 
+
+    /* ---------- Buttons ---------- */
+
     .ToolbarButton {
         flex: none;
         box-sizing: border-box;
@@ -61,8 +75,8 @@
         cursor: pointer;
     }
 
-    /* Sort buttons: the active one is sky with ink, the inactive one cream with a grayed icon.
-       The filter button has no aria-pressed, so it keeps the plain cream and ink. */
+    /* Sort buttons: the active one is sky with ink, the inactive one cream with a greyed icon.
+       The filter button has no aria-pressed, so these don't apply to it. */
     .ToolbarButton[aria-pressed="true"] {
         background: var(--sticker-sky);
     }
@@ -70,6 +84,34 @@
     .ToolbarButton[aria-pressed="false"] {
         color: #9B978D;
     }
+
+    /* The filter button: sky while open or while any filter is on, with a count badge. */
+    .FilterButton {
+        position: relative;
+    }
+
+    .FilterButton[data-active="true"],
+    .FilterButton[aria-expanded="true"] {
+        background: var(--sticker-sky);
+    }
+
+    .FilterBadge {
+        position: absolute;
+        top: -0.4rem;
+        right: -0.4rem;
+        min-width: 0.95rem;
+        padding: 0 0.2rem;
+        box-sizing: border-box;
+        font: 700 0.6rem/0.95rem "Signika Variable", "Signika", sans-serif;
+        text-align: center;
+        color: #FFFFFF;
+        background: #2A5B84;
+        border: 1.5px solid #FFFFFF;
+        border-radius: 999px;
+    }
+
+
+    /* ---------- Icons ---------- */
 
     .ToolbarIcon {
         width: 1rem;

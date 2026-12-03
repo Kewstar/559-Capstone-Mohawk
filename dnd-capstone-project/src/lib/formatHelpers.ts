@@ -46,3 +46,15 @@ export function formatOrdinal(value: number): string {
         default: return `${value}th`;
     }
 }
+
+
+/**
+ * Capitalises the first letter of a given string.
+ *
+ * @param value The string to format.
+ *
+ * @returns The string with the first letter in uppercase.
+ */
+export function capitalizeFirstLetter(value: string): string {
+    return value.charAt(0).toUpperCase() + value.slice(1);
+}

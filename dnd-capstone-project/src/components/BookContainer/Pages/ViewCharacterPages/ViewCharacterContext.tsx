@@ -34,6 +34,19 @@ export interface ViewCharacterContextValue {
 
     /** Presses one of a view Page's sort buttons. */
     pressListSort: (listKey: ListKey, mode: SortMode) => void;
+
+    /** Turns one filter chip on or off. */
+    toggleListFilter: (listKey: ListKey, rowKey: string, value: string) => void;
+    
+    /** Turns every filter chip off. */
+    clearListFilters: (listKey: ListKey) => void;
+    
+    /** Opens or closes a list's filter panel. */
+    toggleFilterPanel: (listKey: ListKey) => void;
+    
+    /** Shows or hides the filter rows past the first few. */
+    toggleMoreFilters: (listKey: ListKey) => void;
+
 }
 
 

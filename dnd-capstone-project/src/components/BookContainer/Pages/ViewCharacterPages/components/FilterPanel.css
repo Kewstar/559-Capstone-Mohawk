@@ -1,0 +1,109 @@
+/* FilterPanel.css — styles for FilterPanel.tsx. */
+@scope (.FilterPanel) {
+
+    :scope {
+        padding: 0.1rem 0.65rem 0.5rem;
+        background: var(--sticker-cream);
+        border: 2px solid #FFFFFF;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+        text-align: left;
+        font-family: "Georgia", "Garamond", serif;
+    }
+
+    .FilterSection {
+        margin: 0.4rem 0 0;
+        padding-top: 0.35rem;
+        border-top: 1px dashed rgba(74, 59, 34, 0.3);
+        font-size: 0.72rem;
+        font-style: italic;
+        color: var(--ink-soft);
+    }
+
+    .FilterRow {
+        display: grid;
+        grid-template-columns: 4.75rem minmax(0, 1fr);
+        gap: 0.5rem;
+        align-items: start;
+        padding: 0.45rem 0;
+        border-top: 1px solid rgba(74, 59, 34, 0.18);
+    }
+
+    .FilterRow:first-child,
+    .FilterSection + .FilterRow {
+        border-top: none;
+    }
+
+    .FilterRowLabel {
+        padding-top: 0.15rem;
+        font-size: 0.72rem;
+        color: var(--ink-soft);
+    }
+
+    .FilterChips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.3rem;
+    }
+
+    .FilterChip {
+        padding: 0.05rem 0.55rem;
+        font: inherit;
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: var(--ink);
+        background: #FFFFFF;
+        border: 1px solid rgba(74, 59, 34, 0.35);
+        border-radius: 999px;
+        cursor: pointer;
+    }
+
+    .FilterChip[aria-pressed="true"] {
+        background: var(--sticker-sky);
+        border-color: rgba(42, 29, 8, 0.55);
+    }
+
+    .FilterChip:focus-visible,
+    .FilterMoreButton:focus-visible,
+    .FilterClear:focus-visible {
+        outline: 2px solid var(--heading-outline);
+        outline-offset: 2px;
+    }
+
+    .FilterMore {
+        display: flex;
+        justify-content: center;
+        padding: 0.35rem 0 0.1rem;
+        border-top: 1px solid rgba(74, 59, 34, 0.18);
+    }
+
+    .FilterMoreButton,
+    .FilterClear {
+        padding: 0.05rem 0.65rem;
+        font: inherit;
+        font-size: 0.72rem;
+        color: var(--ink);
+        background: var(--paper-color);
+        border: 1px solid rgba(74, 59, 34, 0.3);
+        border-radius: 999px;
+        cursor: pointer;
+    }
+
+    .FilterFooter {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 0.15rem;
+        padding-top: 0.45rem;
+        border-top: 2px solid rgba(74, 59, 34, 0.28);
+    }
+
+    .FilterCount,
+    .FilterEmpty {
+        margin: 0;
+        font-size: 0.72rem;
+        color: var(--ink-soft);
+    }
+
+}
