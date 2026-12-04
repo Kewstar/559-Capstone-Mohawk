@@ -19,8 +19,9 @@ import { countActiveFilters, describeNoMatches } from "@/lib/filterHelpers";
 import { narrowInventory } from "@/character/filters/inventoryFilters";
 import { getCurrency, type CurrencyName } from "@/data/dnd5e_2014/inventory/currency";
 import type { NumberChange } from "@/lib/numberHelpers";
-import { DeltaInput } from "../components/DeltaInput";
+import { DeltaInputField } from "../components/EditableNumber";
 import { PURSE_CURRENCIES } from "@/character/helpers/wealthHelpers";
+import type { CoinEdits } from "../viewState/useCoinEdits";
 
 
 
@@ -184,19 +185,22 @@ function EquippedBubble() {
 
 
 /**
- * Left page for `Inventory.tsx`.
- * Contains armor class, coins and the equipped summary.
- * On a single page the toolbar comes first and the summary is left out.
+ * Builds the renderer that shows each coin count as an input, or nothing when coins can't be edited.
+ *
+ * @param changeCoins the coin handler, missing outside edit mode.
+ *
+ * @returns the renderer for CoinPurse, or undefined for plain counts.
  */
-export function InventoryBlockLeft() {
-    const { derived, isEditing, changeCoins } = useViewCharacterData();
+function buildEditableCoinCount(changeCoins: CoinEdits["changeCoins"] | undefined) {
+    if (!changeCoins)
+        return undefined;
+
+    const saveCoins = changeCoins;
 
     /**
-     * Renders one coin's count as an input: a number sets it, +n adds, -n spends from the whole purse.
-     *
+     * Renders one coin's count as a {@link DeltaInputField} component. 
      * @param currency the coin.
      * @param count how many the purse shows.
-     *
      * @returns the input.
      */
     function renderEditableCoinCount(currency: CurrencyName, count: number) {
@@ -207,11 +211,11 @@ export function InventoryBlockLeft() {
          * @param change what was typed.
          */
         function handleCommit(change: NumberChange) {
-            changeCoins(currency, change);
+            saveCoins(currency, change);
         }
 
         return (
-            <DeltaInput
+            <DeltaInputField
                 key={`${currency}-${count}`}
                 value={count}
                 onCommitChange={handleCommit}
@@ -222,13 +226,25 @@ export function InventoryBlockLeft() {
         );
     }
 
+    return renderEditableCoinCount;
+}
+
+
+/**
+ * Left page for `Inventory.tsx`.
+ * Contains armor class, coins and the equipped summary.
+ * On a single page the toolbar comes first and the summary is left out.
+ */
+export function InventoryBlockLeft() {
+    const { derived, changeCoins } = useViewCharacterData();
+
     return (
         <NoFlip className="InventoryColumn">
             <ArmorClassShield armorClass={derived.calculatedAttributes.armorClass} className="InventoryArmorClass" />
             <CoinPurse
                 coins={derived.coinPurse}
                 currencies={PURSE_CURRENCIES}
-                renderCount={isEditing ? renderEditableCoinCount : undefined}
+                renderCount={buildEditableCoinCount(changeCoins)}
             />
 
             <div className="TwoPageOnly">

@@ -8,7 +8,6 @@ import type { PlayStateSaver } from "./usePlayStateSaver";
 
 /** Death saves, exhaustion and inspiration, and their edits. */
 export interface SurvivalEdits {
-    hasInspiration: boolean;
     setHasInspiration: (hasInspiration: boolean) => void;
     changeDeathSaveSuccesses: (count: number) => void;
     changeDeathSaveFailures: (count: number) => void;
@@ -143,7 +142,6 @@ export function useSurvivalEdits(character: LoadedCharacter, saver: PlayStateSav
     }
 
     return {
-        hasInspiration: character.hasInspiration,
         setHasInspiration,
         changeDeathSaveSuccesses,
         changeDeathSaveFailures,

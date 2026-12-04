@@ -12,7 +12,7 @@ import { describeBackground, describeRace, describeSize, getClassLabelParts, get
 import { NavScrollGroup } from "@/components/BookContainer/Navbar/NavScrollGroup";
 import { EditControl } from "./components/EditControl";
 import { clampNumber } from "@/lib/numberHelpers";
-import { DeltaInput } from "./components/DeltaInput";
+import { EditableNumber } from "./components/EditableNumber";
 
 
 //#region IDENTITY
@@ -143,8 +143,8 @@ function getHPPercent(current: number, max: number): number {
 
 /** Hit points: the meter, then temporary HP, & the max HP bonus. Each becomes editable in edit mode. */
 function HitPoints() {
-    const { character, maxHP, isEditing, saveError, changeCurrentHP, changeTempHP, changeMaxHPBonus } = useViewCharacterData();
-    const fillPercent = getHPPercent(character.currentHP, maxHP);
+    const { character, effectiveMaxHP, saveError, changeCurrentHP, changeTempHP, changeMaxHPBonus } = useViewCharacterData();
+    const fillPercent = getHPPercent(character.currentHP, effectiveMaxHP);
 
     return (
         <div className="StatBubble HitPoints HPBubble" role="group" aria-label="Hit points">
@@ -153,66 +153,47 @@ function HitPoints() {
                 role="meter"
                 aria-label="Current hit points"
                 aria-valuemin={0}
-                aria-valuemax={maxHP}
+                aria-valuemax={effectiveMaxHP}
                 aria-valuenow={character.currentHP}
             >
                 <span className="HPMeterFill" style={{ width: `${fillPercent}%` }} />
                 <span className="HPMeterValue">
-                    {isEditing
-                        ? <DeltaInput
-                            key={character.currentHP}
-                            value={character.currentHP}
-                            onCommitChange={changeCurrentHP}
-                            className="HPCurrentInput"
-                            label="Current HP. Set (12), heal (+5), or damage (-5)"
-                            title="Set (12), heal (+5), or damage (-5)"
-                          />
-                        : <span className="HPCurrentValue">{character.currentHP}</span>
-                    }
-                    <span className="HPMaxValue">/ {maxHP}</span>
+                    <EditableNumber
+                        value={character.currentHP}
+                        onCommitChange={changeCurrentHP}
+                        name="Current hit points"
+                        className="HPCurrentValue"
+                        label="Current HP. Set (12), heal (+5), or damage (-5)"
+                        title="Set (12), heal (+5), or damage (-5)"
+                    />
+                    <span className="HPMaxValue">/ {effectiveMaxHP}</span>
                 </span>
             </div>
 
             <div className="HPFields">
-                {isEditing
-                    ? <DeltaInput
-                        key={`temp-${character.tempHP}`}
-                        value={character.tempHP}
-                        onCommitChange={changeTempHP}
-                        className="HPField HPTempField"
-                        placeholder="Temp"
-                        blankWhenZero
-                        label="Temporary HP. Set (5), add (+5), or remove (-5)"
-                        title="Set (5), add (+5), or remove (-5)"
-                        formatValue={formatSigned}
-                      />
-                    : <span className="HPField HPTempField" aria-label={`Temporary hit points: ${character.tempHP}`}>
-                        {character.tempHP === 0
-                            ? <span className="HPFieldEmpty" aria-hidden="true">Temp</span>
-                            : formatSigned(character.tempHP)
-                        }
-                      </span>
-                }
+                <EditableNumber
+                    value={character.tempHP}
+                    onCommitChange={changeTempHP}
+                    name="Temporary hit points"
+                    className="HPField HPTempField"
+                    placeholder="Temp"
+                    blankWhenZero
+                    formatValue={formatSigned}
+                    label="Temporary HP. Set (5), add (+5), or remove (-5)"
+                    title="Set (5), add (+5), or remove (-5)"
+                />
 
-                {isEditing
-                    ? <DeltaInput
-                        key={`bonus-${character.maxHPBonus}`}
-                        value={character.maxHPBonus}
-                        onCommitChange={changeMaxHPBonus}
-                        className="HPField HPMaxField"
-                        placeholder="Max +"
-                        blankWhenZero
-                        label="Max HP bonus. Set (5), raise (+5), or lower (-5)"
-                        title="Set (5), raise (+5), or lower (-5)"
-                        formatValue={formatSigned}
-                      />
-                    : <span className="HPField HPMaxField" aria-label={`Max hit point bonus: ${formatSigned(character.maxHPBonus)}`}>
-                        {character.maxHPBonus === 0
-                            ? <span className="HPFieldEmpty" aria-hidden="true">Max +</span>
-                            : formatSigned(character.maxHPBonus)
-                        }
-                      </span>
-                }
+                <EditableNumber
+                    value={character.maxHPBonus}
+                    onCommitChange={changeMaxHPBonus}
+                    name="Max hit point bonus"
+                    className="HPField HPMaxField"
+                    placeholder="Max +"
+                    blankWhenZero
+                    formatValue={formatSigned}
+                    label="Max HP bonus. Set (5), raise (+5), or lower (-5)"
+                    title="Set (5), raise (+5), or lower (-5)"
+                />
             </div>
 
             {saveError && <p className="SaveError" role="alert">{saveError}</p>}

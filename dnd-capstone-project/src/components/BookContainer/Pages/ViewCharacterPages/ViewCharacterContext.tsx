@@ -19,13 +19,19 @@ import type { SpellSlotEdits } from "./viewState/useSpellSlotEdits";
 export type ViewCharacterContextValue = {
     character: LoadedCharacter;
     derived: CharacterDerivedValues;
+
+    /** Max HP with any bonus/penalty applied. Shown in the header. */ 
+    effectiveMaxHP: number;
     
     /** The last save's error message, or null. */
     saveError: string | null;
-}
-    & EditMode
+}   & EditMode
     & ListControlState
     & AttributeChoices
+    & Partial<CharacterEdits>;
+
+/** Every edit handler. Only present while editing; read-only fields leave them undefined. */
+export type CharacterEdits =
     & HPEdits
     & SurvivalEdits
     & CoinEdits

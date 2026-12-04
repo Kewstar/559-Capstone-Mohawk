@@ -131,14 +131,66 @@
         outline-offset: 2px;
     }
 
-    .DeathSaveRows {
+    /* Death saves: successes on the left, failures on the right, split by a line. */
+    .DeathSaveSides {
         display: grid;
-        grid-template-columns: auto auto;
+        grid-template-columns: 1fr 1fr;
+        width: 100%;
+    }
+
+    .DeathSaveSide {
+        display: flex;
+        flex-direction: column;
         align-items: center;
-        column-gap: 0.5rem;
-        row-gap: 0.25rem;
+        gap: 0.2rem;
+    }
+
+    .DeathSaveSide + .DeathSaveSide {
+        border-left: 1px solid rgba(74, 59, 34, 0.2);
+    }
+
+    .DeathSaveLabel {
         font-size: 0.72rem;
         color: var(--ink-soft);
+    }
+
+
+    /* Hit dice: one sticker per die size, two to a row, a leftover one centred. */
+    .HitDieGrid {
+        --hit-die-gap: 0.35rem;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: var(--hit-die-gap);
+        width: 100%;
+    }
+
+    .HitDieCell {
+        box-sizing: border-box;
+        flex: 0 0 calc((100% - 3 * var(--hit-die-gap)) / 4);
+        padding: 0.25rem 0.3rem;
+        font-size: 0.8rem;
+        text-align: center;
+        background: color-mix(in srgb, var(--sticker-fill, var(--sticker-cream)) 55%, #FFFFFF);
+        font-family: "Signika Variable", "Signika", "Georgia", "Garamond";
+        border: 2px solid #FFFFFF;
+        border-radius: 999px;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+    }
+
+    .HitDieCell:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+    }
+
+    /* A single die size is the only thing in the grid, so it's a little larger. */
+    .HitDieGrid[data-count="1"] .HitDieCell {
+        --hit-die-width: 7.75rem;
+        padding-block: 0.35rem;
+        font-size: 0.9rem;
+    }
+
+    .HitDieRemaining {
+        font-weight: 700;
     }
 
     .HitDiceValue {

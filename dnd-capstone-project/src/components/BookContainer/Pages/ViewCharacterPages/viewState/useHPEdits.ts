@@ -7,10 +7,7 @@ import { applyNumberChange, type NumberChange } from "@/lib/numberHelpers";
 
 
 /** Hit point edits. Temp HP and the max bonus join here once their columns exist. */
-export interface HPEdits {
-    /** The maximum HP with the player's bonus applied. */
-    maxHP: number;
-    
+export interface HPEdits {    
     /** Applies a change typed into the current HP box. Damage takes temporary HP first. */
     changeCurrentHP: (change: NumberChange) => void;
     
@@ -49,14 +46,14 @@ function setHPFields(fields: HPFields) {
 /**
  * Hit point edits for the view pages.
  *
- * @param character the character being edited.
- * @param baseMaxHP the calculated maximum HP, before the player's bonus.
+ * @param character The character being edited.
+ * @param maxHP The character's maximum hit points, including bonuses/penalties. 
+ * @param baseMaxHP The calculated maximum HP, before any bonus/penalty.
  * @param saver the shared saver.
  *
  * @returns the hit point values and actions.
  */
-export function useHPEdits(character: LoadedCharacter, baseMaxHP: number, saver: PlayStateSaver): HPEdits {
-    const maxHP = getEffectiveMaxHP(baseMaxHP, character.maxHPBonus);
+export function useHPEdits(character: LoadedCharacter, maxHP: number, baseMaxHP: number, saver: PlayStateSaver): HPEdits {
 
     /**
      * Applies a change to current HP, taking damage from temporary HP first.
@@ -117,5 +114,5 @@ export function useHPEdits(character: LoadedCharacter, baseMaxHP: number, saver:
         });
     }
 
-    return { maxHP, changeCurrentHP, changeTempHP, changeMaxHPBonus };
+    return { changeCurrentHP, changeTempHP, changeMaxHPBonus };
 }

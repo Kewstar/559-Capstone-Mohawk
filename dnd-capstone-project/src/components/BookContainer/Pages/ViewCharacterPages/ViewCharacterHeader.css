@@ -345,7 +345,7 @@
         text-align: left;
     }
 
-    .HPMeterValue .HPCurrentInput {
+    .HPMeterValue .DeltaInput.HPCurrentValue {
         width: 100%;
         padding: 0;
         text-align: right;
@@ -383,7 +383,7 @@
     }
 
     /* Current HP while editing: looks exactly like the read-only number. */
-    .HPMeterValue .HPCurrentInput {
+    .HPMeterValue .DeltaInput.HPCurrentValue {
         width: 100%;
         padding: 0;
         text-align: right;
@@ -399,8 +399,8 @@
     }
 
     /* Only on hover or focus: a faint highlight shows the value can be typed in. */
-    .HPMeterValue .HPCurrentInput:hover,
-    .HPMeterValue .HPCurrentInput:focus {
+    .HPMeterValue .DeltaInput.HPCurrentValue:hover,
+    .HPMeterValue .DeltaInput.HPCurrentValue:focus {
         background: rgba(255, 255, 255, 0.18);
         border-radius: 5px;
     }

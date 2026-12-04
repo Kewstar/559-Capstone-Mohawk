@@ -80,23 +80,28 @@ export function AttributesBlockLeft() {
 
 /** An on/off switch for inspiration. On-screen only for now. */
 function InspirationBubble() {
-    const { hasInspiration, setHasInspiration, isEditing } = useViewCharacterData();
+    const { character, setHasInspiration } = useViewCharacterData();
 
 
     /**
      * Turns inspiration on/off. 
-     * 
      * @param event The checkbox change event.  
      */
     function handleToggle(event: ChangeEvent<HTMLInputElement>) {
-        setHasInspiration(event.target.checked);
+        setHasInspiration?.(event.target.checked);
     }
 
     return (
         <label className="SmallBubble Inspiration">
             <span className="SmallBubbleTitle">Inspiration</span>
             <span className="Switch">
-                <input type="checkbox" role="switch" checked={hasInspiration} disabled={!isEditing} onChange={handleToggle} />
+                <input
+                    type="checkbox"
+                    role="switch"
+                    checked={character.hasInspiration}
+                    disabled={!setHasInspiration}
+                    onChange={handleToggle}
+                />
                 <span className="SwitchTrack" aria-hidden="true" />
             </span>
         </label>
@@ -106,7 +111,7 @@ function InspirationBubble() {
 
 /** Six pips for the exhaustion level, clickable while editing. Stacked effects are in a breakdown. */
 function ExhaustionBubble() {
-    const { character, isEditing, changeExhaustionLevel } = useViewCharacterData();
+    const { character, changeExhaustionLevel } = useViewCharacterData();
     const level = character.exhaustionLevel;
 
     /**
@@ -133,7 +138,7 @@ function ExhaustionBubble() {
                 filled={level}
                 tone="exhaustion"
                 label={`Exhaustion level ${level} of ${MAX_EXHAUSTION_LEVEL}`}
-                onChange={isEditing ? changeExhaustionLevel : undefined}
+                onChange={changeExhaustionLevel}
             />
 
             {level === 0
@@ -148,34 +153,38 @@ function ExhaustionBubble() {
 }
 
 
-/** Successes and failures, 3 pips each, clickable while editing. */
+/** Successes on the left and failures on the right, 3 pips each, clickable while editing. */
 function DeathSavesBubble() {
-    const { character, isEditing, changeDeathSaveSuccesses, changeDeathSaveFailures } = useViewCharacterData();
+    const { character, changeDeathSaveSuccesses, changeDeathSaveFailures } = useViewCharacterData();
     const successes = character.deathSaveSuccesses;
     const failures = character.deathSaveFailures;
 
     return (
         <div className="SmallBubble DeathSaves" role="group" aria-label="Death saves">
             <span className="SmallBubbleTitle">Death saves</span>
-            <div className="DeathSaveRows">
+            <div className="DeathSaveSides">
 
-                <span>Successes</span>
-                <Pips
-                    total={DEATH_SAVE_COUNT}
-                    filled={successes}
-                    tone="success"
-                    label={`${successes} of ${DEATH_SAVE_COUNT} successes`}
-                    onChange={isEditing ? changeDeathSaveSuccesses : undefined}
-                />
+                <div className="DeathSaveSide">
+                    <span className="DeathSaveLabel">Successes</span>
+                    <Pips
+                        total={DEATH_SAVE_COUNT}
+                        filled={successes}
+                        tone="success"
+                        label={`${successes} of ${DEATH_SAVE_COUNT} successes`}
+                        onChange={changeDeathSaveSuccesses}
+                    />
+                </div>
 
-                <span>Failures</span>
-                <Pips
-                    total={DEATH_SAVE_COUNT}
-                    filled={failures}
-                    tone="failure"
-                    label={`${failures} of ${DEATH_SAVE_COUNT} failures`}
-                    onChange={isEditing ? changeDeathSaveFailures : undefined}
-                />
+                <div className="DeathSaveSide">
+                    <span className="DeathSaveLabel">Failures</span>
+                    <Pips
+                        total={DEATH_SAVE_COUNT}
+                        filled={failures}
+                        tone="failure"
+                        label={`${failures} of ${DEATH_SAVE_COUNT} failures`}
+                        onChange={changeDeathSaveFailures}
+                    />
+                </div>
 
             </div>
         </div>
@@ -228,29 +237,30 @@ function getHitDieGroups(
 
 
 /**
- * Renders one die size in the breakdown.
+ * Renders one die size as a sticker: what's left, then the pool in dice notation (e.g. "5 / 6d10").
  *
  * @param group the die size and counts.
  *
- * @returns the die and its remaining / total.
+ * @returns the cell.
  */
-function renderHitDieGroup(group: HitDieGroup) {
-    return [
-        <span key={`d${group.die}`} className="TooltipSource">d{group.die}</span>,
-        <span key={`c${group.die}`} className="TooltipValue">{group.remaining} / {group.total}</span>,
-    ];
+function renderHitDieCell(group: HitDieGroup) {
+    return (
+        <span key={group.die} className="HitDieCell" aria-label={`d${group.die}: ${group.remaining} of ${group.total} left`}>
+            <span className="HitDieRemaining" aria-hidden="true">{group.remaining}</span>
+            <span className="HitDiePool" aria-hidden="true"> / {group.total}d{group.die}</span>
+        </span>
+    );
 }
 
 
-/** 
- * Remaining and total hit dice. 
- * Provides per-die breakdown and long rest recovery amount. 
+/**
+ * Remaining and total hit dice, then one sticker per die size, and the long rest recovery.
  */
 function HitDiceBubble() {
     const { character } = useViewCharacterData();
 
     const hitDieGroups = getHitDieGroups(character.classes, character.hitDiceUsed);
-    let total = 0; 
+    let total = 0;
     let remaining = 0;
 
     for (const hitDieGroup of hitDieGroups) {
@@ -263,9 +273,12 @@ function HitDiceBubble() {
     return (
         <div className="SmallBubble HitDice" role="group" aria-label="Hit dice">
             <span className="SmallBubbleTitle">Hit dice</span>
-            <InfoTooltip label={<span className="HitDiceValue">{remaining}<small> / {total}</small></span>} align="end">
-                {hitDieGroups.map(renderHitDieGroup)}
-            </InfoTooltip>
+            <span className="HitDiceValue" aria-label={`${remaining} of ${total} hit dice left`}>
+                {remaining}<small> / {total}</small>
+            </span>
+            <div className="HitDieGrid" data-count={hitDieGroups.length}>
+                {hitDieGroups.map(renderHitDieCell)}
+            </div>
             <span className="SmallBubbleNote">Recover {recovered} on a long rest.</span>
         </div>
     );
@@ -315,10 +328,8 @@ export function AttributesBlockRight() {
                 <ExhaustionBubble />
             </div>
 
-            <div className="BubblePair">
-                <DeathSavesBubble />
-                <HitDiceBubble />
-            </div>
+            <DeathSavesBubble />
+            <HitDiceBubble />
 
             <SensesBubble />
 

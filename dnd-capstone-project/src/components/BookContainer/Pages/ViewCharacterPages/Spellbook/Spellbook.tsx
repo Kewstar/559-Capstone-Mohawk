@@ -14,9 +14,10 @@ import type { MouseEvent, ReactNode } from "react";
 import { orderByDirection } from "@/lib/sortHelpers";
 import { filterPreparePool, narrowSpellbookGroups } from "@/character/filters/spellFilters";
 import { countActiveFilters, describeNoMatches } from "@/lib/filterHelpers";
+import type { SpellSlotEdits } from "../viewState/useSpellSlotEdits";
 
 
-//#region SLOTPIPS
+//#region SMALL PIECES 
 
 interface SlotPipsProps {
     max: number;
@@ -66,7 +67,34 @@ function keepBubbleOpen(event: MouseEvent<HTMLSpanElement>) {
     event.preventDefault();
 }
 
-//#endregion SLOTPIPS 
+
+/**
+ * Builds the handler that saves one level's used slots, or nothing when slots can't be edited.
+ *
+ * @param changeSpellSlotsUsed the slot handler, missing outside edit mode.
+ * @param level the slot level, 1 to 9.
+ *
+ * @returns a function taking the new used count, or undefined for display-only pips.
+ */
+function buildLevelSlotChange(changeSpellSlotsUsed: SpellSlotEdits["changeSpellSlotsUsed"] | undefined, level: number) {
+    if (!changeSpellSlotsUsed)
+        return undefined;
+
+    const saveLevel = changeSpellSlotsUsed;
+
+    /**
+     * Saves this level's used count.
+     * @param nextUsed the new used count.
+     */
+    function changeUsed(nextUsed: number) {
+        saveLevel(level, nextUsed);
+    }
+
+    return changeUsed;
+}
+
+
+//#endregion SMALL PIECES  
 
 
 //#region SPELL LISTS
@@ -148,29 +176,9 @@ function PactMagicBubble({ castableSpells, slotLevel, slotCount, used, onChangeU
 
 /** Every slot the character has, listed down the page. Shown above the flat list when sorting by name. */
 function SpellSlotSummary() {
-    const { character, derived, isEditing, changeSpellSlotsUsed, changePactSlotsUsed } = useViewCharacterData();
+    const { character, derived, changeSpellSlotsUsed, changePactSlotsUsed } = useViewCharacterData();
     const { spellSlotMaximums, pactMagic } = derived;
     const rows: ReactNode[] = [];
-
-    /**
-     * Builds the handler that saves one level's used count.
-     *
-     * @param level the slot level, 1 to 9.
-     *
-     * @returns a function taking the new used count.
-     */
-    function buildLevelChange(level: number) {
-
-        /**
-         * Saves this level's used count.
-         * @param nextUsed the new used count.
-         */
-        function changeUsed(nextUsed: number) {
-            changeSpellSlotsUsed(level, nextUsed);
-        }
-
-        return changeUsed;
-    }
 
     if (pactMagic) {
         rows.push(
@@ -179,7 +187,7 @@ function SpellSlotSummary() {
                 <SlotPips
                     max={pactMagic.slotCount}
                     used={character.spellSlotsUsed.pact}
-                    onChangeUsed={isEditing ? changePactSlotsUsed : undefined}
+                    onChangeUsed={changePactSlotsUsed}
                 />
             </li>
         );
@@ -195,7 +203,7 @@ function SpellSlotSummary() {
                     <SlotPips
                         max={max}
                         used={character.spellSlotsUsed.regular[index]}
-                        onChangeUsed={isEditing ? buildLevelChange(level) : undefined}
+                        onChangeUsed={buildLevelSlotChange(changeSpellSlotsUsed, level)}
                     />
                 </li>
             );
@@ -220,7 +228,7 @@ function SpellSlotSummary() {
  * Sorted by name: a slot summary, then one list of every spell.
  */
 function SpellLists() {
-    const { character, derived, listControls, isEditing, changeSpellSlotsUsed, changePactSlotsUsed } = useViewCharacterData();
+    const { character, derived, listControls, changeSpellSlotsUsed, changePactSlotsUsed } = useViewCharacterData();
     const { query, sort, filters } = listControls.spellbook;
     const narrowing = isSearching(query) || (countActiveFilters(filters) > 0);
     const groups = narrowSpellbookGroups(character.classes, query, filters);
@@ -257,14 +265,6 @@ function SpellLists() {
         const max = spellSlotMaximums[group.level - 1];
         const used = character.spellSlotsUsed.regular[group.level - 1];
 
-        /**
-         * Saves this level's used count.
-         * @param nextUsed the new used count.
-         */
-        function changeUsed(nextUsed: number) {
-            changeSpellSlotsUsed(group.level, nextUsed);
-        }
-
         return (
             <ListBubble
                 key={group.level}
@@ -272,7 +272,7 @@ function SpellLists() {
                 className={`SpellLevelBubble SpellLevel${group.level}`}
                 summaryEnd={
                     (max > 0) 
-                        ? <SlotPips max={max} used={used} onChangeUsed={isEditing ? changeUsed : undefined} />
+                        ? <SlotPips max={max} used={used} onChangeUsed={buildLevelSlotChange(changeSpellSlotsUsed, group.level)} />
                         : undefined
                 }
             >
@@ -347,7 +347,7 @@ function SpellLists() {
                 slotLevel={pactMagic.slotLevel}
                 slotCount={pactMagic.slotCount}
                 used={character.spellSlotsUsed.pact}
-                onChangeUsed={isEditing ? changePactSlotsUsed : undefined}
+                onChangeUsed={changePactSlotsUsed}
             />
         );
     }
