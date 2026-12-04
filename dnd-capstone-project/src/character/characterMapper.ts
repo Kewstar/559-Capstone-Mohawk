@@ -8,11 +8,11 @@ import type { AbilityScorePayload, ASIChoicePayload, BackgroundChoiceCategory, B
 import { getClass, isClassName, type ClassName } from "@/data/dnd5e_2014/classes";
 import { EMPTY_ASI_CHOICE } from "@/character/helpers/ASIHelpers";
 import { isRaceName } from "@/data/dnd5e_2014/races";
-import { BACKGROUND_CHOICE_CATEGORIES } from "@/character/constants";
+import { BACKGROUND_CHOICE_CATEGORIES, PACT_SLOT_TYPE } from "@/character/constants";
 import { isBackgroundName } from "@/data/dnd5e_2014/backgrounds";
 import { getProficiencyBonusFromLevel } from "@/data/dnd5e_2014/levels";
 import { getTotalLevel } from "@/character/helpers/classHelpers";
-import { makeEmptySlotCounts, PACT_SLOT_TYPE, type SpellSlotsUsed } from "./helpers/spellSlotHelpers";
+import { makeEmptySlotCounts, type SpellSlotsUsed } from "./helpers/spellSlotHelpers";
 import { SPELL_LEVEL_MAX } from "@/data/dnd5e_2014/classes/spellRules";
 
 

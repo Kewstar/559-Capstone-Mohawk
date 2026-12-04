@@ -10,35 +10,63 @@ import { flattenPreparePool, flattenSpellbookGroups, getPreparePool, getSpellcas
 import type { PrepareOption, PreparePool, CastableSpell, SpellcastingStats, SpellLevelGroup, SpellSource, } from "@/character/helpers/spellbookHelpers";
 import { Pips } from "../components/Pips";
 import { isSearching } from "@/lib/searchHelpers";
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import { orderByDirection } from "@/lib/sortHelpers";
 import { filterPreparePool, narrowSpellbookGroups } from "@/character/filters/spellFilters";
 import { countActiveFilters, describeNoMatches } from "@/lib/filterHelpers";
 
 
-//#region SMALL PIECES
+//#region SLOTPIPS
 
 interface SlotPipsProps {
     max: number;
     used: number;
+    /** Makes the pips clickable while editing. Called with the new used count. */
+    onChangeUsed?: (used: number) => void;
 }
 
-
 /**
- * Filled pips for slots still available, then "available / max". Display only for now.
+ * A sticker with filled pips for slots still available, then "available / max".
+ * Clickable while editing: click a pip to set how many are left.
+ * Clicking anywhere on the sticker never opens or closes the bubble.
  */
-function SlotPips({ max, used }: SlotPipsProps) {
+function SlotPips({ max, used, onChangeUsed }: SlotPipsProps) {
     const available = Math.max(0, max - used);
 
+    /**
+     * Turns the new number of available slots into a used count.
+     *
+     * @param filled how many pips are now filled (slots left).
+     */
+    function handleChange(filled: number) {
+        onChangeUsed?.(max - filled);
+    }
+
     return (
-        <>
-            <Pips total={max} filled={available} className="SlotPips" />
+        <span className="SlotSticker" onClick={keepBubbleOpen}>
+            <Pips
+                total={max}
+                filled={available}
+                className="SlotPips"
+                label={onChangeUsed ? `Slots left, ${available} of ${max}` : undefined}
+                onChange={onChangeUsed ? handleChange : undefined}
+            />
             <span className="SlotCount" aria-label={`${available} of ${max} slots available`}>{available} / {max}</span>
-        </>
+        </span>
     );
 }
 
-//#endregion SMALL PIECES
+/**
+ * Stops a click inside the slot sticker from opening or closing the bubble it sits in.
+ * The pip buttons still get the click first, so they keep working.
+ *
+ * @param event the click, bubbling up from anywhere in the sticker.
+ */
+function keepBubbleOpen(event: MouseEvent<HTMLSpanElement>) {
+    event.preventDefault();
+}
+
+//#endregion SLOTPIPS 
 
 
 //#region SPELL LISTS
@@ -81,11 +109,13 @@ interface PactMagicBubbleProps {
     slotLevel: number;
     slotCount: number;
     used: number;
+    /** Makes the slot pips clickable while editing. Called with the new used count. */
+    onChangeUsed?: (used: number) => void;
 }
 
 
 /** Warlock spells, all cast at the pact slot level. */
-function PactMagicBubble({ castableSpells, slotLevel, slotCount, used }: PactMagicBubbleProps) {
+function PactMagicBubble({ castableSpells, slotLevel, slotCount, used, onChangeUsed }: PactMagicBubbleProps) {
 
     /**
      * Renders one pact spell, noting the level it's cast at when that's higher than its own.
@@ -101,7 +131,11 @@ function PactMagicBubble({ castableSpells, slotLevel, slotCount, used }: PactMag
     }
 
     return (
-        <ListBubble title="Pact Magic" className="PactBubble" summaryEnd={<SlotPips max={slotCount} used={used} />}>
+        <ListBubble
+            title="Pact Magic"
+            className="PactBubble"
+            summaryEnd={<SlotPips max={slotCount} used={used} onChangeUsed={onChangeUsed} />}
+        >
             <p className="SpellGroupNote">Every pact slot is {formatOrdinal(slotLevel)} level · recovers on a short rest</p>
             {castableSpells.length > 0
                 ? castableSpells.map(renderPactSpell)
@@ -114,25 +148,55 @@ function PactMagicBubble({ castableSpells, slotLevel, slotCount, used }: PactMag
 
 /** Every slot the character has, listed down the page. Shown above the flat list when sorting by name. */
 function SpellSlotSummary() {
-    const { character, derived } = useViewCharacterData();
+    const { character, derived, isEditing, changeSpellSlotsUsed, changePactSlotsUsed } = useViewCharacterData();
     const { spellSlotMaximums, pactMagic } = derived;
     const rows: ReactNode[] = [];
+
+    /**
+     * Builds the handler that saves one level's used count.
+     *
+     * @param level the slot level, 1 to 9.
+     *
+     * @returns a function taking the new used count.
+     */
+    function buildLevelChange(level: number) {
+
+        /**
+         * Saves this level's used count.
+         * @param nextUsed the new used count.
+         */
+        function changeUsed(nextUsed: number) {
+            changeSpellSlotsUsed(level, nextUsed);
+        }
+
+        return changeUsed;
+    }
 
     if (pactMagic) {
         rows.push(
             <li key="pact" className="SlotSummaryRow SlotSummaryPact">
                 <span className="SlotSummaryLabel">Pact Magic ({formatOrdinal(pactMagic.slotLevel)})</span>
-                <SlotPips max={pactMagic.slotCount} used={character.spellSlotsUsed.pact} />
+                <SlotPips
+                    max={pactMagic.slotCount}
+                    used={character.spellSlotsUsed.pact}
+                    onChangeUsed={isEditing ? changePactSlotsUsed : undefined}
+                />
             </li>
         );
     }
 
     for (const [index, max] of spellSlotMaximums.entries()) {
         if (max > 0) {
+            const level = index + 1;
+
             rows.push(
-                <li key={index} className="SlotSummaryRow">
-                    <span className="SlotSummaryLabel">{formatOrdinal(index + 1)} Level</span>
-                    <SlotPips max={max} used={character.spellSlotsUsed.regular[index]} />
+                <li key={level} className="SlotSummaryRow">
+                    <span className="SlotSummaryLabel">{formatOrdinal(level)} Level</span>
+                    <SlotPips
+                        max={max}
+                        used={character.spellSlotsUsed.regular[index]}
+                        onChangeUsed={isEditing ? buildLevelChange(level) : undefined}
+                    />
                 </li>
             );
         }
@@ -156,7 +220,7 @@ function SpellSlotSummary() {
  * Sorted by name: a slot summary, then one list of every spell.
  */
 function SpellLists() {
-    const { character, derived, listControls } = useViewCharacterData();
+    const { character, derived, listControls, isEditing, changeSpellSlotsUsed, changePactSlotsUsed } = useViewCharacterData();
     const { query, sort, filters } = listControls.spellbook;
     const narrowing = isSearching(query) || (countActiveFilters(filters) > 0);
     const groups = narrowSpellbookGroups(character.classes, query, filters);
@@ -193,12 +257,24 @@ function SpellLists() {
         const max = spellSlotMaximums[group.level - 1];
         const used = character.spellSlotsUsed.regular[group.level - 1];
 
+        /**
+         * Saves this level's used count.
+         * @param nextUsed the new used count.
+         */
+        function changeUsed(nextUsed: number) {
+            changeSpellSlotsUsed(group.level, nextUsed);
+        }
+
         return (
             <ListBubble
                 key={group.level}
                 title={`${formatOrdinal(group.level)} Level`}
                 className={`SpellLevelBubble SpellLevel${group.level}`}
-                summaryEnd={max > 0 ? <SlotPips max={max} used={used} /> : undefined}
+                summaryEnd={
+                    (max > 0) 
+                        ? <SlotPips max={max} used={used} onChangeUsed={isEditing ? changeUsed : undefined} />
+                        : undefined
+                }
             >
                 {group.castables.length > 0
                     ? group.castables.map(renderSpell)
@@ -227,8 +303,14 @@ function SpellLists() {
     const showPact: boolean = ( (pactMagic !== null) && ( (!narrowing) || (groups.pact.length > 0) ) );
     const hasAnything: boolean = ( (groups.cantrips.length > 0) || (showPact) || (levelGroups.length > 0) );
 
-    if ( (!hasAnything) && (narrowing) )
-        return <p className="SpellbookEmpty">{describeNoMatches("spells", query)}</p>;
+    if ( (!hasAnything) && (narrowing) ) {
+        return (
+            <>
+                {sort.mode === "name" && <SpellSlotSummary />}
+                <p className="SpellbookEmpty">{describeNoMatches("spells", query)}</p>
+            </>
+        );
+    }
 
     if (!hasAnything)
         return <p className="SpellbookEmpty">This character has no spellcasting.</p>;
@@ -238,7 +320,7 @@ function SpellLists() {
 
         return (
             <>
-                {!narrowing && <SpellSlotSummary />}
+                <SpellSlotSummary />
                 <ListBubble title="All Spells" count={flattenedSpells.length} className="AllSpellsBubble">
                     {flattenedSpells.map(renderFlatSpellGroup)}
                 </ListBubble>
@@ -265,6 +347,7 @@ function SpellLists() {
                 slotLevel={pactMagic.slotLevel}
                 slotCount={pactMagic.slotCount}
                 used={character.spellSlotsUsed.pact}
+                onChangeUsed={isEditing ? changePactSlotsUsed : undefined}
             />
         );
     }

@@ -38,3 +38,10 @@ export const MAX_HIT_POINT_VALUE = 999;
 
 /** How many successes or failures end a run of death saves. */
 export const DEATH_SAVE_COUNT = 3;
+
+
+/** The `slot_type` stored for regular spell slots. */
+export const REGULAR_SLOT_TYPE = "spellcasting";
+
+/** The `slot_type` stored for Pact Magic slots. Any other type is a regular spell slot. */
+export const PACT_SLOT_TYPE = "pact";

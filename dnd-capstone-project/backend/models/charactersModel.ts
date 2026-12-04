@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { CharacterPayload } from "@shared/character/payloadTypes";
 import type { CharacterSummary } from "@shared/character/summaryTypes";
 import type { CharacterFullData } from "@shared/character/fullDataTypes";
-import type { PlayStatePatch } from "@shared/character/playStateTypes";
+import type { PlayStatePatch, SpellSlotUsagePayload } from "@shared/character/playStateTypes";
 
 
 //#region CREATE 
@@ -171,14 +171,40 @@ export async function updateCharacterPlayState(
         .select('id');
 }
 
-//#region UPDATE 
 
+/**
+ * Saves how many slots of one kind and level a character has used.
+ * For pact slots, also removes pact rows at any other level, since pact slots are all one level.
+ *
+ * @param supabase The request's client.
+ * @param characterId The character (already checked to belong to the user).
+ * @param usage The slot kind, level and used count.
+ *
+ * @returns The first error, if any.
+ */
+export async function saveSpellSlotUsage(supabase: SupabaseClient, characterId: number, usage: SpellSlotUsagePayload) {
+    const { error } = await supabase
+        .from('character_spell_slots')
+        .upsert({ character_id: characterId, ...usage }, { onConflict: 'character_id,slot_type,slot_level' });
 
+    if ( (error) || (usage.slot_type !== 'pact') )
+        return { error };
 
-
-
+    return supabase
+        .from('character_spell_slots')
+        .delete()
+        .eq('character_id', characterId)
+        .eq('slot_type', 'pact')
+        .neq('slot_level', usage.slot_level);
+}
 
 //#endregion UPDATE 
+
+
+
+
+
+//#region DELETE 
 
 /**
  * Deletes one of the user's characters. Its child rows are removed by ON DELETE CASCADE.

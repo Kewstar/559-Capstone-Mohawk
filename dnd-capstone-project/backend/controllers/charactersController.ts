@@ -2,13 +2,15 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import { requireAuth } from '../middleware/requireAuth';
-import { deleteCharacter, getSingleCharacterData, getUserCharactersSummary, postNewCharacter, updateCharacterPlayState } from '../models/charactersModel';
+import { deleteCharacter, getSingleCharacterData, getUserCharactersSummary, postNewCharacter, saveSpellSlotUsage, updateCharacterPlayState } from '../models/charactersModel';
 import type { CharacterPayload } from "@shared/character/payloadTypes";
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { validateCharacterPayload } from '../validators/characterPayloadValidator';
 import { validateBody } from '../middleware/validateBody';
-import type { PlayStatePatch } from '@shared/character/playStateTypes';
+import type { PlayStatePatch, SpellSlotUsagePayload } from '@shared/character/playStateTypes';
 import { validatePlayStatePatch } from '../validators/playStatePatchValidator';
+import { validateSpellSlotUsage } from '../validators/spellSlotUsageValidator';
+import { requireCharacterOwner } from '../middleware/requireCharacterOwner';
 
 const charactersController = Router();
 
@@ -142,6 +144,30 @@ async function savePlayState(req: Request, res: Response) {
     res.status(204).end();
 }
 
+
+
+
+/**
+ * Saves how many slots of one kind and level the character has used.
+ *
+ * @param _req unused; the id was checked by requireCharacterOwner and the body by validateSpellSlotUsage.
+ * @param res responds 204 when saved.
+ */
+async function saveSpellSlots(_req: Request, res: Response) {
+    const supabase = res.locals.supabase as SupabaseClient;
+    const characterId = res.locals.characterId as number;
+    const usage = res.locals.payload as SpellSlotUsagePayload;
+
+    const { error } = await saveSpellSlotUsage(supabase, characterId, usage);
+
+    if (error) {
+        res.status(500).json({ message: 'ERROR: Could Not Save Spell Slots.', error: error.message });
+        return;
+    }
+
+    res.status(204).end();
+}
+
 //#endregion UPDATE
 
 
@@ -190,6 +216,7 @@ charactersController.post('/', validateBody(validateCharacterPayload), createNew
 charactersController.get('/', loadCharactersSummary);
 charactersController.get('/:id', loadCharacterFullData);
 charactersController.patch('/:id', validateBody(validatePlayStatePatch), savePlayState);
+charactersController.put('/:id/spell-slots', requireCharacterOwner, validateBody(validateSpellSlotUsage), saveSpellSlots);
 charactersController.delete('/:id', removeCharacter);
 
 //#endregion ROUTES 

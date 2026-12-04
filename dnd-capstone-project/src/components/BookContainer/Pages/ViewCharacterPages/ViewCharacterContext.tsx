@@ -12,6 +12,7 @@ import type { AttributeChoices } from "./viewState/useAttributeChoices";
 import type { HPEdits } from "./viewState/useHPEdits";
 import type { SurvivalEdits } from "./viewState/useSurvivalEdits";
 import type { CoinEdits } from "./viewState/useCoinEdits";
+import type { SpellSlotEdits } from "./viewState/useSpellSlotEdits";
 
 
 /** Everything the view pages read from context. Each area's fields come from its own hook. */
@@ -27,7 +28,8 @@ export type ViewCharacterContextValue = {
     & AttributeChoices
     & HPEdits
     & SurvivalEdits
-    & CoinEdits;
+    & CoinEdits
+    & SpellSlotEdits;
 
 
 const ViewCharacterContext = createContext<ViewCharacterContextValue | null>(null);

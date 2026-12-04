@@ -36,3 +36,17 @@ export function isFilledString(value: unknown): value is string {
 export function invalid(message: string): CharacterPayloadValidation {
     return { isValid: false, message };
 }
+
+
+/**
+ * Checks that a value is a whole number within a range.
+ *
+ * @param value the value to check.
+ * @param min the lowest allowed value.
+ * @param max the highest allowed value.
+ *
+ * @returns true when it's a whole number from min to max.
+ */
+export function isWholeNumberBetween(value: unknown, min: number, max: number): value is number {
+    return (typeof value === 'number') && (Number.isInteger(value)) && (value >= min) && (value <= max);
+}

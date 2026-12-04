@@ -1,6 +1,7 @@
 // playStatePatchValidator.ts
 import type { PlayStatePatch } from '@shared/character/playStateTypes';
 import type { ValidationResult } from './types';
+import { isRecord, isWholeNumberBetween } from './validatorHelpers';
 
 
 /** The fields that hold a whole number. Every one must also be a number field on PlayStatePatch. */
@@ -42,31 +43,6 @@ const BOOLEAN_FIELDS: BooleanField[] = ['has_inspiration'];
 
 /** The only fields this endpoint will save. Anything else is rejected, so it can't be used to change a build. */
 const PLAY_STATE_FIELDS: readonly string[] = [...WHOLE_NUMBER_FIELDS, ...BOOLEAN_FIELDS];
-
-/**
- * Checks that a value is a plain object (not null, not an array).
- *
- * @param value the value to check.
- *
- * @returns true for a plain object.
- */
-function isRecord(value: unknown): value is Record<string, unknown> {
-    return (typeof value === 'object') && (value !== null) && (!Array.isArray(value));
-}
-
-
-/**
- * Checks that a value is a whole number within a range.
- *
- * @param value the value to check.
- * @param min the lowest allowed value.
- * @param max the highest allowed value.
- *
- * @returns true when it's a whole number from min to max.
- */
-function isWholeNumberBetween(value: unknown, min: number, max: number): value is number {
-    return (typeof value === 'number') && (Number.isInteger(value)) && (value >= min) && (value <= max);
-}
 
 
 /**

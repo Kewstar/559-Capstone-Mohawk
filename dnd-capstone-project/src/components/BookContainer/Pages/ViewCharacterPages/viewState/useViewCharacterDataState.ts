@@ -11,6 +11,7 @@ import { usePlayStateSaver } from "./usePlayStateSaver";
 import { useHPEdits } from "./useHPEdits";
 import { useSurvivalEdits } from "./useSurvivalEdits";
 import { useCoinEdits } from "./useCoinEdits";
+import { useSpellSlotEdits } from "./useSpellSlotEdits";
 
 
 /**
@@ -48,6 +49,7 @@ export function useViewCharacterDataState(characterFullData: CharacterFullData):
     const listControlState = useListControls();
     const survivalEdits = useSurvivalEdits(character, saver);
     const coinEdits = useCoinEdits(character, saver);
+    const spellSlotEdits = useSpellSlotEdits(character, derived.pactMagic, saver);
 
 
     return {
@@ -60,5 +62,6 @@ export function useViewCharacterDataState(characterFullData: CharacterFullData):
         ...listControlState,
         ...survivalEdits,
         ...coinEdits,
+        ...spellSlotEdits,
     };
 }

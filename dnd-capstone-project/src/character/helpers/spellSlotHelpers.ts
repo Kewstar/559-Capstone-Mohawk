@@ -4,10 +4,6 @@ import { CASTER_PROGRESSION, MULTICLASS_SPELL_SLOTS, SPELL_LEVEL_MAX } from "@/d
 import { getLevelSpellcasting, getMaxSpellLevel } from "./spellHelpers";
 
 
-/** The `slot_type` stored for Pact Magic slots. Any other type is a regular spell slot. */
-export const PACT_SLOT_TYPE = "pact";
-
-
 /** Spent spell slots. */
 export interface SpellSlotsUsed {
     /** Regular slots spent per level. Index 0 is 1st level. Length {@link SPELL_LEVEL_MAX}. */

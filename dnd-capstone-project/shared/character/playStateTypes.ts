@@ -1,5 +1,6 @@
 // playStateTypes.ts
 
+
 /**
  * The in-play values an owner can change from the view pages.
  * Every field is optional: only the fields sent are saved. More are added here (temp HP, inspiration, spent slots…).
@@ -13,4 +14,17 @@ export interface PlayStatePatch {
     exhaustion_level?: number;
     has_inspiration?: boolean;
     copper_adjustment?: number;
+}
+
+
+
+/** The kinds of spell slot the database stores. */
+export type SpellSlotType = 'spellcasting' | 'pact';
+
+
+/** How many slots of one kind and level have been used. */
+export interface SpellSlotUsagePayload {
+    slot_type: SpellSlotType;
+    slot_level: number;
+    used: number;
 }

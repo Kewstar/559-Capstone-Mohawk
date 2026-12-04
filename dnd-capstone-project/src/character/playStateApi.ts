@@ -1,22 +1,20 @@
 // playStateApi.ts
 import { authFetch, readErrorMessage } from "@/lib/api";
-import type { PlayStatePatch } from "@shared/character/playStateTypes";
+import type { PlayStatePatch, SpellSlotUsagePayload } from "@shared/character/playStateTypes";
 
 
 /**
- * Saves in-play values for a character.
+ * Sends a save request.
  *
- * @param characterId The character.
- * @param patch The fields to save.
+ * @param path The backend route.
+ * @param method The HTTP method.
+ * @param body What to send.
  *
  * @returns null when saved, otherwise a message to show.
  */
-export async function savePlayState(characterId: number, patch: PlayStatePatch): Promise<string | null> {
+async function sendSave(path: string, method: "PATCH" | "PUT", body: unknown): Promise<string | null> {
     try {
-        const response = await authFetch(`/characters/${characterId}`, {
-            method: "PATCH",
-            body: JSON.stringify(patch),
-        });
+        const response = await authFetch(path, { method, body: JSON.stringify(body) });
 
         if (response.ok)
             return null;
@@ -26,4 +24,30 @@ export async function savePlayState(characterId: number, patch: PlayStatePatch):
     catch {
         return "Couldn't reach the server. Your change wasn't saved.";
     }
+}
+
+
+/**
+ * Saves in-play values on the character's own row.
+ *
+ * @param characterId The character.
+ * @param patch The fields to save.
+ *
+ * @returns null when saved, otherwise a message to show.
+ */
+export function savePlayState(characterId: number, patch: PlayStatePatch): Promise<string | null> {
+    return sendSave(`/characters/${characterId}`, "PATCH", patch);
+}
+
+
+/**
+ * Saves how many slots of one kind and level have been used.
+ *
+ * @param characterId The character.
+ * @param usage The slot kind, level and used count.
+ *
+ * @returns null when saved, otherwise a message to show.
+ */
+export function saveSpellSlotUsage(characterId: number, usage: SpellSlotUsagePayload): Promise<string | null> {
+    return sendSave(`/characters/${characterId}/spell-slots`, "PUT", usage);
 }
