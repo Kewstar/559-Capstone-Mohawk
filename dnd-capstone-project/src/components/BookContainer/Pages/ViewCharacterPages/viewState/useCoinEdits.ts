@@ -4,13 +4,7 @@ import { getAdjustmentAfterChange, getCoinChangeInCopper, getPurse } from "@/cha
 import type { CurrencyName } from "@/data/dnd5e_2014/inventory/currency";
 import type { NumberChange } from "@/lib/numberHelpers";
 import type { PlayStateSaver } from "./usePlayStateSaver";
-
-
-/** Coin edits. */
-export interface CoinEdits {
-    /** Applies a change typed on one coin: sets its count, or adds or spends from the whole purse. */
-    changeCoins: (currency: CurrencyName, change: NumberChange) => void;
-}
+import type { CoinEdits } from "./types";
 
 
 /**

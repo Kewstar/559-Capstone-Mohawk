@@ -4,15 +4,7 @@ import { DEATH_SAVE_COUNT } from "@/character/constants";
 import { MAX_EXHAUSTION_LEVEL } from "@/data/dnd5e_2014/conditions";
 import { clampNumber } from "@/lib/numberHelpers";
 import type { PlayStateSaver } from "./usePlayStateSaver";
-
-
-/** Death saves, exhaustion and inspiration, and their edits. */
-export interface SurvivalEdits {
-    setHasInspiration: (hasInspiration: boolean) => void;
-    changeDeathSaveSuccesses: (count: number) => void;
-    changeDeathSaveFailures: (count: number) => void;
-    changeExhaustionLevel: (level: number) => void;
-}
+import type { SurvivalEdits } from "./types";
 
 
 /**

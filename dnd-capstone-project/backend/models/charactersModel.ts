@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { CharacterPayload } from "@shared/character/payloadTypes";
 import type { CharacterSummary } from "@shared/character/summaryTypes";
 import type { CharacterFullData } from "@shared/character/fullDataTypes";
-import type { PlayStatePatch, SpellSlotUsagePayload } from "@shared/character/playStateTypes";
+import type { HitDiceUsagePayload, PlayStatePatch, SpellSlotUsagePayload } from "@shared/character/playStateTypes";
 
 
 //#region CREATE 
@@ -196,6 +196,35 @@ export async function saveSpellSlotUsage(supabase: SupabaseClient, characterId: 
         .eq('character_id', characterId)
         .eq('slot_type', 'pact')
         .neq('slot_level', usage.slot_level);
+}
+
+
+
+
+/**
+ * Saves how many hit dice each listed class has used.
+ *
+ * @remarks One update per class. At most a few rows, so not worth an RPC. If one fails, the rest stop.
+ *
+ * @param supabase The request's client.
+ * @param characterId The character (already checked to belong to the user).
+ * @param usage The classes and their used counts.
+ *
+ * @returns The first error, if any.
+ */
+export async function saveHitDiceUsage(supabase: SupabaseClient, characterId: number, usage: HitDiceUsagePayload) {
+    for (const entry of usage.classes) {
+        const { error } = await supabase
+            .from('character_classes')
+            .update({ hit_dice_used: entry.hit_dice_used })
+            .eq('character_id', characterId)
+            .eq('class_id', entry.class_id);
+
+        if (error)
+            return { error };
+    }
+
+    return { error: null };
 }
 
 //#endregion UPDATE 

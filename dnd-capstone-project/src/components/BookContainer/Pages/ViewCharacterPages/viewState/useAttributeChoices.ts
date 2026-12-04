@@ -2,16 +2,7 @@
 import { useState } from "react";
 import type { AbilityOverrides } from "@/character/helpers/checkHelpers";
 import type { AbilityKey } from "@/data/dnd5e_2014/abilities";
-
-
-/** The Attributes page's unsaved choices. */
-export interface AttributeChoices {
-    /** Skill, tool and vehicle rows using a different ability from their default. */
-    abilityOverrides: AbilityOverrides;
-    setAbilityOverride: (rowIndex: string, ability: AbilityKey, defaultAbility: AbilityKey) => void;
-    hasInspiration: boolean;
-    setHasInspiration: (hasInspiration: boolean) => void;
-}
+import type { AttributeChoices } from "./types";
 
 
 /**

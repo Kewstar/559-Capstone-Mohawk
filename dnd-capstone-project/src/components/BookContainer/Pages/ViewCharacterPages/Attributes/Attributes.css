@@ -178,8 +178,19 @@
         box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
     }
 
-    .HitDieCell:last-child:nth-child(odd) {
-        grid-column: 1 / -1;
+    /* The remaining count while editing: looks like the read-only number, sized to fit two digits. */
+    .HitDieCell .DeltaInput.HitDieRemaining {
+        width: 2.5ch;
+        padding: 0;
+        text-align: right;
+        background: transparent;
+        border: none;
+        border-radius: 4px;
+    }
+
+    .HitDieCell .DeltaInput.HitDieRemaining:hover,
+    .HitDieCell .DeltaInput.HitDieRemaining:focus {
+        background: rgba(255, 255, 255, 0.55);
     }
 
     /* A single die size is the only thing in the grid, so it's a little larger. */

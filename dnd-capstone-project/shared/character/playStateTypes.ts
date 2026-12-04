@@ -28,3 +28,16 @@ export interface SpellSlotUsagePayload {
     slot_level: number;
     used: number;
 }
+
+
+/** How many hit dice one of the character's classes has used. */
+export interface ClassHitDiceUsage {
+    class_id: string;
+    hit_dice_used: number;
+}
+
+
+/** A hit dice update: the classes whose used count changed. */
+export interface HitDiceUsagePayload {
+    classes: ClassHitDiceUsage[];
+}

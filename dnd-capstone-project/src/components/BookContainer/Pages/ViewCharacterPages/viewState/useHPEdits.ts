@@ -4,19 +4,7 @@ import type { PlayStateSaver } from "./usePlayStateSaver"
 import { applyCurrentHPChange, getEffectiveMaxHP } from "@/character/helpers/HPHelpers";
 import { MAX_HIT_POINT_VALUE } from "@/character/constants";
 import { applyNumberChange, type NumberChange } from "@/lib/numberHelpers";
-
-
-/** Hit point edits. Temp HP and the max bonus join here once their columns exist. */
-export interface HPEdits {    
-    /** Applies a change typed into the current HP box. Damage takes temporary HP first. */
-    changeCurrentHP: (change: NumberChange) => void;
-    
-    /** Applies a change typed into the temporary HP box. */
-    changeTempHP: (change: NumberChange) => void;
-    
-    /** Applies a change typed into the max HP bonus box. Lowers current HP if it ends up above the new maximum. */
-    changeMaxHPBonus: (change: NumberChange) => void;
-}
+import type { HPEdits } from "./types";
 
 
 /** The hit point fields a change can touch. */

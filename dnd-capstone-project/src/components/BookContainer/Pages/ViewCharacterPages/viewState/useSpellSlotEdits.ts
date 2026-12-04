@@ -4,17 +4,7 @@ import { saveSpellSlotUsage } from "@/character/playStateApi";
 import type { PlayStateSaver } from "./usePlayStateSaver";
 import type { PactMagic } from "@/character/helpers/spellSlotHelpers";
 import { PACT_SLOT_TYPE, REGULAR_SLOT_TYPE } from "@/character/constants";
-
-
-
-/** Spell slot edits. */
-export interface SpellSlotEdits {
-    /** Sets how many regular slots of a level have been used. */
-    changeSpellSlotsUsed: (level: number, used: number) => void;
-    
-    /** Sets how many pact slots have been used. */
-    changePactSlotsUsed: (used: number) => void;
-}
+import type { SpellSlotEdits } from "./types";
 
 
 /**

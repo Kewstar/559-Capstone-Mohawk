@@ -1,6 +1,6 @@
 // playStateApi.ts
 import { authFetch, readErrorMessage } from "@/lib/api";
-import type { PlayStatePatch, SpellSlotUsagePayload } from "@shared/character/playStateTypes";
+import type { HitDiceUsagePayload, PlayStatePatch, SpellSlotUsagePayload } from "@shared/character/playStateTypes";
 
 
 /**
@@ -50,4 +50,17 @@ export function savePlayState(characterId: number, patch: PlayStatePatch): Promi
  */
 export function saveSpellSlotUsage(characterId: number, usage: SpellSlotUsagePayload): Promise<string | null> {
     return sendSave(`/characters/${characterId}/spell-slots`, "PUT", usage);
+}
+
+
+/**
+ * Saves how many hit dice each listed class has used.
+ *
+ * @param characterId The character.
+ * @param usage The classes whose used count changed.
+ *
+ * @returns null when saved, otherwise a message to show.
+ */
+export function saveHitDiceUsage(characterId: number, usage: HitDiceUsagePayload): Promise<string | null> {
+    return sendSave(`/characters/${characterId}/hit-dice`, "PUT", usage);
 }

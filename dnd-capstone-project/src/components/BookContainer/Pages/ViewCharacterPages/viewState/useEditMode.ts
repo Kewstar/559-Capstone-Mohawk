@@ -1,6 +1,7 @@
 // useEditMode.ts
 import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
+import type { EditMode } from "./types";
 
 
 /**
@@ -8,19 +9,6 @@ import { useAuth } from "@/context/AuthContext";
  * Viewers who can't edit always see it read-only.
  */
 const START_IN_EDIT_MODE = true;
-
-
-/** Who can edit, and whether edit mode is on. */
-export interface EditMode {
-    /** True when the viewer owns the character. */
-    canEdit: boolean;
-    
-    /** True while edit mode is on. Always false when `canEdit` is false. */
-    isEditing: boolean;
-    
-    /** Switches edit mode on or off. */
-    toggleEditing: () => void;
-}
 
 
 /**

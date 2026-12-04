@@ -2,15 +2,16 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import { requireAuth } from '../middleware/requireAuth';
-import { deleteCharacter, getSingleCharacterData, getUserCharactersSummary, postNewCharacter, saveSpellSlotUsage, updateCharacterPlayState } from '../models/charactersModel';
+import { deleteCharacter, getSingleCharacterData, getUserCharactersSummary, postNewCharacter, saveHitDiceUsage, saveSpellSlotUsage, updateCharacterPlayState } from '../models/charactersModel';
 import type { CharacterPayload } from "@shared/character/payloadTypes";
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { validateCharacterPayload } from '../validators/characterPayloadValidator';
 import { validateBody } from '../middleware/validateBody';
-import type { PlayStatePatch, SpellSlotUsagePayload } from '@shared/character/playStateTypes';
+import type { HitDiceUsagePayload, PlayStatePatch, SpellSlotUsagePayload } from '@shared/character/playStateTypes';
 import { validatePlayStatePatch } from '../validators/playStatePatchValidator';
 import { validateSpellSlotUsage } from '../validators/spellSlotUsageValidator';
 import { requireCharacterOwner } from '../middleware/requireCharacterOwner';
+import { validateHitDiceUsage } from '../validators/hitDiceUsageValidator';
 
 const charactersController = Router();
 
@@ -168,6 +169,31 @@ async function saveSpellSlots(_req: Request, res: Response) {
     res.status(204).end();
 }
 
+
+
+
+/**
+ * Saves how many hit dice each listed class has used.
+ *
+ * @param _req Unused. Contains the id was checked by requireCharacterOwner and the body by validateHitDiceUsage.
+ * @param res Responds 204 when saved.
+ */
+async function saveHitDice(_req: Request, res: Response) {
+    const supabase = res.locals.supabase as SupabaseClient;
+    const characterId = res.locals.characterId as number;
+    const usage = res.locals.payload as HitDiceUsagePayload;
+
+    const { error } = await saveHitDiceUsage(supabase, characterId, usage);
+
+    if (error) {
+        const status = (error.code === '23514') ? 400 : 500;
+        res.status(status).json({ message: 'ERROR: Could Not Save Hit Dice.', error: error.message });
+        return;
+    }
+
+    res.status(204).end();
+}
+
 //#endregion UPDATE
 
 
@@ -217,6 +243,7 @@ charactersController.get('/', loadCharactersSummary);
 charactersController.get('/:id', loadCharacterFullData);
 charactersController.patch('/:id', validateBody(validatePlayStatePatch), savePlayState);
 charactersController.put('/:id/spell-slots', requireCharacterOwner, validateBody(validateSpellSlotUsage), saveSpellSlots);
+charactersController.put('/:id/hit-dice', requireCharacterOwner, validateBody(validateHitDiceUsage), saveHitDice);
 charactersController.delete('/:id', removeCharacter);
 
 //#endregion ROUTES 

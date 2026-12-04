@@ -7,14 +7,16 @@ import { ChipList, ListBubble } from "../components/ListBubble";
 import { CheckList } from "../components/CheckList";
 import type { ChangeEvent } from "react";
 import { InfoTooltip } from "../components/InfoTooltip";
-import type { CharacterClass } from "@/components/BookContainer/types";
-import { getClass } from "@/data/dnd5e_2014/classes";
-import { sortBy } from "@/lib/sortHelpers";
 import { Pips } from '../components/Pips';
 import { DEATH_SAVE_COUNT } from '@/character/constants';
+import type { HitDiceEdits } from '../viewState/types';
+import type { NumberChange } from '@/lib/numberHelpers';
+import { EditableNumber } from '../components/EditableNumber';
+import type { HitDieGroup } from '@/character/types';
+import { getHitDieGroups } from '@/character/helpers/hitDiceHelpers';
 
 
-//#region PLAY STATE PLACEHOLDERS
+//#region EDIT BUILDERS 
 
 /** 
  * Not saved yet. 
@@ -22,7 +24,33 @@ import { DEATH_SAVE_COUNT } from '@/character/constants';
  */
 const PLACEHOLDER_CONDITIONS: ConditionIndex[] = [];
 
-//#endregion PLAY STATE PLACEHOLDERS
+
+/**
+ * Builds the handler that changes one die size's hit dice, or nothing when hit dice can't be edited.
+ *
+ * @param changeHitDice the hit dice handler, missing outside edit mode.
+ * @param die the die size.
+ *
+ * @returns a function taking what was typed, or undefined for read-only.
+ */
+function buildHitDieChange(changeHitDice: HitDiceEdits["changeHitDice"] | undefined, die: number) {
+    if (!changeHitDice)
+        return undefined;
+
+    const saveHitDice = changeHitDice;
+
+    /**
+     * Applies what was typed to this die size.
+     * @param change what was typed.
+     */
+    function handleCommit(change: NumberChange) {
+        saveHitDice(die, change);
+    }
+
+    return handleCommit;
+}
+
+//#endregion EDIT BUILDERS 
 
 
 //#region LEFT PAGE 
@@ -192,72 +220,11 @@ function DeathSavesBubble() {
 }
 
 
-
-/** Hit dice of one size, across every class that uses it. */
-interface HitDieGroup {
-    die: number;
-    total: number;
-    remaining: number;
-}
-
-
-function getHitDieGroups(
-    classes: CharacterClass[], 
-    hitDiceUsed: Record<string, number>
-): HitDieGroup[] {
-    const hitDieGroups = new Map<number, HitDieGroup>();
-
-    for (const characterClass of classes) {
-        const die = getClass(characterClass.name).hitDie;
-        const used = hitDiceUsed[characterClass.name] ?? 0;
-        const group = hitDieGroups.get(die) ?? { die, total: 0, remaining: 0 };
-
-        group.total += characterClass.level;
-        group.remaining += Math.max(0, characterClass.level - used);
-        hitDieGroups.set(die, group);
-    }
-
-
-    /**
-     * Picks a hit die group's sort key.
-     *
-     * @param group the group.
-     *
-     * @returns its die size.
-     */
-    function getDieSize(group: HitDieGroup): number {
-        return group.die;
-    }
-
-    return sortBy( 
-        [...hitDieGroups.values()], 
-        getDieSize 
-    );
-}
-
-
-/**
- * Renders one die size as a sticker: what's left, then the pool in dice notation (e.g. "5 / 6d10").
- *
- * @param group the die size and counts.
- *
- * @returns the cell.
- */
-function renderHitDieCell(group: HitDieGroup) {
-    return (
-        <span key={group.die} className="HitDieCell" aria-label={`d${group.die}: ${group.remaining} of ${group.total} left`}>
-            <span className="HitDieRemaining" aria-hidden="true">{group.remaining}</span>
-            <span className="HitDiePool" aria-hidden="true"> / {group.total}d{group.die}</span>
-        </span>
-    );
-}
-
-
 /**
  * Remaining and total hit dice, then one sticker per die size, and the long rest recovery.
  */
 function HitDiceBubble() {
-    const { character } = useViewCharacterData();
+    const { character, changeHitDice } = useViewCharacterData();
 
     const hitDieGroups = getHitDieGroups(character.classes, character.hitDiceUsed);
     let total = 0;
@@ -269,6 +236,29 @@ function HitDiceBubble() {
     }
 
     const recovered = Math.max( 1, Math.floor(total / 2) );
+
+
+    /**
+     * Renders one die size as a sticker: what's left (editable while editing), then the pool, e.g. "5 / 6d10".
+     * @param group The die size and counts.
+     * @returns The cell.
+     */
+    function renderHitDieCell(group: HitDieGroup) {
+        return (
+            <span key={group.die} className="HitDieCell">
+                <EditableNumber
+                    value={group.remaining}
+                    onCommitChange={buildHitDieChange(changeHitDice, group.die)}
+                    name={`d${group.die} hit dice left, of ${group.total}`}
+                    className="HitDieRemaining"
+                    label={`d${group.die} hit dice left. Set (3), regain (+2), or spend (-1)`}
+                    title="Set (3), regain (+2), or spend (-1)"
+                />
+                <span className="HitDiePool" aria-hidden="true"> / {group.total}d{group.die}</span>
+            </span>
+        );
+    }
+
 
     return (
         <div className="SmallBubble HitDice" role="group" aria-label="Hit dice">
