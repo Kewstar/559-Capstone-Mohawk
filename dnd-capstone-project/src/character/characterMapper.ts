@@ -23,8 +23,14 @@ export type LoadedCharacter = CharacterData & {
     /** The owner's auth user id, to decide who can edit. */
     ownerId: string;
     status: CharacterFullData["status"];
-    currentHp: number;
+    
     hpUseAverage: boolean;
+    currentHP: number;
+    /** Temporary hit points. Damage takes these first. */
+    tempHP: number;
+    /** Added to (or taken from) the calculated maximum HP. */
+    maxHPBonus: number;
+    
     profilePictureUrl: string | null;
     updatedAt: string;
     /** Hit dice spent per class, keyed by class name. */
@@ -419,7 +425,9 @@ export function toLoadedCharacter(data: CharacterFullData): LoadedCharacter {
         id: data.id,
         ownerId: data.user_id,
         status: data.status,
-        currentHp: data.current_hp,
+        currentHP: data.current_hp,
+        tempHP: data.temp_hp,
+        maxHPBonus: data.max_hp_bonus,
         hitDiceUsed: toHitDiceUsed(data.character_classes),
         spellSlotsUsed: toSpellSlotsUsed(data.character_spell_slots),
         hpUseAverage: data.hp_use_average,

@@ -11,7 +11,8 @@ import { useViewCharacterData } from "./ViewCharacterContext";
 import { describeBackground, describeRace, describeSize, getClassLabelParts, getDisplayName, type ClassLabel } from "@/character/helpers/describeHelpers";
 import { NavScrollGroup } from "@/components/BookContainer/Navbar/NavScrollGroup";
 import { EditControl } from "./components/EditControl";
-import { CurrentHPInput } from "./components/CurrentHPInput";
+import { clampNumber } from "@/lib/numberHelpers";
+import { DeltaInput } from "./components/DeltaInput";
 
 
 //#region IDENTITY
@@ -124,14 +125,6 @@ function Identity() {
 //#region HIT POINTS
 
 /**
- * Temporary HP and the max HP bonus aren't saved yet. They show their placeholders until they get
- * database columns, and become editable once editing is added.
- */
-const PLACEHOLDER_TEMP_HP = 0;
-const PLACEHOLDER_MAX_HP_BONUS = 0;
-
-
-/**
  * Works out how full the HP meter is.
  *
  * @param current the current hit points.
@@ -139,74 +132,89 @@ const PLACEHOLDER_MAX_HP_BONUS = 0;
  *
  * @returns a percentage from 0 to 100. Overheal and negative HP are clamped.
  */
-function getHpPercent(current: number, max: number): number {
+function getHPPercent(current: number, max: number): number {
     if (max <= 0)
         return 0;
 
-    return Math.min( 100, Math.max(0, (current / max) * 100) );
+    const HPPercent = (current / max) * 100; 
+    return clampNumber(HPPercent, 0, 100)
 }
 
 
-/**
- * Turns a field's number into what the input shows. 0 shows as empty, so the placeholder label appears instead.
- *
- * @param value the stored number.
- *
- * @returns the value for the input.
- */
-function toFieldValue(value: number): number | "" {
-    if (value === 0)  
-        return ""; 
-    else 
-        return value;
-}
-
-
-/** Current and maximum HP inside a meter, with the temp HP and max HP bonus fields underneath. */
+/** Hit points: the meter, then temporary HP, & the max HP bonus. Each becomes editable in edit mode. */
 function HitPoints() {
-    const { character, derived, isEditing, saveError } = useViewCharacterData();
-
-    const maxHp = derived.maxHp + PLACEHOLDER_MAX_HP_BONUS;
-    const fillPercent = getHpPercent(character.currentHp, maxHp);
+    const { character, maxHP, isEditing, saveError, changeCurrentHP, changeTempHP, changeMaxHPBonus } = useViewCharacterData();
+    const fillPercent = getHPPercent(character.currentHP, maxHP);
 
     return (
-        <div className="StatBubble HitPoints HpBubble" role="group" aria-label="Hit points">
+        <div className="StatBubble HitPoints HPBubble" role="group" aria-label="Hit points">
             <div
-                className="HpMeter"
+                className="HPMeter"
                 role="meter"
                 aria-label="Current hit points"
                 aria-valuemin={0}
-                aria-valuemax={maxHp}
-                aria-valuenow={character.currentHp}
+                aria-valuemax={maxHP}
+                aria-valuenow={character.currentHP}
             >
-                <span className="HpMeterFill" style={{ width: `${fillPercent}%` }} />
-                <span className="HpMeterValue">
+                <span className="HPMeterFill" style={{ width: `${fillPercent}%` }} />
+                <span className="HPMeterValue">
                     {isEditing
-                        ? <CurrentHPInput key={character.currentHp} currentHP={character.currentHp} maxHP={maxHp} />
-                        : <span className="HpCurrentValue">{character.currentHp}</span>
+                        ? <DeltaInput
+                            key={character.currentHP}
+                            value={character.currentHP}
+                            onCommitChange={changeCurrentHP}
+                            className="HPCurrentInput"
+                            label="Current HP. Set (12), heal (+5), or damage (-5)"
+                            title="Set (12), heal (+5), or damage (-5)"
+                          />
+                        : <span className="HPCurrentValue">{character.currentHP}</span>
                     }
-                    <span className="HpMaxValue">/ {maxHp}</span>
+                    <span className="HPMaxValue">/ {maxHP}</span>
                 </span>
             </div>
 
-            <div className="HpFields">
-                <input
-                    className="HpField"
-                    type="number"
-                    readOnly
-                    placeholder="Temp"
-                    aria-label="Temporary hit points"
-                    value={toFieldValue(PLACEHOLDER_TEMP_HP)}
-                />
-                <input
-                    className="HpField"
-                    type="number"
-                    readOnly
-                    placeholder="Max +"
-                    aria-label="Max hit point bonus"
-                    value={toFieldValue(PLACEHOLDER_MAX_HP_BONUS)}
-                />
+            <div className="HPFields">
+                {isEditing
+                    ? <DeltaInput
+                        key={`temp-${character.tempHP}`}
+                        value={character.tempHP}
+                        onCommitChange={changeTempHP}
+                        className="HPField HPTempField"
+                        placeholder="Temp"
+                        blankWhenZero
+                        label="Temporary HP. Set (5), add (+5), or remove (-5)"
+                        title="Set (5), add (+5), or remove (-5)"
+                        formatValue={formatSigned}
+                      />
+                    : <span className="HPField HPTempField" aria-label={`Temporary hit points: ${character.tempHP}`}>
+                        {character.tempHP === 0
+                            ? <span className="HPFieldEmpty" aria-hidden="true">Temp</span>
+                            : character.tempHP
+                        }
+                      </span>
+                }
+
+                {isEditing
+                    ? <DeltaInput
+                        key={`bonus-${character.maxHPBonus}`}
+                        value={character.maxHPBonus}
+                        onCommitChange={changeMaxHPBonus}
+                        className="HPField HPMaxField"
+                        placeholder="Max +"
+                        blankWhenZero
+                        label="Max HP bonus. Set (5), raise (+5), or lower (-5)"
+                        title="Set (5), raise (+5), or lower (-5)"
+                        formatValue={formatSigned}
+                      />
+                    : <span className="HPField HPMaxField" aria-label={`Max hit point bonus: ${formatSigned(character.maxHPBonus)}`}>
+                        {character.maxHPBonus === 0
+                            ? <span className="HPFieldEmpty" aria-hidden="true">Max +</span>
+                            : formatSigned(character.maxHPBonus)
+                        }
+                      </span>
+                }
             </div>
+
             {saveError && <p className="SaveError" role="alert">{saveError}</p>}
         </div>
     );

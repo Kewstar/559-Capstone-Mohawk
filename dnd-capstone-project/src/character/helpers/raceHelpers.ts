@@ -555,7 +555,7 @@ export function getPickedLabels(raceChoice: RaceChoice): string[] {
  *
  * @returns the HP gained for every level (0 when there is none).
  */
-export function getRacialHpBonusPerLevel(characterRace: CharacterRace | null): number {
+export function getRacialHPBonusPerLevel(characterRace: CharacterRace | null): number {
     if (characterRace === null) 
         return 0;
 

@@ -14,11 +14,11 @@ import type { CharacterPayload } from "@shared/character/payloadTypes";
  * Builds the `characters` row.
  *
  * @param data the character being built.
- * @param maxHp the character's max HP. A new character starts at full health.
+ * @param maxHP the character's max HP. A new character starts at full health.
  *
  * @returns the row's columns.
  */
-function toCharacterRow(data: CharacterData, maxHp: number): CharacterRowPayload {
+function toCharacterRow(data: CharacterData, maxHP: number): CharacterRowPayload {
     const row: CharacterRowPayload = {
         status: "active",
         name: data.name.trim(),
@@ -46,7 +46,7 @@ function toCharacterRow(data: CharacterData, maxHp: number): CharacterRowPayload
         gold_roll: data.classWealth.goldRoll,
         copper_adjustment: data.copperAdjustment,
         hp_use_average: true,
-        current_hp: maxHp,
+        current_hp: maxHP,
     };
 
     return row;
@@ -316,15 +316,15 @@ function toEquippedRows(data: CharacterData): EquippedItemPayload[] {
  * Turns the character being built into the payload for POST /characters.
  *
  * @param characterData the character being built (the hook's `newCharacterData` state).
- * @param maxHp the character's max HP, used as their starting current HP.
+ * @param maxHP the character's max HP, used as their starting current HP.
  *
  * @returns the payload: one object or list per database table.
  */
-export function toCharacterPayload(characterData: CharacterData, maxHp: number): CharacterPayload {
+export function toCharacterPayload(characterData: CharacterData, maxHP: number): CharacterPayload {
     const startingPickRows = toStartingPickRows(characterData.startingPicks);
 
     return {
-        character: toCharacterRow(characterData, maxHp),
+        character: toCharacterRow(characterData, maxHP),
         ability_scores: toAbilityScoreRows(characterData),
         classes: toClassRows(characterData),
         race_choices: toRaceChoiceRows(characterData.race),

@@ -4,7 +4,7 @@ import { makeClass } from "./classEditHelpers";
 import { makeDefaultRaceSelection, applySubrace } from "../Race/raceEditHelpers";
 import type { ClassName } from "@/data/dnd5e_2014/classes";
 import { calculateMaxHP, calculateMaxHPAverage } from "@/character/helpers/HPHelpers";
-import { getRacialHpBonusPerLevel } from "@/character/helpers/raceHelpers";
+import { getRacialHPBonusPerLevel } from "@/character/helpers/raceHelpers";
 
 
 /**
@@ -133,25 +133,25 @@ describe("CalculateMaxHP: calculation types", () => {
 });
 
 
-describe("getRacialHpBonusPerLevel", () => {
+describe("getRacialHPBonusPerLevel", () => {
     it("is 0 when no race is chosen", () => {
-        expect(getRacialHpBonusPerLevel(null)).toBe(0);
+        expect(getRacialHPBonusPerLevel(null)).toBe(0);
     });
 
 
     it("is 0 for a race with no HP trait", () => {
-        expect(getRacialHpBonusPerLevel(makeDefaultRaceSelection("human"))).toBe(0);
+        expect(getRacialHPBonusPerLevel(makeDefaultRaceSelection("human"))).toBe(0);
     });
 
 
     it("does not apply Dwarven Toughness until Hill Dwarf is chosen", () => {
-        expect(getRacialHpBonusPerLevel(makeDefaultRaceSelection("dwarf"))).toBe(0);
+        expect(getRacialHPBonusPerLevel(makeDefaultRaceSelection("dwarf"))).toBe(0);
     });
 
 
     it("gives Hill Dwarf +1 HP per level", () => {
         const hillDwarf = applySubrace(makeDefaultRaceSelection("dwarf"), "hill-dwarf");
 
-        expect(getRacialHpBonusPerLevel(hillDwarf)).toBe(1);
+        expect(getRacialHPBonusPerLevel(hillDwarf)).toBe(1);
     });
 });

@@ -6,4 +6,6 @@
  */
 export interface PlayStatePatch {
     current_hp?: number;
+    temp_hp?: number;
+    max_hp_bonus?: number;
 }

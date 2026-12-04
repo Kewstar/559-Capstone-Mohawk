@@ -65,6 +65,11 @@ export type CharacterFullData = CharacterRowPayload & {
     profile_picture_url: string | null;
     updated_at: string;
 
+    /** Temporary hit points. */
+    temp_hp: number;
+    /** Added to (or taken from) the calculated maximum HP. */
+    max_hp_bonus: number;
+
     character_ability_scores: AbilityScorePayload[];
     character_classes: ClassFullData[];
 

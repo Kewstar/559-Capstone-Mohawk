@@ -3,7 +3,7 @@ import { getASIBonuses, getASIBonusSources } from "@/character/helpers/ASIHelper
 import { calculateMaxHP } from "@/character/helpers/HPHelpers";
 import { getTotalLevel, hasClassFeature } from "@/character/helpers/classHelpers";
 import { getCharacterProficiencies } from "@/character/helpers/proficiencyHelpers";
-import { getKnownLanguages, getRacialAbilityBonus, getRacialAbilityBonusSources, getRacialHpBonusPerLevel } from "@/character/helpers/raceHelpers";
+import { getKnownLanguages, getRacialAbilityBonus, getRacialAbilityBonusSources, getRacialHPBonusPerLevel as getRacialHPBonusPerLevel } from "@/character/helpers/raceHelpers";
 import type { Abilities, AbilitiesWithCalcFields, AbilityBonus, CharacterData } from "@/components/BookContainer/types";
 import { ABILITY_KEYS, getAbilityModifier, type AbilityKey } from "@/data/dnd5e_2014/abilities";
 import { getProficiencyBonusFromLevel } from "@/data/dnd5e_2014/levels";
@@ -511,12 +511,12 @@ export function useCharacterDerivedValues(characterData: CharacterData) {
      *
      * @returns the bonus hit points per character level.
      */
-    function computeHpBonusPerLevel(): number {
-        return getRacialHpBonusPerLevel(race);   
+    function computeHPBonusPerLevel(): number {
+        return getRacialHPBonusPerLevel(race);   
         // NOTE: add feat hpPerLevel function calls + other sources later
     }
     const hpBonusPerLevel = useMemo(
-        computeHpBonusPerLevel, 
+        computeHPBonusPerLevel, 
         [race]
     );
 
@@ -527,10 +527,10 @@ export function useCharacterDerivedValues(characterData: CharacterData) {
      *
      * @returns the max HP, using the average hit die roll.
      */
-    function computeMaxHp(): number {
+    function computeMaxHP(): number {
         return calculateMaxHP(classes, abilitiesWithCalculatedFields.con.mod, "average", hpBonusPerLevel);
     }
-    const maxHp = useMemo(computeMaxHp, [classes, abilitiesWithCalculatedFields, hpBonusPerLevel]);
+    const maxHP = useMemo(computeMaxHP, [classes, abilitiesWithCalculatedFields, hpBonusPerLevel]);
     
 
 
@@ -717,7 +717,7 @@ export function useCharacterDerivedValues(characterData: CharacterData) {
         knownLanguages,
         darkvision,
         hpBonusPerLevel,
-        maxHp,
+        maxHP,
         calculatedAttributes,
         fullInventory, 
         coinPurse,

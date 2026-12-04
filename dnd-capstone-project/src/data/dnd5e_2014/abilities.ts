@@ -1,3 +1,5 @@
+import { clampNumber } from "@/lib/numberHelpers";
+
 /** D&D5E's Six Ability Scores */
 export const ABILITY_KEYS = ['str', 'dex', 'con', 'int', 'wis', 'cha']
 
@@ -61,5 +63,5 @@ export function getAbilityModifier(abilityScore: number): number {
  */
 export function getAbilityScore( base: number, bonus: number, max: number ): number {
     // ensure final value is between the absolute min and max 
-    return Math.min( max, Math.max(ABILITY_ABSOLUTE_MIN_VALUE, base + bonus) );
+    return clampNumber(base + bonus, ABILITY_ABSOLUTE_MIN_VALUE, max)
 };

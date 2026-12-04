@@ -4,6 +4,7 @@ import type { ItemDetails } from "@/data/dnd5e_2014/inventory/equipment";
 import type { InventoryItem } from "@/components/BookContainer/types";
 import { removeAt, replaceAt } from "@/lib/arrayHelpers";
 import { findItemPosition, getEquipLimit, getEquipSlot, type InventoryStack } from "@/character/helpers/equipmentHelpers";
+import { clampNumber } from "@/lib/numberHelpers";
 
 
 
@@ -119,7 +120,7 @@ export function setEquippedCount(
     if ( (!stack) || (!item) || (Number.isNaN(count)) )
         return equippedCounts;
 
-    const wanted = Math.max(0, Math.min( getEquipLimit(item, stack.quantity), Math.floor(count) ) );
+    const wanted = clampNumber(Math.floor(count), 0, getEquipLimit(item, stack.quantity));
 
     if (wanted === stack.equipped)
         return equippedCounts;

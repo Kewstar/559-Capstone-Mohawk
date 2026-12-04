@@ -271,7 +271,7 @@ function AddClassSelect() {
  * @returns An HTML `<div>` Element containing the calculated data. 
  */
 function RenderTotalSummary() {
-    const { totalLevel, attributes, classes, maxHp } = useNewCharacterData();
+    const { totalLevel, attributes, classes, maxHP: maxHp } = useNewCharacterData();
     return (
         <div className="TotalClassSummaryBubble Sticker">
                 

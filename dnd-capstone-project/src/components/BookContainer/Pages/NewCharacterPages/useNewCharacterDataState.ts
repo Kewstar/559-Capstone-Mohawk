@@ -29,6 +29,7 @@ import { useCharacterDerivedValues } from "@/character/useCharacterDerivedValues
 import { makeDefaultAbility } from "@/character/helpers/abilityHelpers";
 import { addItem, getFullInventory } from "@/character/helpers/equipmentHelpers";
 import { getStartingItems } from "@/character/helpers/startingEquipmentHelpers";
+import { clampNumber } from "@/lib/numberHelpers";
 
 //#region ABILITIES
 
@@ -51,7 +52,7 @@ function handleAbilityBaseInput(rawAbilityValue: string): number {
         return ABILITY_DEFAULT_VALUE
     
     const flooredAbilityValue = Math.floor(abilityValue);
-    return Math.min(ABILITY_INPUT_MAX, Math.max(ABILITY_INPUT_MIN, flooredAbilityValue));
+    return clampNumber(flooredAbilityValue, ABILITY_INPUT_MIN, ABILITY_INPUT_MAX);
 };
 
 
@@ -266,7 +267,7 @@ export function useNewCharacterDataState() {
         ASIBonuses, 
         abilitiesWithCalculatedFields, 
         hpBonusPerLevel, 
-        maxHp,
+        maxHP,
         calculatedAttributes, 
         fullInventory, 
         coinPurse,
@@ -301,11 +302,11 @@ export function useNewCharacterDataState() {
 
 
     function computeCharacterPayload() {
-        return toCharacterPayload(newCharacterData, maxHp)
+        return toCharacterPayload(newCharacterData, maxHP)
     }
     const characterPayload = useMemo(
         computeCharacterPayload,
-        [newCharacterData, maxHp]
+        [newCharacterData, maxHP]
     );
 
 
@@ -424,7 +425,7 @@ export function useNewCharacterDataState() {
 
 
     function setAbilityMax(abilityKey: AbilityKey, newMax: number) {
-        const max = Math.min(ABILITY_ABSOLUTE_MAX_VALUE, Math.max(ABILITY_ABSOLUTE_MIN_VALUE, newMax));
+        const max = clampNumber(newMax, ABILITY_ABSOLUTE_MIN_VALUE, ABILITY_ABSOLUTE_MAX_VALUE);
 
         updateAbility(abilityKey, ability =>
             ability.max === max ? ability : { ...ability, max }
@@ -900,7 +901,7 @@ export function useNewCharacterDataState() {
         background: newCharacterData.background,
         race: newCharacterData.race,
         hpBonusPerLevel,
-        maxHp, 
+        maxHP, 
         proficiencies,
         fullInventory, 
         startingPicks, 

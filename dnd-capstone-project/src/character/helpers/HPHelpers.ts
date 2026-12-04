@@ -2,6 +2,8 @@
 import type { CharacterClass } from "@/components/BookContainer/types";
 import { getTotalLevel } from "./classHelpers";
 import { getClass } from "@/data/dnd5e_2014/classes";
+import { applyNumberChange, clampNumber, type NumberChange } from "@/lib/numberHelpers";
+import type { HPState } from "../types";
 
 
 
@@ -62,14 +64,14 @@ export function calculateMaxHPAverage(
     if (!firstClass)
         return 0;
 
-    let maxHP = getFirstLevelHp(getClass(firstClass.name).hitDie, conMod)
+    let maxHP = getFirstLevelHP(getClass(firstClass.name).hitDie, conMod)
 
     for ( const [index, currentClass] of classes.entries() ) {
         const size = getClass(currentClass.name).hitDie;
         // Count of levels beyond the very first level taken in a class, if they exist. 
         const ordinaryLevels = index === 0 ? currentClass.level-1 : currentClass.level;
 
-        maxHP += ordinaryLevels * getAverageHpGain(size, conMod);
+        maxHP += ordinaryLevels * getAverageHPGain(size, conMod);
     }
 
     return maxHP + ( bonusPerLevel * getTotalLevel(classes) );
@@ -84,7 +86,7 @@ export function calculateMaxHPAverage(
  * 
  * @returns the very 1st level's HP. Cannot be below 1. (case of negative con mod + very low hit die) 
  */
-function getFirstLevelHp(size: number, conMod: number): number {
+function getFirstLevelHP(size: number, conMod: number): number {
     return Math.max(1, size + conMod);
 }
 
@@ -99,63 +101,46 @@ function getFirstLevelHp(size: number, conMod: number): number {
  * 
  * @returns The HP value gained for that level.  
  */
-function getAverageHpGain(size: number, conMod: number): number {
+function getAverageHPGain(size: number, conMod: number): number {
     return Math.max(1, size / 2 + 1 + conMod);
 }
 
 
 
-/** What was typed into the current HP box. */
-export interface HpChange {
-    kind: "set" | "heal" | "damage";
-    amount: number;
+/**
+ * Determines the maximum HP with the player's bonus applied. Never below 1.
+ *
+ * @param baseMaxHP The calculated maximum.
+ * @param maxHPBonus The player's bonus (or penalty).
+ *
+ * @returns the maximum to use.
+ */
+export function getEffectiveMaxHP(baseMaxHP: number, maxHPBonus: number): number {
+    return Math.max(1, baseMaxHP + maxHPBonus);
 }
 
 
 /**
- * Reads what was typed into the current HP box: 
- *  - "`52`" sets to the value.
- *  - "`+7`" adds the value (heals).
- *  - "`-20`" subracts the value (deals damage).
+ * Applies a change typed into the current HP box. Damage takes temporary HP first, then current HP.
  *
- * @param text What was typed. Spaces are ignored, "+ 7" works too.
+ * @param state Current and temporary HP now.
+ * @param maxHP The maximum HP.
+ * @param change What was typed.
  *
- * @returns The change, or null when it isn't a whole number with an optional + or -.
+ * @returns The new current and temporary HP.
  */
-export function parseHpInput(text: string): HpChange | null {
-    const match = /^([+-]?)(\d+)$/.exec(text.replace(/\s+/g, ""));
+export function applyCurrentHPChange(state: HPState, maxHP: number, change: NumberChange): HPState {
+    if (change.kind === "decrease") {
+        const absorbed = Math.min(state.tempHP, change.amount);
 
-    if (!match)
-        return null;
+        return {
+            tempHP: state.tempHP - absorbed,
+            currentHP: clampNumber(state.currentHP - (change.amount - absorbed), 0, maxHP),
+        };
+    }
 
-    const amount = Number(match[2]);
-
-    if (match[1] === "+")
-        return { kind: "heal", amount };
-
-    if (match[1] === "-")
-        return { kind: "damage", amount };
-
-    return { kind: "set", amount };
-}
-
-
-/**
- * Works out the new current HP, kept between 0 and the maximum.
- *
- * @param currentHp the HP now.
- * @param maxHp the maximum.
- * @param change what was typed.
- *
- * @returns the new current HP.
- */
-export function applyHpChange(currentHp: number, maxHp: number, change: HpChange): number {
-    let next = change.amount;
-
-    if (change.kind === "heal")
-        next = currentHp + change.amount;
-    else if (change.kind === "damage")
-        next = currentHp - change.amount;
-
-    return Math.min(maxHp, Math.max(0, next));
+    return {
+        tempHP: state.tempHP,
+        currentHP: applyNumberChange(state.currentHP, change, 0, maxHP),
+    };
 }

@@ -83,7 +83,7 @@ export async function getSingleCharacterData(supabase: SupabaseClient, character
             player_name, pronouns, deity, age, height, weight, eyes, hair, skin,
             appearance, backstory, allies, notes,
             wealth_mode, gold_roll, copper_adjustment,
-            hp_use_average, current_hp,
+            hp_use_average, current_hp, temp_hp, max_hp_bonus,
             profile_picture_url, updated_at,
 
             character_ability_scores (

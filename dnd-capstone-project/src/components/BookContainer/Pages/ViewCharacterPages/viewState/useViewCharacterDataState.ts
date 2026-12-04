@@ -41,7 +41,7 @@ export function useViewCharacterDataState(characterFullData: CharacterFullData):
     const editMode = useEditMode(character.ownerId);
     const saver = usePlayStateSaver(character.id, setCharacter, editMode.isEditing);
 
-    const hitPointEdits = useHPEdits(character, saver);
+    const HPEdits = useHPEdits(character, derived.maxHP, saver);
     const attributeChoices = useAttributeChoices();
     const listControlState = useListControls();
 
@@ -50,7 +50,7 @@ export function useViewCharacterDataState(characterFullData: CharacterFullData):
         derived,
         saveError: saver.saveError,
         ...editMode,
-        ...hitPointEdits,
+        ...HPEdits,
         ...attributeChoices,
         ...listControlState,
     };

@@ -4,6 +4,7 @@ import type { CharacterClass } from "@/components/BookContainer/types";
 import { LEVEL_MAX } from "@/data/dnd5e_2014/levels";
 import { replaceAt, removeAt, removeValue, makeEmptyList } from "@/lib/arrayHelpers";
 import { getSubclassUnlockLevel, getTotalLevel } from "@/character/helpers/classHelpers";
+import { clampNumber } from "@/lib/numberHelpers";
 
 
 
@@ -48,7 +49,7 @@ export function clampClassLevel(classes: CharacterClass[], classIndex: number, r
     if ( !currentClass || Number.isNaN(requestedLv) )
         return currentClass?.level ?? 1;
 
-    return Math.min( getMaxLevelForClass(classes, classIndex), Math.max(1, Math.floor(requestedLv)) );
+    return clampNumber(Math.floor(requestedLv), 1, getMaxLevelForClass(classes, classIndex));
 }
 
 

@@ -30,3 +30,7 @@ export const IDENTITY_LABELS: Record<IdentityField, string> = {
     hair:       "Hair",
     skin:       "Skin",
 };
+
+
+/** The highest temporary HP and the largest bonus allowed; matches the database. */
+export const MAX_HIT_POINT_VALUE = 999;

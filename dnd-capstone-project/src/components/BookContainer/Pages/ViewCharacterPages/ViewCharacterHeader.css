@@ -25,10 +25,16 @@
         text-align: left;
         font-family: "Georgia", "Garamond", serif;
     }
+
     
+    /* —— HP field sticker colours —— */
+    .HPTempField { --sticker-fill: var(--sticker-lilac); }
+    .HPMaxField  { --sticker-fill: var(--sticker-rose); }
+    
+
     /* Numbers use Signika; everything else inherits Georgia from :scope. */
-    .HpMeterValue,
-    .HpField,
+    .HPMeterValue,
+    .HPField,
     .StatValue,
     .ShieldNumber,
     .AbilityMod,
@@ -40,7 +46,7 @@
 
     /* Children of number elements that are actually words go back to Georgia. */
     .StatUnit,
-    .HpField::placeholder {
+    .HPField::placeholder {
         font-family: "Georgia", "Garamond", serif;
     }
 
@@ -296,25 +302,25 @@
         padding: 0.25rem 0.4rem;
     }
 
-    .HpMeter {
+    .HPMeter {
         position: relative;
         height: 1.6rem;
         overflow: hidden;
         box-sizing: border-box;
-        border: var(--divider);
-        border-radius: 999px;
         background: #2B2B2B;
-        border: 1px solid rgba(0, 0, 0, 0.35);
+        border: 2px solid #FFFFFF;
+        border-radius: 999px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
     }
 
-    .HpMeterFill {
+    .HPMeterFill {
         position: absolute;
         inset: 0 auto 0 0;
         background: #2A652A;
         transition: width 0.3s ease;
     }
 
-    .HpMeterValue {
+    .HPMeterValue {
         position: relative;
         height: 100%;
         display: flex;
@@ -331,51 +337,77 @@
         padding: 0 0.3rem;
     }
 
-    .HpCurrentValue {
+    .HPCurrentValue {
         text-align: right;
     }
 
-    .HpMaxValue {
+    .HPMaxValue {
         text-align: left;
     }
 
-    .HpMeterValue .HpCurrentInput {
-        box-sizing: border-box;
+    .HPMeterValue .HPCurrentInput {
         width: 100%;
+        padding: 0;
         text-align: right;
+        color: inherit;
+        background: transparent;
+        border: none;
     }
 
-    .HpFields {
+    .HPFields {
         display: flex;
         justify-content: center;
         gap: 0.3rem;
     }
 
-    .HpField {
-        width: 3.25rem;
+    .HPField {
         box-sizing: border-box;
-        padding: 0;
+        width: 3.6rem;
+        padding: 0.05rem 0.35rem;
         font: inherit;
         font-size: 0.7rem;
         line-height: 1.3;
         text-align: center;
         color: var(--ink);
-        background: transparent;
-        border: 1px dashed rgba(74, 59, 34, 0.4);
-        border-radius: 5px;
+        background: var(--sticker-fill, var(--sticker-cream));
+        border: 2px solid #FFFFFF;
+        border-radius: 999px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
         appearance: textfield;
         -moz-appearance: textfield;
     }
 
-    .HpField::placeholder {
+    .HPField::placeholder {
         color: var(--ink-soft);
         opacity: 0.8;
     }
 
-    .HpField::-webkit-outer-spin-button,
-    .HpField::-webkit-inner-spin-button {
+    /* Current HP while editing: looks exactly like the read-only number. */
+    .HPMeterValue .HPCurrentInput {
+        width: 100%;
+        padding: 0;
+        text-align: right;
+        color: inherit;
+        background: transparent;
+        border: none;
+    }
+
+    .HPField::-webkit-outer-spin-button,
+    .HPField::-webkit-inner-spin-button {
         -webkit-appearance: none;
         margin: 0;
+    }
+
+    /* Only on hover or focus: a faint highlight shows the value can be typed in. */
+    .HPMeterValue .HPCurrentInput:hover,
+    .HPMeterValue .HPCurrentInput:focus {
+        background: rgba(255, 255, 255, 0.18);
+        border-radius: 5px;
+    }
+
+    .HPFields .HPField.DeltaInput:hover,
+    .HPFields .HPField.DeltaInput:focus {
+        background-image: linear-gradient(rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.35));
     }
 
 
@@ -404,7 +436,7 @@
 
     /* —— Sticker colours: each bubble overrides the default cream fill —— */
     .IdentityBubble         { --bubble-bg: var(--sticker-butter); }
-    .HpBubble               { --bubble-bg: var(--sticker-mint); }
+    .HPBubble               { --bubble-bg: var(--sticker-mint); }
     .SpeedBubble            { --bubble-bg: var(--sticker-rose); }
     .InitBubble             { --bubble-bg: var(--sticker-peach); }
     .ProficiencyBubble      { --bubble-bg: var(--sticker-lilac); }
