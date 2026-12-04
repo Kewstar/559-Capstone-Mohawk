@@ -9,6 +9,7 @@ import { useListControls } from "./useListControls";
 import { useAttributeChoices } from "./useAttributeChoices";
 import { usePlayStateSaver } from "./usePlayStateSaver";
 import { useHPEdits } from "./useHPEdits";
+import { useSurvivalEdits } from "./useSurvivalEdits";
 
 
 /**
@@ -44,6 +45,8 @@ export function useViewCharacterDataState(characterFullData: CharacterFullData):
     const HPEdits = useHPEdits(character, derived.maxHP, saver);
     const attributeChoices = useAttributeChoices();
     const listControlState = useListControls();
+    const survivalEdits = useSurvivalEdits(character, saver);
+
 
     return {
         character,
@@ -53,5 +56,6 @@ export function useViewCharacterDataState(characterFullData: CharacterFullData):
         ...HPEdits,
         ...attributeChoices,
         ...listControlState,
+        ...survivalEdits,
     };
 }

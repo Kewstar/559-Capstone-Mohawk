@@ -84,6 +84,7 @@ export async function getSingleCharacterData(supabase: SupabaseClient, character
             appearance, backstory, allies, notes,
             wealth_mode, gold_roll, copper_adjustment,
             hp_use_average, current_hp, temp_hp, max_hp_bonus,
+            death_save_successes, death_save_failures, exhaustion_level, has_inspiration,
             profile_picture_url, updated_at,
 
             character_ability_scores (

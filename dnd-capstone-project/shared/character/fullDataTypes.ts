@@ -70,6 +70,11 @@ export type CharacterFullData = CharacterRowPayload & {
     /** Added to (or taken from) the calculated maximum HP. */
     max_hp_bonus: number;
 
+    death_save_successes: number;
+    death_save_failures: number;
+    exhaustion_level: number;
+    has_inspiration: boolean;
+
     character_ability_scores: AbilityScorePayload[];
     character_classes: ClassFullData[];
 

@@ -34,3 +34,7 @@ export const IDENTITY_LABELS: Record<IdentityField, string> = {
 
 /** The highest temporary HP and the largest bonus allowed; matches the database. */
 export const MAX_HIT_POINT_VALUE = 999;
+
+
+/** How many successes or failures end a run of death saves. */
+export const DEATH_SAVE_COUNT = 3;

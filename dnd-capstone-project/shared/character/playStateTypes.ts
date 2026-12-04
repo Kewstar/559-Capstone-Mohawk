@@ -8,4 +8,8 @@ export interface PlayStatePatch {
     current_hp?: number;
     temp_hp?: number;
     max_hp_bonus?: number;
+    death_save_successes?: number;
+    death_save_failures?: number;
+    exhaustion_level?: number;
+    has_inspiration?: boolean;
 }

@@ -4,8 +4,13 @@ import type { ValidationResult } from './types';
 
 
 /** The fields that hold a whole number. Every one must also be a number field on PlayStatePatch. */
-type WholeNumberField = 'current_hp' | 'temp_hp' | 'max_hp_bonus';
-
+type WholeNumberField = 
+    'current_hp'            | 
+    'temp_hp'               | 
+    'max_hp_bonus'          | 
+    'death_save_successes'  | 
+    'death_save_failures'   | 
+    'exhaustion_level';
 
 /** The range a whole-number field allows, and its name for error messages. */
 interface WholeNumberRule {
@@ -19,17 +24,26 @@ interface WholeNumberRule {
  * Every whole-number field this endpoint saves.
  */
 const WHOLE_NUMBER_RULES: Record<WholeNumberField, WholeNumberRule> = {
-    current_hp:   { label: 'Current HP',   min: 0,    max: 999 },
-    temp_hp:      { label: 'Temporary HP', min: 0,    max: 999 },
-    max_hp_bonus: { label: 'Max HP bonus', min: -999, max: 999 },
+    current_hp:           { label: 'Current HP',           min: 0,    max: 999 },
+    temp_hp:              { label: 'Temporary HP',         min: 0,    max: 999 },
+    max_hp_bonus:         { label: 'Max HP bonus',         min: -999, max: 999 },
+    death_save_successes: { label: 'Death save successes', min: 0,    max: 3 },
+    death_save_failures:  { label: 'Death save failures',  min: 0,    max: 3 },
+    exhaustion_level:     { label: 'Exhaustion',           min: 0,    max: 6 },
 };
 
 const WHOLE_NUMBER_FIELDS = Object.keys(WHOLE_NUMBER_RULES) as WholeNumberField[];
 
 
-/** The only fields this endpoint will save. Anything else is rejected, so it can't be used to change a build. */
-const PLAY_STATE_FIELDS: readonly string[] = [...WHOLE_NUMBER_FIELDS];
+/** The fields that hold true or false. Every one must also be a boolean field on PlayStatePatch. */
+type BooleanField = 'has_inspiration';
 
+/** Every true/false field this endpoint saves. */
+const BOOLEAN_FIELDS: BooleanField[] = ['has_inspiration'];
+
+
+/** The only fields this endpoint will save. Anything else is rejected, so it can't be used to change a build. */
+const PLAY_STATE_FIELDS: readonly string[] = [...WHOLE_NUMBER_FIELDS, ...BOOLEAN_FIELDS];
 
 /**
  * Checks that a value is a plain object (not null, not an array).
@@ -87,6 +101,20 @@ export function validatePlayStatePatch(body: unknown): ValidationResult<PlayStat
 
         patch[field] = value;
     }
+
+    
+    for (const field of BOOLEAN_FIELDS) {
+        if (!(field in body))
+            continue;
+
+        const value = body[field];
+
+        if (typeof value !== 'boolean')
+            return { isValid: false, message: `ERROR: "${field}" must be true or false.` };
+
+        patch[field] = value;
+    }
+
 
     if (Object.keys(patch).length === 0)
         return { isValid: false, message: 'ERROR: Nothing to update.' };

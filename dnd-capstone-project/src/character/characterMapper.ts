@@ -30,6 +30,11 @@ export type LoadedCharacter = CharacterData & {
     tempHP: number;
     /** Added to (or taken from) the calculated maximum HP. */
     maxHPBonus: number;
+
+    deathSaveSuccesses: number;
+    deathSaveFailures: number;
+    exhaustionLevel: number;
+    hasInspiration: boolean;
     
     profilePictureUrl: string | null;
     updatedAt: string;
@@ -425,12 +430,19 @@ export function toLoadedCharacter(data: CharacterFullData): LoadedCharacter {
         id: data.id,
         ownerId: data.user_id,
         status: data.status,
+        
+        hpUseAverage: data.hp_use_average,
         currentHP: data.current_hp,
         tempHP: data.temp_hp,
         maxHPBonus: data.max_hp_bonus,
+
+        deathSaveSuccesses: data.death_save_successes,
+        deathSaveFailures: data.death_save_failures,
+        exhaustionLevel: data.exhaustion_level,
+        hasInspiration: data.has_inspiration,
+
         hitDiceUsed: toHitDiceUsed(data.character_classes),
         spellSlotsUsed: toSpellSlotsUsed(data.character_spell_slots),
-        hpUseAverage: data.hp_use_average,
         profilePictureUrl: data.profile_picture_url,
         updatedAt: data.updated_at,
 

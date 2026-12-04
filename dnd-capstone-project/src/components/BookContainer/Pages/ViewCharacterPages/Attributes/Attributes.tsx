@@ -11,6 +11,7 @@ import type { CharacterClass } from "@/components/BookContainer/types";
 import { getClass } from "@/data/dnd5e_2014/classes";
 import { sortBy } from "@/lib/sortHelpers";
 import { Pips } from '../components/Pips';
+import { DEATH_SAVE_COUNT } from '@/character/constants';
 
 
 //#region PLAY STATE PLACEHOLDERS
@@ -19,9 +20,6 @@ import { Pips } from '../components/Pips';
  * Not saved yet. 
  * These become saved values, and editable, once the database has columns for them. 
  */
-const PLACEHOLDER_EXHAUSTION = 0;
-const PLACEHOLDER_DEATH_SUCCESSES = 0;
-const PLACEHOLDER_DEATH_FAILURES = 0;
 const PLACEHOLDER_CONDITIONS: ConditionIndex[] = [];
 
 //#endregion PLAY STATE PLACEHOLDERS
@@ -82,7 +80,7 @@ export function AttributesBlockLeft() {
 
 /** An on/off switch for inspiration. On-screen only for now. */
 function InspirationBubble() {
-    const { hasInspiration, setHasInspiration } = useViewCharacterData();
+    const { hasInspiration, setHasInspiration, isEditing } = useViewCharacterData();
 
 
     /**
@@ -98,7 +96,7 @@ function InspirationBubble() {
         <label className="SmallBubble Inspiration">
             <span className="SmallBubbleTitle">Inspiration</span>
             <span className="Switch">
-                <input type="checkbox" role="switch" checked={hasInspiration} onChange={handleToggle} />
+                <input type="checkbox" role="switch" checked={hasInspiration} disabled={!isEditing} onChange={handleToggle} />
                 <span className="SwitchTrack" aria-hidden="true" />
             </span>
         </label>
@@ -106,33 +104,38 @@ function InspirationBubble() {
 }
 
 
-/**
- * Renders one exhaustion level in the breakdown.
- *
- * @param exhaustionLevel the level and its effect.
- *
- * @returns the level number and effect, greyed when not yet reached.
- */
-function renderExhaustionLevel(exhaustionLevel: ExhaustionLevel) {
-    const isActive: boolean = (exhaustionLevel.level <= PLACEHOLDER_EXHAUSTION);
-    const className = isActive ? "" : "TooltipInactive";
-
-    return [
-        <span key={`n${exhaustionLevel.level}`} className={`TooltipNumber ${className}`}>{exhaustionLevel.level}</span>,
-        <span key={`e${exhaustionLevel.level}`} className={className}>{exhaustionLevel.effect}</span>,
-    ];
-}
-
-
-/** Six pips for the exhaustion level. Stacked effects are in a breakdown. */
+/** Six pips for the exhaustion level, clickable while editing. Stacked effects are in a breakdown. */
 function ExhaustionBubble() {
-    const level = PLACEHOLDER_EXHAUSTION;
+    const { character, isEditing, changeExhaustionLevel } = useViewCharacterData();
+    const level = character.exhaustionLevel;
+
+    /**
+     * Renders one exhaustion level in the breakdown.
+     *
+     * @param exhaustionLevel the level and its effect.
+     *
+     * @returns the level number and effect, greyed when not yet reached.
+     */
+    function renderExhaustionLevel(exhaustionLevel: ExhaustionLevel) {
+        const className = exhaustionLevel.level <= level ? "" : "TooltipInactive";
+
+        return [
+            <span key={`n${exhaustionLevel.level}`} className={`TooltipNumber ${className}`}>{exhaustionLevel.level}</span>,
+            <span key={`e${exhaustionLevel.level}`} className={className}>{exhaustionLevel.effect}</span>,
+        ];
+    }
 
     return (
         <div className="SmallBubble Exhaustion" role="group" aria-label="Exhaustion">
             <span className="SmallBubbleTitle">Exhaustion</span>
-            <Pips total={MAX_EXHAUSTION_LEVEL} filled={level} tone="exhaustion" />
-            
+            <Pips
+                total={MAX_EXHAUSTION_LEVEL}
+                filled={level}
+                tone="exhaustion"
+                label={`Exhaustion level ${level} of ${MAX_EXHAUSTION_LEVEL}`}
+                onChange={isEditing ? changeExhaustionLevel : undefined}
+            />
+
             {level === 0
                 ? <span className="SmallBubbleNote">None</span>
                 : <InfoTooltip label={`Level ${level} of ${MAX_EXHAUSTION_LEVEL}`} align="end">
@@ -145,18 +148,34 @@ function ExhaustionBubble() {
 }
 
 
-/** Successes and failures. 3 pips each. */
+/** Successes and failures, 3 pips each, clickable while editing. */
 function DeathSavesBubble() {
+    const { character, isEditing, changeDeathSaveSuccesses, changeDeathSaveFailures } = useViewCharacterData();
+    const successes = character.deathSaveSuccesses;
+    const failures = character.deathSaveFailures;
+
     return (
         <div className="SmallBubble DeathSaves" role="group" aria-label="Death saves">
             <span className="SmallBubbleTitle">Death saves</span>
             <div className="DeathSaveRows">
 
                 <span>Successes</span>
-                <Pips total={3} filled={PLACEHOLDER_DEATH_SUCCESSES} tone="success" label={`${PLACEHOLDER_DEATH_SUCCESSES} of 3 successes`} />
-                
+                <Pips
+                    total={DEATH_SAVE_COUNT}
+                    filled={successes}
+                    tone="success"
+                    label={`${successes} of ${DEATH_SAVE_COUNT} successes`}
+                    onChange={isEditing ? changeDeathSaveSuccesses : undefined}
+                />
+
                 <span>Failures</span>
-                <Pips total={3} filled={PLACEHOLDER_DEATH_FAILURES} tone="failure" label={`${PLACEHOLDER_DEATH_FAILURES} of 3 failures`} />
+                <Pips
+                    total={DEATH_SAVE_COUNT}
+                    filled={failures}
+                    tone="failure"
+                    label={`${failures} of ${DEATH_SAVE_COUNT} failures`}
+                    onChange={isEditing ? changeDeathSaveFailures : undefined}
+                />
 
             </div>
         </div>
