@@ -1,18 +1,23 @@
 /* CoinPurse.css — styles for CoinPurse.tsx. */
 @scope (.CoinPurse) {
 
-    /* The purse itself is the scope root, so it is targeted with :scope */
     :scope {
         --sticker-fill: var(--sticker-butter);
 
         display: grid;
-        grid-template-columns: repeat(5, 1fr);
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
         gap: 6px;
         width: 90%;
         margin-bottom: 10px;
     }
 
     .CoinCell {
+        /* each coin overrides these three */
+        --coin-light: #ddd;
+        --coin-mid: #aaa;
+        --coin-dark: #777;
+
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -24,10 +29,6 @@
     }
 
     .CoinDisc {
-        --coin-light: #ddd;        /* each coin overrides these three */
-        --coin-mid: #aaa;
-        --coin-dark: #777;
-
         display: grid;
         place-items: center;
         width: 2.2rem;
@@ -51,11 +52,11 @@
         font-size: 1.1rem;
     }
 
-    .CP .CoinDisc { --coin-light: #e9a477; --coin-mid: #b8693a; --coin-dark: #7a3f1c; }
-    .SP .CoinDisc { --coin-light: #f2f4f6; --coin-mid: #b5bcc4; --coin-dark: #6f7780; }
-    .EP .CoinDisc { --coin-light: #e9e4b8; --coin-mid: #c2b869; --coin-dark: #7d7430; }
-    .GP .CoinDisc { --coin-light: #ffe58a; --coin-mid: #e0b02c; --coin-dark: #8f6a0a; }
-    .PP .CoinDisc { --coin-light: #eef2f7; --coin-mid: #9fb0c4; --coin-dark: #58687d; }
+    .CP { --coin-light: #e9a477; --coin-mid: #b8693a; --coin-dark: #7a3f1c; }
+    .SP { --coin-light: #f2f4f6; --coin-mid: #b5bcc4; --coin-dark: #6f7780; }
+    .EP { --coin-light: #e9e4b8; --coin-mid: #c2b869; --coin-dark: #7d7430; }
+    .GP { --coin-light: #ffe58a; --coin-mid: #e0b02c; --coin-dark: #8f6a0a; }
+    .PP { --coin-light: #eef2f7; --coin-mid: #9fb0c4; --coin-dark: #58687d; }
 
     /* Faded but still solid, so the white sticker edge stays bright. */
     .EmptyCoin .CoinDisc {

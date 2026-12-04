@@ -10,6 +10,7 @@ import { useAttributeChoices } from "./useAttributeChoices";
 import { usePlayStateSaver } from "./usePlayStateSaver";
 import { useHPEdits } from "./useHPEdits";
 import { useSurvivalEdits } from "./useSurvivalEdits";
+import { useCoinEdits } from "./useCoinEdits";
 
 
 /**
@@ -46,6 +47,7 @@ export function useViewCharacterDataState(characterFullData: CharacterFullData):
     const attributeChoices = useAttributeChoices();
     const listControlState = useListControls();
     const survivalEdits = useSurvivalEdits(character, saver);
+    const coinEdits = useCoinEdits(character, saver);
 
 
     return {
@@ -57,5 +59,6 @@ export function useViewCharacterDataState(characterFullData: CharacterFullData):
         ...attributeChoices,
         ...listControlState,
         ...survivalEdits,
+        ...coinEdits,
     };
 }

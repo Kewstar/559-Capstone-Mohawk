@@ -189,7 +189,7 @@ function HitPoints() {
                     : <span className="HPField HPTempField" aria-label={`Temporary hit points: ${character.tempHP}`}>
                         {character.tempHP === 0
                             ? <span className="HPFieldEmpty" aria-hidden="true">Temp</span>
-                            : character.tempHP
+                            : formatSigned(character.tempHP)
                         }
                       </span>
                 }

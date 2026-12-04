@@ -17,6 +17,10 @@ import { isSearching } from "@/lib/searchHelpers";
 import { orderByDirection } from "@/lib/sortHelpers";
 import { countActiveFilters, describeNoMatches } from "@/lib/filterHelpers";
 import { narrowInventory } from "@/character/filters/inventoryFilters";
+import { getCurrency, type CurrencyName } from "@/data/dnd5e_2014/inventory/currency";
+import type { NumberChange } from "@/lib/numberHelpers";
+import { DeltaInput } from "../components/DeltaInput";
+import { PURSE_CURRENCIES } from "@/character/helpers/wealthHelpers";
 
 
 
@@ -185,12 +189,47 @@ function EquippedBubble() {
  * On a single page the toolbar comes first and the summary is left out.
  */
 export function InventoryBlockLeft() {
-    const { derived } = useViewCharacterData();
+    const { derived, isEditing, changeCoins } = useViewCharacterData();
+
+    /**
+     * Renders one coin's count as an input: a number sets it, +n adds, -n spends from the whole purse.
+     *
+     * @param currency the coin.
+     * @param count how many the purse shows.
+     *
+     * @returns the input.
+     */
+    function renderEditableCoinCount(currency: CurrencyName, count: number) {
+        const label = getCurrency(currency).label;
+
+        /**
+         * Applies what was typed to this coin.
+         * @param change what was typed.
+         */
+        function handleCommit(change: NumberChange) {
+            changeCoins(currency, change);
+        }
+
+        return (
+            <DeltaInput
+                key={`${currency}-${count}`}
+                value={count}
+                onCommitChange={handleCommit}
+                className="CoinCount CoinCountInput"
+                label={`${label}. Set (12), add (+5), or spend (-5)`}
+                title="Set (12), add (+5), or spend (-5)"
+            />
+        );
+    }
 
     return (
         <NoFlip className="InventoryColumn">
             <ArmorClassShield armorClass={derived.calculatedAttributes.armorClass} className="InventoryArmorClass" />
-            <CoinPurse coins={derived.coinPurse} />
+            <CoinPurse
+                coins={derived.coinPurse}
+                currencies={PURSE_CURRENCIES}
+                renderCount={isEditing ? renderEditableCoinCount : undefined}
+            />
 
             <div className="TwoPageOnly">
                 <EquippedBubble />

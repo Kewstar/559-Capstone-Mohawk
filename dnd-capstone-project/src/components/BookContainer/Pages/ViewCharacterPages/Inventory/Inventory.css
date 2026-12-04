@@ -65,6 +65,45 @@
         margin: 0;
     }
 
+    /* Coin counts: a sticker pill in the coin's colour, the same whether viewing or editing. */
+    .CoinPurse .CoinCount {
+        box-sizing: border-box;
+        display: block;
+        width: min(100%, 3.6rem);
+        padding: 0.05rem 0.35rem;
+        font: inherit;
+        font-weight: 700;
+        font-size: 1rem;
+        line-height: 1.3;
+        text-align: center;
+        color: var(--coin-dark);
+        background: color-mix(in srgb, var(--coin-light) 75%, white);
+        border: 2px solid #FFFFFF;
+        border-radius: 999px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+    }
+
+    /* Editing: the same pill, with a light highlight on hover or focus. */
+    .CoinPurse .CoinCountInput:hover,
+    .CoinPurse .CoinCountInput:focus {
+        background-image: linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5));
+    }
+
+    /* An empty coin's pill fades with its disc. */
+    .CoinPurse .EmptyCoin .CoinCount {
+        filter: grayscale(0.8) brightness(1.1);
+    }
+
+    /* Room between the coin's white ring and its count. */
+    .CoinPurse .CoinCell {
+        gap: 0.5rem;
+    }
+
+    /* Silver's light shade is almost white, so its pill uses the mid shade to stand out from the sticker edge. */
+    .CoinPurse .SP .CoinCount {
+        background: color-mix(in srgb, var(--coin-mid) 55%, white);
+    }
+
 
     /* ---------- Equipped summary ---------- */
 

@@ -11,6 +11,7 @@ import type { ListControlState } from "./viewState/useListControls";
 import type { AttributeChoices } from "./viewState/useAttributeChoices";
 import type { HPEdits } from "./viewState/useHPEdits";
 import type { SurvivalEdits } from "./viewState/useSurvivalEdits";
+import type { CoinEdits } from "./viewState/useCoinEdits";
 
 
 /** Everything the view pages read from context. Each area's fields come from its own hook. */
@@ -25,7 +26,8 @@ export type ViewCharacterContextValue = {
     & ListControlState
     & AttributeChoices
     & HPEdits
-    & SurvivalEdits;
+    & SurvivalEdits
+    & CoinEdits;
 
 
 const ViewCharacterContext = createContext<ViewCharacterContextValue | null>(null);

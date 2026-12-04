@@ -5,12 +5,9 @@ import type { ValidationResult } from './types';
 
 /** The fields that hold a whole number. Every one must also be a number field on PlayStatePatch. */
 type WholeNumberField = 
-    'current_hp'            | 
-    'temp_hp'               | 
-    'max_hp_bonus'          | 
-    'death_save_successes'  | 
-    'death_save_failures'   | 
-    'exhaustion_level';
+    | 'current_hp' | 'temp_hp' | 'max_hp_bonus'
+    | 'death_save_successes' | 'death_save_failures' | 'exhaustion_level'
+    | 'copper_adjustment';
 
 /** The range a whole-number field allows, and its name for error messages. */
 interface WholeNumberRule {
@@ -24,12 +21,13 @@ interface WholeNumberRule {
  * Every whole-number field this endpoint saves.
  */
 const WHOLE_NUMBER_RULES: Record<WholeNumberField, WholeNumberRule> = {
-    current_hp:           { label: 'Current HP',           min: 0,    max: 999 },
-    temp_hp:              { label: 'Temporary HP',         min: 0,    max: 999 },
-    max_hp_bonus:         { label: 'Max HP bonus',         min: -999, max: 999 },
-    death_save_successes: { label: 'Death save successes', min: 0,    max: 3 },
-    death_save_failures:  { label: 'Death save failures',  min: 0,    max: 3 },
-    exhaustion_level:     { label: 'Exhaustion',           min: 0,    max: 6 },
+    current_hp:           { label: 'Current HP',           min: 0,          max: 999        },
+    temp_hp:              { label: 'Temporary HP',         min: 0,          max: 999        },
+    max_hp_bonus:         { label: 'Max HP bonus',         min: -999,       max: 999        },
+    death_save_successes: { label: 'Death save successes', min: 0,          max: 3          },
+    death_save_failures:  { label: 'Death save failures',  min: 0,          max: 3          },
+    exhaustion_level:     { label: 'Exhaustion',           min: 0,          max: 6          },
+    copper_adjustment:    { label: 'Coin adjustment',      min: -10000000,  max: 10000000   },
 };
 
 const WHOLE_NUMBER_FIELDS = Object.keys(WHOLE_NUMBER_RULES) as WholeNumberField[];

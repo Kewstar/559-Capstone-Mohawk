@@ -76,9 +76,10 @@ export function DeltaInput({ value, onCommitChange, label, title, className, pla
         const isUnchanged = draft.trim() === initialDraft;
         const change = parseNumberChange(draft);
 
+        setDraft(initialDraft);
+
         if ( (isCancellingRef.current) || (isUnchanged) || (!change) ) {
             isCancellingRef.current = false;
-            setDraft(initialDraft);
             return;
         }
 

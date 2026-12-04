@@ -12,4 +12,5 @@ export interface PlayStatePatch {
     death_save_failures?: number;
     exhaustion_level?: number;
     has_inspiration?: boolean;
+    copper_adjustment?: number;
 }

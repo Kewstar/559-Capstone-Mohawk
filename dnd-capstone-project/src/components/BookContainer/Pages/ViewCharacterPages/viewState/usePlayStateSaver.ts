@@ -22,7 +22,9 @@ export interface PlayStateChange {
 export interface PlayStateSaver {
     /** The last save's error message, or null. */
     saveError: string | null;
-    /** Shows a change straight away, then saves it. If saving fails, undoes it and sets `saveError`. */
+    
+    /** Shows a change straight away, then saves it. 
+     * If saving fails, undoes it and sets `saveError`. */
     saveChange: (change: PlayStateChange) => Promise<void>;
 }
 
@@ -46,8 +48,8 @@ export function usePlayStateSaver(
 
     /**
      * Shows a change, saves it, and undoes it if saving fails.
-     *
-     * @param change what to show, undo and send.
+
+     * @param change What to show, undo and send.
      */
     async function saveChange(change: PlayStateChange) {
         if (!isEditing)

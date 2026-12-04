@@ -5,13 +5,18 @@ import type { ClassName } from "@/data/dnd5e_2014/classes";
 import { makeChange, toCopperValue } from "@/data/dnd5e_2014/inventory/currency";
 import type { Coins, CurrencyName } from "@/data/dnd5e_2014/inventory/currency";
 import type { CharacterData } from "@/components/BookContainer/types";
+import type { NumberChange } from "@/lib/numberHelpers";
 
 
 export type WealthData = Pick<CharacterData, "classes" | "background" | "classWealth" | "copperAdjustment">;
 
 
-/** The coins shown. Platinum is left out so 15 gp doesn't display as "1 pp 5 gp". */
-const PURSE_CURRENCIES: CurrencyName[] = ["gp", "sp", "cp"];
+/** 
+ * The coins shown & which coins the purse makes change into.
+ *  - Platinum is left out so 15 gp doesn't display as "1 pp 5 gp".
+ *  - Electrum is left out as most tables do not use it.  
+ */
+export const PURSE_CURRENCIES: CurrencyName[] = ["gp", "sp", "cp"];
 
 
 /**
@@ -103,4 +108,40 @@ export function getWealthCopper(data: WealthData): number {
  */
 export function getPurse(data: WealthData): Coins {
     return makeChange(getWealthCopper(data), PURSE_CURRENCIES);
+}
+
+
+/**
+ * Determines how much copper a typed coin change is worth.
+ *
+ * @param currency The coin it was typed on.
+ * @param currentCount How many of that coin the purse shows now.
+ * @param change What was typed: "`12`" sets the count, "`+5`" adds, "`-5`" spends.
+ *
+ * @returns The change in copper; negative when spending.
+ */
+export function getCoinChangeInCopper(currency: CurrencyName, currentCount: number, change: NumberChange): number {
+    if (change.kind === "increase")
+        return toCopperValue(change.amount, currency);
+
+    if (change.kind === "decrease")
+        return -toCopperValue(change.amount, currency);
+
+    return toCopperValue(change.amount - currentCount, currency);
+}
+
+
+/**
+ * Determines the new copper adjustment after gaining or spending coins. The purse never goes below empty.
+ *
+ * @param data The character's wealth data.
+ * @param copperChange The change in copper; negative when spending.
+ *
+ * @returns The new copper adjustment.
+ */
+export function getAdjustmentAfterChange(data: WealthData, copperChange: number): number {
+    const currentTotal = getWealthCopper(data);
+    const nextTotal = Math.max(0, currentTotal + copperChange);
+
+    return data.copperAdjustment + (nextTotal - currentTotal);
 }
