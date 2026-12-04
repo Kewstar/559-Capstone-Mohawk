@@ -14,7 +14,7 @@ import type { MouseEvent, ReactNode } from "react";
 import { orderByDirection } from "@/lib/sortHelpers";
 import { filterPreparePool, narrowSpellbookGroups } from "@/character/filters/spellFilters";
 import { countActiveFilters, describeNoMatches } from "@/lib/filterHelpers";
-import type { SpellSlotEdits } from "../viewState/useSpellSlotEdits";
+import type { SpellSlotEdits } from "../viewState/types";
 
 
 //#region SMALL PIECES 

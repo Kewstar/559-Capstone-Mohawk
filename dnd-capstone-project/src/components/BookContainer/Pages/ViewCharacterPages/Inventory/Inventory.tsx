@@ -21,7 +21,7 @@ import { getCurrency, type CurrencyName } from "@/data/dnd5e_2014/inventory/curr
 import type { NumberChange } from "@/lib/numberHelpers";
 import { DeltaInputField } from "../components/EditableNumber";
 import { PURSE_CURRENCIES } from "@/character/helpers/wealthHelpers";
-import type { CoinEdits } from "../viewState/useCoinEdits";
+import type { CoinEdits } from "../viewState/types";
 
 
 
