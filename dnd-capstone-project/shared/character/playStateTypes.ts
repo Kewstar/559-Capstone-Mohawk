@@ -14,6 +14,10 @@ export interface PlayStatePatch {
     exhaustion_level?: number;
     has_inspiration?: boolean;
     copper_adjustment?: number;
+    appearance?: string;
+    backstory?: string;
+    allies?: string;
+    notes?: string;
 }
 
 

@@ -1,0 +1,31 @@
+/* EditableText.css — styles for EditableText.tsx.
+   Matches TextBlock's text, so edit mode reads the same, with a light box to show it can be typed in.
+   Wrapped in :where() (zero specificity), so any parent rule overrides these. */
+@scope (.AutoSaveTextArea) {
+
+    :where(:scope) {
+        flex: 1 1 auto;
+        box-sizing: border-box;
+        display: block;
+        width: 100%;
+        min-height: 4.5rem;
+        margin: 0;
+        padding: 0.3rem 0.4rem;
+        font: inherit;
+        font-size: 0.85rem;
+        line-height: 1.45;
+        color: inherit;
+        background: rgba(255, 255, 255, 0.45);
+        border: 1px dashed rgba(74, 59, 34, 0.35);
+        border-radius: 6px;
+        resize: vertical;
+        field-sizing: content;
+    }
+
+    :where(:scope):focus-visible {
+        outline: 2px solid var(--heading-outline);
+        outline-offset: 1px;
+        background: rgba(255, 255, 255, 0.7);
+    }
+
+}

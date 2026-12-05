@@ -4,6 +4,8 @@ import type { ValidationResult } from './types';
 import { isRecord, isWholeNumberBetween } from './validatorHelpers';
 
 
+//#region NUMBERS 
+
 /** The fields that hold a whole number. Every one must also be a number field on PlayStatePatch. */
 type WholeNumberField = 
     | 'current_hp' | 'temp_hp' | 'max_hp_bonus'
@@ -33,6 +35,11 @@ const WHOLE_NUMBER_RULES: Record<WholeNumberField, WholeNumberRule> = {
 
 const WHOLE_NUMBER_FIELDS = Object.keys(WHOLE_NUMBER_RULES) as WholeNumberField[];
 
+//#endregion NUMBERS 
+
+
+
+//#region BOOL
 
 /** The fields that hold true or false. Every one must also be a boolean field on PlayStatePatch. */
 type BooleanField = 'has_inspiration';
@@ -40,9 +47,43 @@ type BooleanField = 'has_inspiration';
 /** Every true/false field this endpoint saves. */
 const BOOLEAN_FIELDS: BooleanField[] = ['has_inspiration'];
 
+//#endregion BOOL 
+
+
+
+//#region TEXT
+
+/** The fields that hold free text. Every one must also be a string field on PlayStatePatch. */
+type TextField = 'appearance' | 'backstory' | 'allies' | 'notes';
+
+/** How long a text field can be, and its name for error messages. */
+interface TextRule {
+    label: string;
+    maxLength: number;
+}
+
+/** Every text field this endpoint saves. Lengths match the creation pages. */
+const TEXT_RULES: Record<TextField, TextRule> = {
+    appearance: { label: 'Appearance',              maxLength: 4000 },
+    backstory:  { label: 'Backstory',               maxLength: 4000 },
+    allies:     { label: 'Allies & organizations',  maxLength: 4000 },
+    notes:      { label: 'Notes',                   maxLength: 4000 },
+};
+
+const TEXT_FIELDS = Object.keys(TEXT_RULES) as TextField[];
+
+//#endregion TEXT 
+
+
+
+
 
 /** The only fields this endpoint will save. Anything else is rejected, so it can't be used to change a build. */
-const PLAY_STATE_FIELDS: readonly string[] = [...WHOLE_NUMBER_FIELDS, ...BOOLEAN_FIELDS];
+const PLAY_STATE_FIELDS: readonly string[] = [
+    ...WHOLE_NUMBER_FIELDS, 
+    ...BOOLEAN_FIELDS,
+    ...TEXT_FIELDS,
+];
 
 
 /**
@@ -63,6 +104,7 @@ export function validatePlayStatePatch(body: unknown): ValidationResult<PlayStat
 
     const patch: PlayStatePatch = {};
 
+    // Whole num. checks 
     for (const field of WHOLE_NUMBER_FIELDS) {
         if (!(field in body))
             continue;
@@ -76,7 +118,8 @@ export function validatePlayStatePatch(body: unknown): ValidationResult<PlayStat
         patch[field] = value;
     }
 
-    
+
+    // bool checks
     for (const field of BOOLEAN_FIELDS) {
         if (!(field in body))
             continue;
@@ -85,6 +128,21 @@ export function validatePlayStatePatch(body: unknown): ValidationResult<PlayStat
 
         if (typeof value !== 'boolean')
             return { isValid: false, message: `ERROR: "${field}" must be true or false.` };
+
+        patch[field] = value;
+    }
+
+
+    // text checks 
+    for (const field of TEXT_FIELDS) {
+        if (!(field in body))
+            continue;
+
+        const value = body[field];
+        const rule = TEXT_RULES[field];
+
+        if ( (typeof value !== 'string') || (value.length > rule.maxLength) )
+            return { isValid: false, message: `ERROR: ${rule.label} must be text of at most ${rule.maxLength} characters.` };
 
         patch[field] = value;
     }

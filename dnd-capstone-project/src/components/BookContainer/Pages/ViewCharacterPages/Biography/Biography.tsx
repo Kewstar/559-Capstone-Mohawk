@@ -4,7 +4,9 @@ import { NoFlip } from "../../hooks/NoFlip"
 import type { IdentityField } from '@/components/BookContainer/types';
 import { useViewCharacterData } from '../ViewCharacterContext';
 import { IDENTITY_LABELS } from '@/character/constants';
-import { ListBubble, TextBlock, TextList } from '../components/ListBubble';
+import { ListBubble, TextList } from '../components/ListBubble';
+import { EditableText } from '../components/EditableText';
+import { buildJournalSave } from '../viewState/useJournalEdits';
 
 
 
@@ -115,23 +117,33 @@ export function BiographyBlockLeft() {
 }
 
 
-/**
- * Right page for `Biography.tsx`.
- * Contains the other half of the descriptors, then appearance and backstory.
- */
 export function BiographyBlockRight() {
-    const { character } = useViewCharacterData();
+    const { character, changeJournalText } = useViewCharacterData();
 
     return (
         <NoFlip className="BiographyColumn">
             <DescriptorStrip fields={RIGHT_DESCRIPTORS} className="TwoPageOnly" />
-            
+
             <ListBubble title="Appearance" className="AppearanceBubble">
-                <TextBlock text={character.journal.appearance} />
+                <EditableText
+                    value={character.journal.appearance}
+                    onSave={buildJournalSave(changeJournalText, "appearance")}
+                    label="Appearance"
+                    placeholder="What does your character look like?"
+                    maxLength={4000}
+                    rows={6}
+                />
             </ListBubble>
 
             <ListBubble title="Backstory" className="BackstoryBubble">
-                <TextBlock text={character.journal.backstory} />
+                <EditableText
+                    value={character.journal.backstory}
+                    onSave={buildJournalSave(changeJournalText, "backstory")}
+                    label="Backstory"
+                    placeholder="Where does your character come from?"
+                    maxLength={4000}
+                    rows={10}
+                />
             </ListBubble>
         </NoFlip>
     );

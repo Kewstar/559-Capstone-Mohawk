@@ -24,6 +24,5 @@
     .JournalImageFrame { --frame-width: 100%; }
 
     /* Single page: it shares the page with the text, so it stays portrait-sized. */
-    :scope.stacked .JournalImageFrame { --frame-width: 100%; }}
-
-    .NotesBubble > .ListBubbleBody  { min-height: 14rem; }
+    :scope.stacked .JournalImageFrame { --frame-width: 100%; }
+}

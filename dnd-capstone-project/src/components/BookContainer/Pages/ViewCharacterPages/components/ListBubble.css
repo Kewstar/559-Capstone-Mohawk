@@ -127,4 +127,10 @@
         font-size: 0.8rem;
     }
 
+    /* A body holding an editable text box lays out as a column, so the box can fill the body's writing space. */
+    .ListBubbleBody:has(> .AutoSaveTextArea) {
+        display: flex;
+        flex-direction: column;
+    }
+
 }

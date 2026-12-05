@@ -2,8 +2,10 @@
 import "./Journal.css";
 import { NoFlip } from "../../hooks/NoFlip";
 import { useViewCharacterData } from "../ViewCharacterContext";
-import { ListBubble, TextBlock } from "../components/ListBubble";
+import { ListBubble } from "../components/ListBubble";
 import { CharacterImageFrame } from "@/character/components/CharacterImageFrame";
+import { EditableText } from "../components/EditableText";
+import { buildJournalSave } from "../viewState/useJournalEdits";
 
 
 //#region PLACEHOLDERS
@@ -36,22 +38,32 @@ export function JournalBlockLeft() {
 }
 
 
-/**
- * Right page for `Journal.tsx`.
- * Contains allies and organizations, then notes.
- */
 export function JournalBlockRight() {
-    const { character } = useViewCharacterData();
+    const { character, changeJournalText } = useViewCharacterData();
 
     return (
         <NoFlip className="JournalColumn">
 
             <ListBubble title="Allies & Organizations" className="AlliesBubble">
-                <TextBlock text={character.journal.allies} />
+                <EditableText
+                    value={character.journal.allies}
+                    onSave={buildJournalSave(changeJournalText, "allies")}
+                    label="Allies and organizations"
+                    placeholder="Who does your character know?"
+                    maxLength={4000}
+                    rows={5}
+                />
             </ListBubble>
 
             <ListBubble title="Notes" className="NotesBubble">
-                <TextBlock text={character.journal.notes} />
+                <EditableText
+                    value={character.journal.notes}
+                    onSave={buildJournalSave(changeJournalText, "notes")}
+                    label="Notes"
+                    placeholder="Anything worth remembering"
+                    maxLength={4000}
+                    rows={10}
+                />
             </ListBubble>
 
         </NoFlip>

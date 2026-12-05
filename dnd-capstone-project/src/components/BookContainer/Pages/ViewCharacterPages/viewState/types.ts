@@ -1,4 +1,5 @@
 // viewState/types.ts
+import type { LoadedCharacter } from "@/character/characterMapper";
 import type { AbilityOverrides } from "@/character/helpers/checkHelpers";
 import type { AbilityKey } from "@/data/dnd5e_2014/abilities";
 import type { CurrencyName } from "@/data/dnd5e_2014/inventory/currency";
@@ -73,4 +74,16 @@ export interface SpellSlotEdits {
 export interface HitDiceEdits {
     /** Changes one die size's remaining hit dice: a number sets it, +n regains, -n spends. */
     changeHitDice: (die: number, change: NumberChange) => void;
+}
+
+
+
+/** The long text fields. Each key is also its column name. */
+export type JournalField = keyof LoadedCharacter["journal"];
+
+
+/** Long text edits. */
+export interface JournalEdits {
+    /** Saves one long text field. */
+    changeJournalText: (field: JournalField, text: string) => void;
 }
