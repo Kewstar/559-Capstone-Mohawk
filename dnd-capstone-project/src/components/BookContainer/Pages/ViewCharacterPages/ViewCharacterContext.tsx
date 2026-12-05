@@ -7,7 +7,7 @@ import { useBookMode } from "../../BookModeContextProvider";
 import type { LoadedCharacter } from "@/character/characterMapper";
 import type { CharacterDerivedValues } from "@/character/useCharacterDerivedValues";
 import type { ListControlState } from "./viewState/useListControls";
-import type { AttributeChoices, CoinEdits, EditMode, HitDiceEdits, HPEdits, JournalEdits, SpellSlotEdits, SurvivalEdits } from "./viewState/types";
+import type { AttributeChoices, CoinEdits, EditMode, EquipmentEdits, HitDiceEdits, HPEdits, JournalEdits, SpellSlotEdits, SurvivalEdits } from "./viewState/types";
 
 /** Everything the view pages read from context. Each area's fields come from its own hook. */
 export type ViewCharacterContextValue = {
@@ -31,7 +31,8 @@ export type CharacterEdits =
     & CoinEdits
     & SpellSlotEdits
     & HitDiceEdits
-    & JournalEdits;
+    & JournalEdits
+    & EquipmentEdits;
 
 
 const ViewCharacterContext = createContext<ViewCharacterContextValue | null>(null);

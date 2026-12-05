@@ -87,3 +87,10 @@ export interface JournalEdits {
     /** Saves one long text field. */
     changeJournalText: (field: JournalField, text: string) => void;
 }
+
+
+/** Equipment edits. */
+export interface EquipmentEdits {
+    /** Sets how many of an item are equipped. Equipping armour or a shield takes off the one already worn. */
+    setItemEquipped: (itemIndex: string, count: number) => void;
+}

@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { CharacterPayload } from "@shared/character/payloadTypes";
 import type { CharacterSummary } from "@shared/character/summaryTypes";
 import type { CharacterFullData } from "@shared/character/fullDataTypes";
-import type { HitDiceUsagePayload, PlayStatePatch, SpellSlotUsagePayload } from "@shared/character/playStateTypes";
+import type { EquipmentUpdatePayload, EquippedCountChange, HitDiceUsagePayload, PlayStatePatch, SpellSlotUsagePayload } from "@shared/character/playStateTypes";
 
 
 //#region CREATE 
@@ -225,6 +225,50 @@ export async function saveHitDiceUsage(supabase: SupabaseClient, characterId: nu
     }
 
     return { error: null };
+}
+
+
+
+
+/**
+ * Saves equipped counts: upserts items still equipped, and deletes rows for items set to 0.
+ *
+ * @remarks Upserts first, so if the delete fails, a swap leaves both items equipped rather than neither.
+ *
+ * @param supabase The request's client.
+ * @param characterId The character (already checked to belong to the user).
+ * @param update The changed items.
+ *
+ * @returns The first error, if any.
+ */
+export async function saveEquippedItems(supabase: SupabaseClient, characterId: number, update: EquipmentUpdatePayload) {
+    const rowsToKeep: (EquippedCountChange & { character_id: number })[] = [];
+    const itemIdsToRemove: string[] = [];
+
+    for (const item of update.items) {
+        if (item.equipped_count > 0)
+            rowsToKeep.push({ character_id: characterId, ...item });
+        else
+            itemIdsToRemove.push(item.item_id);
+    }
+
+    if (rowsToKeep.length > 0) {
+        const { error } = await supabase
+            .from('character_equipped_items')
+            .upsert(rowsToKeep, { onConflict: 'character_id,item_id' });
+
+        if (error)
+            return { error };
+    }
+
+    if (itemIdsToRemove.length === 0)
+        return { error: null };
+
+    return supabase
+        .from('character_equipped_items')
+        .delete()
+        .eq('character_id', characterId)
+        .in('item_id', itemIdsToRemove);
 }
 
 //#endregion UPDATE 

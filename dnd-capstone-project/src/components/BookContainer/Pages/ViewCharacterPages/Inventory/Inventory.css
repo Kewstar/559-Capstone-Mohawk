@@ -132,6 +132,50 @@
         text-align: right;
     }
 
+    /* Single items: a sticker showing Equip or Equipped. Clickable while editing. */
+    .EquipSticker {
+        box-sizing: border-box;
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.3rem;
+        min-width: 6rem;
+        padding: 0.15rem 0.55rem;
+        margin-left: auto;
+        font: inherit;
+        font-size: 0.75rem;
+        color: var(--ink-soft);
+        background: color-mix(in srgb, var(--sticker-fill, var(--sticker-cream)) 55%, #FFFFFF);
+        border: 2px solid #FFFFFF;
+        border-radius: 999px;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+    }
+
+    .EquipSticker.IsEquipped {
+        color: var(--ink);
+        font-weight: 600;
+    }
+
+    /* Only the button version: hover lightens it, like the other editable stickers. */
+    button.EquipSticker {
+        cursor: pointer;
+    }
+
+    button.EquipSticker:hover {
+        background-image: linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5));
+    }
+
+    button.EquipSticker:focus-visible {
+        outline: 2px solid var(--heading-outline);
+        outline-offset: 2px;
+    }
+
+    /* The count while editing: same box as read-only, sized for a few digits. */
+    .EquipCount.DeltaInput {
+        width: 2.4rem;
+    }
+
 
     /* ---------- Item cards ---------- */
 

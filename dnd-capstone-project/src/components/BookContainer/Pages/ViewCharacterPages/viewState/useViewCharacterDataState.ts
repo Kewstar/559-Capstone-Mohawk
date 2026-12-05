@@ -15,6 +15,7 @@ import { useSpellSlotEdits } from "./useSpellSlotEdits";
 import { getEffectiveMaxHP } from "@/character/helpers/HPHelpers";
 import { useHitDiceEdits } from "./useHitDiceEdits";
 import { useJournalEdits } from "./useJournalEdits";
+import { useEquipmentEdits } from "./useEquipmentEditState";
 
 
 /** What the view gets instead of the edit handlers while not editing. */
@@ -60,11 +61,12 @@ export function useViewCharacterDataState(characterFullData: CharacterFullData):
     const journalEdits = useJournalEdits(character, saver);
     
     const spellSlotEdits = useSpellSlotEdits(character, derived.pactMagic, saver);
-    const HitDiceEdits = useHitDiceEdits(character, saver);
+    const hitDiceEdits = useHitDiceEdits(character, saver);
+    const equipmentEdits = useEquipmentEdits(character, derived.fullInventory, saver);
 
     const edits: CharacterEdits = { 
         ...HPEdits, ...survivalEdits, ...coinEdits, ...journalEdits,
-        ...spellSlotEdits, ...HitDiceEdits,
+        ...spellSlotEdits, ...hitDiceEdits, ...equipmentEdits,
     };
 
     return {

@@ -45,3 +45,17 @@ export interface ClassHitDiceUsage {
 export interface HitDiceUsagePayload {
     classes: ClassHitDiceUsage[];
 }
+
+
+
+/** A new equipped count for one item. 0 means unequipped, which removes its row. */
+export interface EquippedCountChange {
+    item_id: string;
+    equipped_count: number;
+}
+
+
+/** An equipment update: every item whose equipped count changed, e.g. both armours when swapping. */
+export interface EquipmentUpdatePayload {
+    items: EquippedCountChange[];
+}

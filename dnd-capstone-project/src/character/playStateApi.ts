@@ -1,6 +1,6 @@
 // playStateApi.ts
 import { authFetch, readErrorMessage } from "@/lib/api";
-import type { HitDiceUsagePayload, PlayStatePatch, SpellSlotUsagePayload } from "@shared/character/playStateTypes";
+import type { EquipmentUpdatePayload, HitDiceUsagePayload, PlayStatePatch, SpellSlotUsagePayload } from "@shared/character/playStateTypes";
 
 
 /**
@@ -63,4 +63,17 @@ export function saveSpellSlotUsage(characterId: number, usage: SpellSlotUsagePay
  */
 export function saveHitDiceUsage(characterId: number, usage: HitDiceUsagePayload): Promise<string | null> {
     return sendSave(`/characters/${characterId}/hit-dice`, "PUT", usage);
+}
+
+
+/**
+ * Saves equipped counts for the items that changed.
+ *
+ * @param characterId The character.
+ * @param update The changed items.
+ *
+ * @returns null when saved, otherwise a message to show.
+ */
+export function saveEquippedItems(characterId: number, update: EquipmentUpdatePayload): Promise<string | null> {
+    return sendSave(`/characters/${characterId}/equipped-items`, "PUT", update);
 }

@@ -2,8 +2,10 @@
 import type { InventoryItem } from "@/components/BookContainer/types";
 import { findItem, type ItemDetails } from "@/data/dnd5e_2014/inventory/equipment";
 import { replaceAt } from "@/lib/arrayHelpers";
+import { clampNumber } from "@/lib/numberHelpers";
 import { searchByText } from "@/lib/searchHelpers";
 import { sortBy, type SortDirection } from "@/lib/sortHelpers";
+import type { EquippedCountChange } from "@shared/character/playStateTypes";
 
 
 /** Which equipped limit an item falls under. Body armor and shields allow one each; everything else is free. */
@@ -281,16 +283,6 @@ export function groupInventoryByType(
 
 
 /**
- * Filters the stacks to include whose item name matches a search. 
- *  
- * @param stacks The full inventory.
- * @param query The text typed into the search box. 
- * 
- * @returns The matching list of InventoryStack, or all when the search is empty. Drops unknown items. 
- */
-
-
-/**
  * Keeps the stacks whose item name matches a search.
  *
  * @param stacks the full inventory.
@@ -337,4 +329,110 @@ export function listInventoryByName(
     }
 
     return sortBy(equippedItems, getEquippedItemName, direction);
+}
+
+
+
+
+/**
+ * Finds a stack by item. 
+ * 
+ * @param stacks The InventoryStack item to find.  
+ * @param itemIndex The index of the item to find. 
+ * 
+ * @returns The stack, or undefined. 
+ */
+function findStack(stacks: InventoryStack[], itemIndex: string): InventoryStack | undefined {
+    for (const stack of stacks) {
+        if (stack.itemIndex === itemIndex)
+            return stack;
+    }
+
+    return undefined; 
+}
+
+
+/**
+ * Returns a copy of the equipped item counts, with one item's count set. A count of 0 removes the item. 
+ * 
+ * @param equippedCounts Object containing the item's index and its equipped counts.  
+ * @param itemIndex The index of the item to find. 
+ * @param count The new count. 
+ * 
+ * @returns The new counts.  
+ */
+function withEquippedCount(
+    equippedCounts: Record<string, number>, itemIndex: string, count: number
+): Record<string, number> {
+    const next = { ...equippedCounts };
+
+    if (count > 0)
+        next[itemIndex] = count;
+    else 
+        delete next[itemIndex];
+
+    return next;
+}
+
+
+/**
+ * Sets how many pieces of an item are equipped. 
+ * 
+ * @param equippedCounts Object containing the item's index and its equipped counts.  
+ * @param invStacks The character's full inventory. See {@link getFullInventory}. 
+ * @param itemIndex The index of the item to set. 
+ * @param count How many pieces to equip. 
+ * 
+ * @returns The updated counts. Returns the same object if nothing changed. 
+ */
+export function setEquippedCount(
+    equippedCounts: Record<string, number>, invStacks: InventoryStack[], itemIndex: string, count: number
+): Record<string, number> {
+    const stack = findStack(invStacks, itemIndex);
+    const item = findItem(itemIndex);
+
+    if ( (!stack) || (!item) || (Number.isNaN(count)) )
+        return equippedCounts;
+
+    const wanted = clampNumber(Math.floor(count), 0, getEquipLimit(item, stack.quantity));
+
+    if (wanted === stack.equipped)
+        return equippedCounts;
+
+    const slot = getEquipSlot(item);
+    let next = equippedCounts; 
+
+    if ( (slot !== "other") && (wanted > 0) ) {
+        for (const other of invStacks) {
+            const otherItem = findItem(other.itemIndex);
+
+            if ( (other.itemIndex !== itemIndex) && (otherItem) && (getEquipSlot(otherItem) === slot) )
+                next = withEquippedCount(next, other.itemIndex, 0);
+        }
+    }
+
+    return withEquippedCount(next, itemIndex, wanted);
+}
+
+
+/**
+ * Lists the items whose equipped count differs between two sets of counts. A missing item counts as 0.
+ *
+ * @param previous The counts before.
+ * @param next The counts after.
+ *
+ * @returns Each changed item and its new count (0 when unequipped).
+ */
+export function getEquippedCountChanges(previous: Record<string, number>, next: Record<string, number>): EquippedCountChange[] {
+    const itemIndexes = new Set([...Object.keys(previous), ...Object.keys(next)]);
+    const changes: EquippedCountChange[] = [];
+
+    for (const itemIndex of itemIndexes) {
+        const nextCount = next[itemIndex] ?? 0;
+
+        if ( (previous[itemIndex] ?? 0) !== nextCount )
+            changes.push({ item_id: itemIndex, equipped_count: nextCount });
+    }
+
+    return changes;
 }

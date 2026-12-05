@@ -19,7 +19,7 @@ import { makeDefaultBackgroundSelection, toggleChoicePick } from "./Background/b
 import type { RaceName } from "@/data/dnd5e_2014/races";
 import { applyRaceTraitChoice, applySubrace, makeDefaultRaceSelection } from "./Race/raceEditHelpers";
 import { toggleClassSpellPick } from "../../../../character/helpers/spellHelpers";
-import { removeItem, setEquippedCount } from "./Equipment/equipmentEditHelpers";
+import { removeItem } from "./Equipment/equipmentEditHelpers";
 import { getCharacterProficiencies } from "@/character/helpers/proficiencyHelpers";
 import { selectStartingOption, toggleStartingItem } from "./choiceHelpers";
 import { getBuildChecklist, isBuildReady, type ChecklistItem } from "./CreateCharacter/createCharacterHelpers";
@@ -27,7 +27,7 @@ import { setClassASIChoice } from "./ASIEditHelpers";
 import { toCharacterPayload } from "./CreateCharacter/characterPayload";
 import { useCharacterDerivedValues } from "@/character/useCharacterDerivedValues";
 import { makeDefaultAbility } from "@/character/helpers/abilityHelpers";
-import { addItem, getFullInventory } from "@/character/helpers/equipmentHelpers";
+import { addItem, getFullInventory, setEquippedCount } from "@/character/helpers/equipmentHelpers";
 import { getStartingItems } from "@/character/helpers/startingEquipmentHelpers";
 import { clampNumber } from "@/lib/numberHelpers";
 

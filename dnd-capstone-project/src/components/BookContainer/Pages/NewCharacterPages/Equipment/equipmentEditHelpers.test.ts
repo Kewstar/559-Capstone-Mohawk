@@ -1,7 +1,7 @@
 // equipmentHelpers.test.ts
 // Unit tests: inventory constraints (adding, removing, merging, equip limits).
-import { addItem, getEquippedItems, getEquipSlot, getFullInventory, mergeInventoryItems, type InventoryStack } from "@/character/helpers/equipmentHelpers";
-import { getPurchaseQuantity, removeItem, setEquippedCount } from "./equipmentEditHelpers";
+import { addItem, getEquippedItems, getEquipSlot, getFullInventory, mergeInventoryItems, setEquippedCount, type InventoryStack } from "@/character/helpers/equipmentHelpers";
+import { getPurchaseQuantity, removeItem } from "./equipmentEditHelpers";
 import type { InventoryItem } from "@/components/BookContainer/types";
 import { findItem } from "@/data/dnd5e_2014/inventory/equipment";
 
