@@ -23,7 +23,7 @@ const LIST_KEYS = [
 
 
 /** The lists inside each class. Each must be an array. */
-const CLASS_LIST_KEYS = ['proficiencies', 'asi_choices', 'spells'] as const;
+const CLASS_LIST_KEYS = ['proficiencies', 'asi_choices', 'spells', 'expertise'] as const;
 
 
 /** The result of validating a payload: the typed payload, or the message to send back. */

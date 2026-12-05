@@ -2,6 +2,7 @@
 import type {
     AbilityScorePayload, 
     ASIChoicePayload,
+    ClassExpertisePayload,
     BackgroundChoicePayload,
     CharacterRowPayload,
     ClassPayload,
@@ -22,6 +23,7 @@ export type ClassFullData = Omit<ClassPayload, "proficiencies" | "asi_choices" |
 
     character_class_proficiencies: ClassProficiencyPayload[];
     character_asi_choices: ASIChoicePayload[];
+    character_class_expertise: ClassExpertisePayload[];
     character_spells: ClassSpellPayload[];
 };
 

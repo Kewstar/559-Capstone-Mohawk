@@ -11,6 +11,7 @@ import { getClass, type ClassName } from "@/data/dnd5e_2014/classes";
 import {
     addClassToClasses, changeClassInClasses, removeClassInClasses, 
     setClassLevelInClasses, setClassSubclass,
+    toggleClassExpertise,
     toggleClassProficiency, 
 } from "./Class/classEditHelpers"
 import { DiceRoll } from '@dice-roller/rpg-dice-roller';
@@ -30,6 +31,7 @@ import { makeDefaultAbility } from "@/character/helpers/abilityHelpers";
 import { addItem, getFullInventory, setEquippedCount } from "@/character/helpers/equipmentHelpers";
 import { getStartingItems } from "@/character/helpers/startingEquipmentHelpers";
 import { clampNumber } from "@/lib/numberHelpers";
+import { getExpertiseOptions } from "@/character/helpers/expertiseHelpers";
 
 //#region ABILITIES
 
@@ -860,6 +862,27 @@ export function useNewCharacterDataState() {
     }
 
 
+    /**
+     * Picks or unpicks one Expertise choice for a class.
+     *
+     * @param classIdx The class.
+     * @param proficiencyIndex The proficiency.
+     */
+    function toggleExpertiseChoice(classIdx: number, proficiencyIndex: string) {
+        setNewCharacterData(function update(prev) {
+            const characterClass = prev.classes[classIdx];
+
+            if (!characterClass)
+                return prev;
+
+            const options = getExpertiseOptions(characterClass, getCharacterProficiencies(prev));
+            const classes = toggleClassExpertise(prev.classes, classIdx, proficiencyIndex, options);
+
+            return classes === prev.classes ? prev : { ...prev, classes };
+        });
+    }
+
+
 
     //#region STATE JOURNAL 
 
@@ -958,6 +981,7 @@ export function useNewCharacterDataState() {
         chooseStartingOption,
         toggleStartingPick,
         toggleProficiencyChoice,
+        toggleExpertiseChoice,
         setJournalField,
     }
 }

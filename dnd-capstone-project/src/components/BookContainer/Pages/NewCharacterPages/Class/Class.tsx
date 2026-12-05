@@ -10,7 +10,8 @@ import { useId } from 'react';
 import { preventSubmit, renderParagraph } from '../../HTMLRenderHelpers';
 import { getFeaturesByLevel, getSubclassUnlockLevel, getTotalLevel } from '@/character/helpers/classHelpers';
 import { LEVEL_MAX } from '@/data/dnd5e_2014/levels';
-import { getLeafProficiencies } from '@/data/dnd5e_2014/proficiencies';
+import { findProficiency, getLeafProficiencies } from '@/data/dnd5e_2014/proficiencies';
+import { getExpertiseLimit, getExpertiseOptions } from '@/character/helpers/expertiseHelpers';
 
 /**
  * Maps an array position to a level number (for Array.from).
@@ -371,6 +372,92 @@ function ClassProficiencyChoices({ characterClass, classIdx }: ClassProficiencyC
     </>;
 }
 
+
+type ClassExpertiseGroupProps = {
+    characterClass: CharacterClass;
+    classIdx: number;
+};
+
+
+/**
+ * The class's Expertise picks: any skill the character is proficient in, plus thieves' tools for rogues.
+ * Shown only once the class has picks. Disables the rest once the limit is reached.
+ */
+function ClassExpertiseGroup({ characterClass, classIdx }: ClassExpertiseGroupProps) {
+    const { proficiencies, toggleExpertiseChoice } = useNewCharacterData();
+    const limit = getExpertiseLimit(characterClass);
+
+    if (limit === 0)
+        return null;
+
+    const options = getExpertiseOptions(characterClass, proficiencies);
+    const optionSet = new Set(options);
+
+    /**
+     * Checks whether a pick still counts: the character must still be proficient in it.
+     * @param proficiencyIndex a pick.
+     * @returns true when it's still an option.
+     */
+    function isStillOption(proficiencyIndex: string): boolean {
+        return optionSet.has(proficiencyIndex);
+    }
+
+    const picks = characterClass.expertiseChoices.filter(isStillOption);
+    const atLimit = picks.length >= limit;
+
+    /**
+     * Renders one proficiency as a checkbox.
+     * @param proficiencyIndex the proficiency.
+     * @returns the option.
+     */
+    function renderOption(proficiencyIndex: string) {
+        const checked = picks.includes(proficiencyIndex);
+
+        /** Picks or unpicks this proficiency. */
+        function handleChange() {
+            toggleExpertiseChoice(classIdx, proficiencyIndex);
+        }
+
+        return (
+            <label key={proficiencyIndex} className="ChoiceOption">
+                <input
+                    type="checkbox"
+                    checked={checked}
+                    disabled={(!checked) && (atLimit)}
+                    onChange={handleChange}
+                />
+                <span>{findProficiency(proficiencyIndex)?.name ?? proficiencyIndex}</span>
+            </label>
+        );
+    }
+
+    return (
+        <div className="ChoiceBubble Stylized Sticker">
+            <fieldset className="BackgroundChoiceGroup">
+                <legend>{getClass(characterClass.name).label} Expertise ({picks.length}/{limit})</legend>
+                {options.length > 0
+                    ? options.map(renderOption)
+                    : <p className="SubDetail">Choose your skill proficiencies first.</p>
+                }
+            </fieldset>
+        </div>
+    );
+}
+
+
+/**
+ * Renders a class's Expertise picks, if it has any.
+ *
+ * @param characterClass the class.
+ * @param classIdx its position.
+ *
+ * @returns the group, or nothing.
+ */
+function renderExpertiseGroup(characterClass: CharacterClass, classIdx: number) {
+    return <ClassExpertiseGroup key={characterClass.name} characterClass={characterClass} classIdx={classIdx} />;
+}
+
+
 export function ClassBlockLeft() {
     const { classes } = useNewCharacterData();
 
@@ -384,6 +471,7 @@ export function ClassBlockLeft() {
                 {classes.length === 0 ? <EmptyClassRow /> : classes.map(renderClassRow)}
                 {classes.length > 0 && <AddClassSelect />}
                 {classes[0] && <ClassProficiencyChoices characterClass={classes[0]} classIdx={0} />}
+                {classes.map(renderExpertiseGroup)}
             </form>
 
         </NoFlip>

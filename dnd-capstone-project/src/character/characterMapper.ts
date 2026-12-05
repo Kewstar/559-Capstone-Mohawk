@@ -4,7 +4,7 @@ import { ABILITY_KEYS, type AbilityKey } from "@/data/dnd5e_2014/abilities";
 import { makeEmptyList, padListToLength } from "@/lib/arrayHelpers";
 import type { CharacterFullData, ClassFullData, SpellSlotFullData, StartingPickFullData, StartingPickItemFullData } from "@shared/character/fullDataTypes";
 import { makeDefaultAbility } from "./helpers/abilityHelpers";
-import type { AbilityScorePayload, ASIChoicePayload, BackgroundChoiceCategory, BackgroundChoicePayload, ClassProficiencyPayload, ClassSpellPayload, EquippedItemPayload, InventoryPayload, RaceChoicePayload } from "@shared/character/rowTypes";
+import type { AbilityScorePayload, ASIChoicePayload, BackgroundChoiceCategory, BackgroundChoicePayload, ClassExpertisePayload, ClassProficiencyPayload, ClassSpellPayload, EquippedItemPayload, InventoryPayload, RaceChoicePayload } from "@shared/character/rowTypes";
 import { getClass, isClassName, type ClassName } from "@/data/dnd5e_2014/classes";
 import { EMPTY_ASI_CHOICE } from "@/character/helpers/ASIHelpers";
 import { isRaceName } from "@/data/dnd5e_2014/races";
@@ -206,6 +206,22 @@ function toASIChoices(rows: ASIChoicePayload[]): ASIChoice[] {
     return ASIChoices;
 }
 
+/**
+ * Rebuilds a class's expertise picks from its rows.
+ *
+ * @param rows The class's `character_class_expertise` rows.
+ *
+ * @returns The proficiency indexes.
+ */
+function toExpertiseChoices(rows: ClassExpertisePayload[]): string[] {
+    const choices: string[] = [];
+
+    for (const row of rows)
+        choices.push(row.proficiency_id);
+
+    return choices;
+}
+
 
 /**
  * Rebuilds one class and its choices. 
@@ -223,6 +239,7 @@ function toCharacterClass(row: ClassFullData, className: ClassName): CharacterCl
         proficiencyChoices: toProficiencyChoices(className, row.character_class_proficiencies),
         spellChoices: toSpellChoices(row.character_spells),
         ASIChoices: toASIChoices(row.character_asi_choices),
+        expertiseChoices: toExpertiseChoices(row.character_class_expertise),
     }
 }
 

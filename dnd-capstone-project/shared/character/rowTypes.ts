@@ -58,6 +58,11 @@ export interface ASIChoicePayload {
     ability_2: AbilityKey | null;
 }
 
+/** A row of `character_class_expertise`, without its class. */
+export interface ClassExpertisePayload {
+    proficiency_id: string;
+}
+
 
 /** A row of `character_spells`, without its class. */
 export interface ClassSpellPayload {
@@ -74,6 +79,7 @@ export interface ClassPayload {
     level: number;
     proficiencies: ClassProficiencyPayload[];
     asi_choices: ASIChoicePayload[];
+    expertise: ClassExpertisePayload[];
     spells: ClassSpellPayload[];
 }
 

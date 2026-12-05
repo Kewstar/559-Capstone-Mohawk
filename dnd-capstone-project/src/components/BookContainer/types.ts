@@ -180,6 +180,7 @@ export interface CharacterClass {
     proficiencyChoices: string[][];
     spellChoices: SpellChoices;
     ASIChoices: ASIChoice[];
+    expertiseChoices: string[];
 }
 
 /** One ability score improvement: 

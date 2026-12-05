@@ -3,7 +3,7 @@ import { ABILITY_DEFAULT_VALUE, ABILITY_KEYS, } from "@/data/dnd5e_2014/abilitie
 import type { AbilityKey } from "@/data/dnd5e_2014/abilities";
 import type { CharacterBackground, CharacterClass, CharacterData, CharacterRace, StartingPick } from "@/components/BookContainer/types";
 import { getASICount } from "@/character/helpers/ASIHelpers";
-import type { AbilityScorePayload, ASIChoicePayload, BackgroundChoicePayload, CharacterRowPayload, ClassPayload, ClassProficiencyPayload, ClassSpellPayload, EquippedItemPayload, InventoryPayload, RaceChoicePayload, StartingPickItemPayload, StartingPickPayload, StartingPickRows } from "../../../../../../shared/character/rowTypes";
+import type { AbilityScorePayload, ASIChoicePayload, BackgroundChoicePayload, CharacterRowPayload, ClassExpertisePayload, ClassPayload, ClassProficiencyPayload, ClassSpellPayload, EquippedItemPayload, InventoryPayload, RaceChoicePayload, StartingPickItemPayload, StartingPickPayload, StartingPickRows } from "../../../../../../shared/character/rowTypes";
 import { BACKGROUND_CHOICE_CATEGORIES, SPELL_LISTS } from "@/character/constants";
 import type { CharacterPayload } from "@shared/character/payloadTypes";
 import { getAlwaysPreparedSpells } from "@/character/helpers/spellHelpers";
@@ -147,6 +147,23 @@ function toASIRows(characterClass: CharacterClass): ASIChoicePayload[] {
 
 
 /**
+ * Builds a class's expertise rows.
+ *
+ * @param characterClass the class.
+ *
+ * @returns one row per pick.
+ */
+function toExpertiseRows(characterClass: CharacterClass): ClassExpertisePayload[] {
+    const rows: ClassExpertisePayload[] = [];
+
+    for (const proficiencyId of characterClass.expertiseChoices)
+        rows.push({ proficiency_id: proficiencyId });
+
+    return rows;
+}
+
+
+/**
  * Builds the spell rows of a class, across its cantrips, known (spellbook) and prepared lists.
  * Leaves out prepared picks the subclass already grants, since those are always prepared anyway.
  *
@@ -190,6 +207,7 @@ function toClassRows(data: CharacterData): ClassPayload[] {
             level:         characterClass.level,
             proficiencies: toProficiencyRows(characterClass),
             asi_choices:   toASIRows(characterClass),
+            expertise:     toExpertiseRows(characterClass),
             spells:        toSpellRows(characterClass),
         };
     }

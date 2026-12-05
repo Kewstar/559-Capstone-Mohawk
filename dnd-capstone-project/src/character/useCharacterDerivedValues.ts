@@ -22,6 +22,7 @@ import { findItem } from "@/data/dnd5e_2014/inventory/equipment";
 import { getLanguage } from "@/data/dnd5e_2014/languages";
 import { getRace } from "@/data/dnd5e_2014/races";
 import { getPactMagic, getSpellSlotMaximums, type PactMagic } from "./helpers/spellSlotHelpers";
+import { getExpertiseSet } from "./helpers/expertiseHelpers";
 
 
 
@@ -55,8 +56,6 @@ export interface EquipmentProficiencies {
     weapons: string[];
 }
 
-/** Expertise isn't stored yet. Replace with the character's saved picks once creation can choose them. */
-const NO_EXPERTISE: ReadonlySet<string> = new Set<string>();
 
 /** Proficiency types listed under Tools. */
 const TOOL_TYPES: ProficiencyType[] = [
@@ -138,6 +137,20 @@ export function useCharacterDerivedValues(characterData: CharacterData) {
     );
 
 
+    /**
+     * Collects the proficiencies the character has Expertise in.
+     *
+     * @returns the set of proficiency indexes.
+     */
+    function computeExpertise(): Set<string> {
+        return getExpertiseSet(classes, proficiencies);
+    }
+    const expertise = useMemo(
+        computeExpertise,
+        [classes, proficiencies]
+    );
+
+
 
 
     /**
@@ -159,7 +172,7 @@ export function useCharacterDerivedValues(characterData: CharacterData) {
                 index: skillDetails.index,
                 name: skillDetails.name,
                 defaultAbility: skillDetails.ability,
-                level: getProficiencyLevel(skillDetails.proficiencyIndex, proficiencies, NO_EXPERTISE, hasJackOfAllTrades),
+                level: getProficiencyLevel(skillDetails.proficiencyIndex, proficiencies, expertise, hasJackOfAllTrades),
             };
         }
 
@@ -175,7 +188,7 @@ export function useCharacterDerivedValues(characterData: CharacterData) {
                 index: data.index,
                 name: data.name,
                 defaultAbility: getTypicalCheckAbility(data.index),
-                level: getProficiencyLevel(data.index, proficiencies, NO_EXPERTISE, false),
+                level: getProficiencyLevel(data.index, proficiencies, expertise, false),
             };
         }
 
@@ -201,7 +214,7 @@ export function useCharacterDerivedValues(characterData: CharacterData) {
     }
     const checkRows = useMemo(
         computeCheckRows,
-        [proficiencies, hasJackOfAllTrades]
+        [proficiencies, expertise, hasJackOfAllTrades]
     );
 
 

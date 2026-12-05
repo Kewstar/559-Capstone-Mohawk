@@ -5,6 +5,7 @@ import { LEVEL_MAX } from "@/data/dnd5e_2014/levels";
 import { replaceAt, removeAt, removeValue, makeEmptyList } from "@/lib/arrayHelpers";
 import { getSubclassUnlockLevel, getTotalLevel } from "@/character/helpers/classHelpers";
 import { clampNumber } from "@/lib/numberHelpers";
+import { getExpertiseLimit } from "@/character/helpers/expertiseHelpers";
 
 
 
@@ -70,6 +71,7 @@ export function makeClass(name: ClassName, level = 1): CharacterClass {
         proficiencyChoices: getClass(name).proficiencyChoices.map(makeEmptyList),
         spellChoices: { cantrips: [], known: [], prepared: [] },
         ASIChoices: [],
+        expertiseChoices: [],
     };
 }
 
@@ -250,6 +252,44 @@ export function toggleClassProficiency(
         ...entry,
         proficiencyChoices: replaceAt(entry.proficiencyChoices, choiceIndex, updated),
     });
+}
+
+
+
+/**
+ * Picks or unpicks one Expertise choice for a class, up to its limit. Drops picks that are no longer options first.
+ *
+ * @param classes the character's classes.
+ * @param classIdx the class.
+ * @param proficiencyIndex the proficiency.
+ * @param options what the class can currently take Expertise in.
+ *
+ * @returns the new classes, or the same array if nothing changed.
+ */
+export function toggleClassExpertise(classes: CharacterClass[], classIdx: number, proficiencyIndex: string, options: string[]): CharacterClass[] {
+    const characterClass = classes[classIdx];
+
+    if ( (!characterClass) || (!options.includes(proficiencyIndex)) )
+        return classes;
+
+    /**
+     * Checks whether a pick is still an option.
+     * @param pick a pick.
+     * @returns true when it can still be chosen.
+     */
+    function isOption(pick: string): boolean {
+        return options.includes(pick);
+    }
+
+    const current = characterClass.expertiseChoices.filter(isOption);
+    const isPicked = current.includes(proficiencyIndex);
+
+    if ( (!isPicked) && (current.length >= getExpertiseLimit(characterClass)) )
+        return classes;
+
+    const expertiseChoices = isPicked ? removeValue(current, proficiencyIndex) : [...current, proficiencyIndex];
+
+    return replaceAt(classes, classIdx, { ...characterClass, expertiseChoices });
 }
 
 

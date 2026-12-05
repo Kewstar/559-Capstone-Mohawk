@@ -99,6 +99,9 @@ export async function getSingleCharacterData(supabase: SupabaseClient, character
                 character_asi_choices (
                     slot, mode, ability_1, ability_2
                 ),
+                character_class_expertise (
+                    proficiency_id
+                ),
                 character_spells (
                     list, spell_id
                 )
