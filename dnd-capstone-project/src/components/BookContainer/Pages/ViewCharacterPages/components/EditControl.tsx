@@ -1,31 +1,7 @@
 // EditControl.tsx
 import "./EditControl.css";
 import { useViewCharacterData } from "../ViewCharacterContext";
-
-
-//#region SVG 
-
-/** A closed padlock: the sheet is read-only. */
-function LockIcon() {
-    return (
-        <svg className="EditSwitchIcon" viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="5" y="11" width="14" height="10" rx="2" />
-            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-        </svg>
-    );
-}
-
-/** An open padlock: the sheet is being edited. */
-function UnlockIcon() {
-    return (
-        <svg className="EditSwitchIcon" viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="5" y="11" width="14" height="10" rx="2" />
-            <path d="M8 11V7a4 4 0 0 1 7.5-2" />
-        </svg>
-    );
-}
-
-//#endregion SVG 
+import { LockIcon, UnlockIcon } from "@/components/icons/Icons";
 
 
 /**
@@ -55,7 +31,10 @@ export function EditControl() {
                 onClick={toggleEditing}
             >
                 <span className="EditSwitchThumb" aria-hidden="true">
-                    {isEditing ? <UnlockIcon /> : <LockIcon />}
+                    {isEditing 
+                        ? <UnlockIcon className="EditSwitchIcon" /> 
+                        : <LockIcon className="EditSwitchIcon" />
+                    }
                 </span>
             </button>
         </span>

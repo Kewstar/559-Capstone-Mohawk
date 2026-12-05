@@ -14,6 +14,10 @@
 .PageScroll {
     position: absolute;
     inset: 0;
+
+    /* Default text for every page. .Stylized and component rules can still set their own. */
+    font-family: Georgia, "Times New Roman", serif;
+
     overflow-y: auto;
     display: flex;
     flex-direction: column;
@@ -56,6 +60,14 @@
 
 
 @scope (.PageScroll) {
+
+    /* Form controls ignore inherited fonts by default; make them follow the page's. */
+    button,
+    input,
+    select,
+    textarea {
+        font-family: inherit;
+    }
 
     /* —— Headings Section —— */
     h1 {
@@ -144,6 +156,29 @@
         white-space: nowrap;
     }
 
+    /* Notebook paper: faint blue lines under the text, one per line of writing.
+       background-attachment: local makes the lines scroll with the text in a textarea. */
+    .RuledLines,
+    .PageInput.RuledLines,
+    .TextBlock.RuledLines {
+        --line-height: 1.75rem;
+        --line-color: rgba(42, 111, 174, 0.25);
+
+        line-height: var(--line-height);
+        padding: 0 8px;
+        border: none;
+        border-radius: 0;
+        background-color: transparent;
+        background-image: repeating-linear-gradient(
+            to bottom,
+            transparent 0,
+            transparent calc(var(--line-height) - 1px),
+            var(--line-color) calc(var(--line-height) - 1px),
+            var(--line-color) var(--line-height)
+        );
+        background-attachment: local;
+    }
+
 
     /* —— Sticker Section —— */
     /* Every sticker reads its fill from --sticker-fill (cream if nothing sets it). */
@@ -182,6 +217,16 @@
             0 2px 5px rgba(60, 40, 10, 0.15);
     }
 
+    .StickerBtn {
+        border-radius: 50px;
+        border-width: 5px;
+        font-weight: bold;
+        cursor: pointer;
+        box-shadow:
+            0 0 0 1.5px rgba(0, 0, 0, 0.08),
+            0 4px 10px rgba(60, 40, 10, 0.3);
+    }
+
     /* A slight, uneven tilt so stickers look placed by hand */
     .Sticker:nth-child(4n + 1) { rotate: -0.5deg; }
     .Sticker:nth-child(4n + 3) { rotate: 0.5deg; }
@@ -192,31 +237,28 @@
         rotate: none;
     }
 
-    .StickerBtn {
-        border-radius: 50px;
-        border-width: 5px;
-        font-weight: bold;
-        cursor: pointer;
-        box-shadow:
-            0 0 0 1.5px rgba(0, 0, 0, 0.08),
-            0 4px 10px rgba(60, 40, 10, 0.3);
+    /* Hover motion for anything clickable that looks like a sticker: a small tilt and lift.
+       Each sticker can set --sticker-tilt; small round ones need a bigger turn to be noticed. */
+    .StickerBtn,
+    .StickerTilt {
         transition: transform 0.15s ease;
     }
 
-    .StickerBtn:hover {
-        transform: rotate(-2deg) scale(1.05);
+    .StickerBtn:hover:not(:disabled),
+    .StickerTilt:hover:not(:disabled) {
+        transform: rotate(var(--sticker-tilt, -2deg)) scale(1.05);
     }
 
-    .StickerBtn:focus-visible {
-        outline: 3px solid #0096FF;
-        outline-offset: 3px;
-    }
+    @media (prefers-reduced-motion: reduce) {
+        .StickerBtn,
+        .StickerTilt {
+            transition: none;
+        }
 
-    .StickerBtn:disabled {
-        cursor: not-allowed;
-        filter: grayscale(0.7);
-        opacity: 0.6;
-        transform: none;
+        .StickerBtn:hover:not(:disabled),
+        .StickerTilt:hover:not(:disabled) {
+            transform: none;
+        }
     }
 
     /* Colour classes, for any sticker a page wants to colour from the TSX */

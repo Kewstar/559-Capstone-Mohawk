@@ -432,6 +432,65 @@ function toEquippedCounts(rows: EquippedItemPayload[]): Record<string, number> {
 
 //#endregion EQUIPMENT
 
+
+
+//#region TOBUILD 
+
+/**
+ * Takes the loaded character and keeps only its build: the shape the creation pages edit.
+ *
+ * @param data The character as returned by the backend.
+ *
+ * @returns The character as `CharacterData`.
+ */
+export function toCharacterBuild(data: CharacterFullData): CharacterData {
+    const classes = toCharacterClasses(data.character_classes);
+
+    return {
+        name: data.name,
+        alignment: data.alignment,
+        identity: {
+            playerName: data.player_name,
+            pronouns: data.pronouns,
+            deity: data.deity,
+            age: data.age,
+            height: data.height,
+            weight: data.weight,
+            eyes: data.eyes,
+            hair: data.hair,
+            skin: data.skin,
+        },
+        classes,
+        abilities: toAbilities(data.character_ability_scores),
+        attributes: { 
+            proficiencyBonus: getProficiencyBonusFromLevel( getTotalLevel(classes) ) 
+        },
+        race: toCharacterRace(data.race_id, data.subrace_id, data.character_race_choices),
+        background: toCharacterBackground(data.background_id, data.character_background_choices),
+        startingPicks: toStartingPicks(data.character_starting_picks),
+        inventory: data.character_inventory.map(toInventoryItem),
+        equippedCounts: toEquippedCounts(data.character_equipped_items),
+        classWealth: { 
+            mode: data.wealth_mode, 
+            goldRoll: data.gold_roll 
+        },
+        copperAdjustment: data.copper_adjustment,
+        journal: {
+            appearance: data.appearance,
+            backstory: data.backstory,
+            allies: data.allies,
+            notes: data.notes,
+        },
+    };
+}
+
+
+//#endregion TOBUILD 
+
+
+
+//#region TOLOADED
+
 /**
  * Takes the character data loaded from `GET /characters/:id` and converts it into the shape the pages use.
  * Reverse of `toCharacterPayload`. 
@@ -502,3 +561,5 @@ export function toLoadedCharacter(data: CharacterFullData): LoadedCharacter {
         },
     };
 }
+
+//#endregion TOLOADED 

@@ -10,6 +10,7 @@ export type BookMode =
     'newCharacter'  |
     'loadCharacter' |
     'viewCharacter' |
+    'editCharacter' |
     'userSettings'  |
     'gmTools'; 
 

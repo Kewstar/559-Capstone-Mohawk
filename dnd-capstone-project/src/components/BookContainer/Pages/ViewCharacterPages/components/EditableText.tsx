@@ -151,7 +151,7 @@ export interface EditableTextProps extends Omit<AutoSaveTextAreaFieldProps, "onS
  */
 export function EditableText({ onSave, emptyText, ...fieldProps }: EditableTextProps) {
     if (!onSave)
-        return <TextBlock text={fieldProps.value} emptyText={emptyText} />;
+        return <TextBlock text={fieldProps.value} emptyText={emptyText} className={fieldProps.className} />;
 
     return <AutoSaveTextAreaField onSave={onSave} {...fieldProps} />;
 }

@@ -48,6 +48,7 @@ export function JournalBlockRight() {
                 <EditableText
                     value={character.journal.allies}
                     onSave={buildJournalSave(changeJournalText, "allies")}
+                    className="RuledLines"
                     label="Allies and organizations"
                     placeholder="Who does your character know?"
                     maxLength={4000}
@@ -59,6 +60,7 @@ export function JournalBlockRight() {
                 <EditableText
                     value={character.journal.notes}
                     onSave={buildJournalSave(changeJournalText, "notes")}
+                    className="RuledLines"
                     label="Notes"
                     placeholder="Anything worth remembering"
                     maxLength={4000}

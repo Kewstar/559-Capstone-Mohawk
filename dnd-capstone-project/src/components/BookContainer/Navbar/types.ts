@@ -2,7 +2,7 @@
 import type { BookMode } from "../types";
 
 
-export type NavigatableBookModes = Exclude<BookMode, "viewCharacter">;
+export type NavigatableBookModes = Exclude<BookMode, "viewCharacter" | "editCharacter">;
 
 
 export interface NavButton {

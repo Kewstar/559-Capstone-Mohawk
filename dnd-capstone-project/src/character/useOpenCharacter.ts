@@ -9,12 +9,13 @@ import { useEffect, useRef, useState } from "react";
 
 
 const OPEN_ERROR = "ERROR: Could Not Open Character.";
-
+export type OpenMode = "view" | "edit";
 
 
 export function useOpenCharacter() {
-    const { showCharacter } = useBookMode();
+    const { showCharacter, editCharacter } = useBookMode();
     const [openingCharacterId, setOpeningCharacterId] = useState<number | null>(null);
+    const [openingMode, setOpeningMode] = useState<OpenMode | null>(null);
     const [openError, setOpenError] = useState<string | null>(null);
 
     /** The request in progress. Can be cancelled if the list closes first. */
@@ -38,11 +39,12 @@ export function useOpenCharacter() {
 
 
     /**
-     * Loads a character, then opens it in the `viewCharacter` set of pages. 
-     * 
-     * @param characterId The character to open. 
+     * Loads a character fresh from the backend, then opens it to view or to edit its build.
+     *
+     * @param characterId The character to open.
+     * @param mode "view" for the character pages, "edit" for the creation book.
      */
-    async function openCharacter(characterId: number) {
+    async function openCharacter(characterId: number, mode: OpenMode = "view") {
         if (openingCharacterId !== null)
             return; 
 
@@ -50,6 +52,7 @@ export function useOpenCharacter() {
         controllerRef.current = controller;
         
         setOpeningCharacterId(characterId);
+        setOpeningMode(mode);
         setOpenError(null);
 
         try {
@@ -61,14 +64,27 @@ export function useOpenCharacter() {
             if (!res.ok) {
                 setOpenError(await readErrorMessage(res, OPEN_ERROR));
                 setOpeningCharacterId(null);
-                
                 return;
             }
 
             const character = await res.json() as CharacterFullData;
 
             // switching modes ummounts the useCharacterList. No state lost/reset after this.  
-            showCharacter(character);
+            switch (mode) {
+                case "edit":
+                    editCharacter(character);
+                    break;
+            
+                case "view":
+                    showCharacter(character);
+                    break;
+
+                default: {
+                    const unhandledMode: never = mode;
+                    throw new Error(`Unknown open mode: ${unhandledMode}`);
+                }
+            }
+            
         } 
         catch (error) {
             if ( (error as Error).name === "AbortError" )
@@ -76,9 +92,15 @@ export function useOpenCharacter() {
 
             setOpenError(OPEN_ERROR);
             setOpeningCharacterId(null);
+            setOpeningMode(null);
         }
     }
 
-    return { openingCharacterId, openError, openCharacter };
+    return { 
+        openingCharacterId, 
+        openingMode, 
+        openError, 
+        openCharacter 
+    };
 }
 

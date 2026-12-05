@@ -115,7 +115,7 @@ function EquipStatus({ stack, itemDetails, onSetEquipped }: EquipStatusProps) {
         return (
             <button
                 type="button"
-                className={stickerClass}
+                className={`${stickerClass} StickerTilt`}
                 aria-pressed={isEquipped}
                 aria-label={`Equip ${itemDetails.name}`}
                 onClick={toggleEquipped}

@@ -13,6 +13,7 @@ import { NavScrollGroup } from "@/components/BookContainer/Navbar/NavScrollGroup
 import { EditControl } from "./components/EditControl";
 import { clampNumber } from "@/lib/numberHelpers";
 import { EditableNumber } from "./components/EditableNumber";
+import { EditBuildButton } from "./components/EditBuildButton";
 
 
 //#region IDENTITY
@@ -111,6 +112,7 @@ function Identity() {
             </div>
 
             <div className="HeaderActions">
+                <EditBuildButton />
                 <EditControl />
             </div>
 

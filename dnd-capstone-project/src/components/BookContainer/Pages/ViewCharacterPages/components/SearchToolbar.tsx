@@ -7,63 +7,7 @@ import type { SortDirection } from "@/lib/sortHelpers";
 import { useListFilterSummary } from "../listFilterSummary";
 import { countActiveFilters } from "@/lib/filterHelpers";
 import { FilterPanel } from "./FilterPanel";
-
-
-//#region SVG 
-
-/** Magnifying glass for the search box. */
-function SearchIcon() {
-    return (
-        <svg className="ToolbarIcon" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="11" cy="11" r="7" />
-            <path d="M20 20l-4-4" />
-        </svg>
-    );
-}
-
-
-interface SortIconProps {
-    direction: SortDirection;
-}
-
-/** A over Z, with an arrow: pointing down for A to Z, up for Z to A. */
-function NameSortIcon({ direction }: SortIconProps) {
-    const arrow = direction === "asc"
-        ? "M17 4v16M14 17l3 3 3-3"
-        : "M17 20V4M14 7l3-3 3 3";
-
-    return (
-        <svg className="ToolbarIcon" viewBox="0 0 24 24" aria-hidden="true">
-            <text className="ToolbarIconText" x="3" y="10">A</text>
-            <text className="ToolbarIconText" x="3" y="21">Z</text>
-            <path d={arrow} />
-        </svg>
-    );
-}
-
-/** Bars: growing when ascending, shrinking when descending. */
-function GroupSortIcon({ direction }: SortIconProps) {
-    const bars = direction === "asc" ? "M4 6h5M4 12h10M4 18h16" : "M4 6h16M4 12h10M4 18h5";
-
-    return (
-        <svg className="ToolbarIcon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d={bars} />
-        </svg>
-    );
-}
-
-
-/** Funnel for the filter button. */
-function FilterIcon() {
-    return (
-        <svg className="ToolbarIcon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 5h16l-6 8v6l-4-2v-4z" />
-        </svg>
-    );
-}
-
-//#endregion SVG
-
+import { FilterIcon, GroupSortIcon, NameSortIcon, SearchIcon } from "@/components/icons/Icons";
 
 
 interface SearchToolbarProps {
@@ -147,7 +91,7 @@ export function SearchToolbar({ listKey, searchLabel, groupLabel }: SearchToolba
         <div className="SearchToolbar" role="search">
             <div className="ToolbarRow">
                 <label className="ToolbarSearch">
-                    <SearchIcon />
+                    <SearchIcon className="ToolBarIcon" />
                     <input
                         type="search"
                         className="ToolbarSearchInput"
@@ -165,7 +109,7 @@ export function SearchToolbar({ listKey, searchLabel, groupLabel }: SearchToolba
                     aria-label={`Sort by name, ${nameDirection === "asc" ? "A to Z" : "Z to A"}`}
                     onClick={handleNameSortClick}
                 >
-                    <NameSortIcon direction={nameDirection} />
+                    <NameSortIcon className="ToolbarIcon" direction={nameDirection} />
                 </button>
 
                 <button
@@ -175,7 +119,7 @@ export function SearchToolbar({ listKey, searchLabel, groupLabel }: SearchToolba
                     aria-label={`Sort by ${groupLabel}, ${groupDirection === "asc" ? "first to last" : "last to first"}`}
                     onClick={handleGroupSortClick}
                 >
-                    <GroupSortIcon direction={groupDirection} />
+                    <GroupSortIcon className="ToolbarIcon" direction={groupDirection} />
                 </button>
 
                 <button
@@ -187,7 +131,7 @@ export function SearchToolbar({ listKey, searchLabel, groupLabel }: SearchToolba
                     aria-label={activeCount > 0 ? `Filters, ${activeCount} on` : "Filters"}
                     onClick={handleFilterClick}
                 >
-                    <FilterIcon />
+                    <FilterIcon className="ToolbarIcon" />
                     {activeCount > 0 && <span className="FilterBadge" aria-hidden="true">{activeCount}</span>}
                 </button>
             </div>

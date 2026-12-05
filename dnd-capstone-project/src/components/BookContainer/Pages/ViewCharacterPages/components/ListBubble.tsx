@@ -1,4 +1,5 @@
 // ListBubble.tsx
+import { ChevronIcon } from "@/components/icons/Icons";
 import "./ListBubble.css";
 import type { ReactNode } from "react";
 
@@ -19,22 +20,12 @@ interface ListBubbleProps {
 }
 
 
-/** A small chevron that rotates when the bubble is collapsed. */
-function ChevronIcon() {
-    return (
-        <svg className="ListBubbleChevron" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M6 9l6 6 6-6" />
-        </svg>
-    );
-}
-
-
 /** A collapsible sticker bubble with a titled summary. */
 export function ListBubble({ title, count, className, summaryEnd, startOpen = true, children }: ListBubbleProps) {
     return (
         <details open={startOpen} className={className ? `ListBubble ${className}` : "ListBubble"}>
             <summary className="ListBubbleTitle">
-                <ChevronIcon />
+                <ChevronIcon className="ListBubbleChevron" />
                 <span>{title}</span>
                 {count !== undefined &&
                     <span className="ListBubbleCount">
@@ -94,6 +85,7 @@ function renderTextItem(item: string, index: number) {
 
 interface TextListProps {
     items: string[];
+    
     /** Shown when there are no items. */
     emptyText?: string;
 }
@@ -114,17 +106,23 @@ export function TextList({ items, emptyText = "None" }: TextListProps) {
 
 interface TextBlockProps {
     text: string;
-    /** Shown when the text is empty or only whitespace. */
+    
+    /** Shown when the text is empty or only whitespace, optional. */
     emptyText?: string;
+    
+    /** Extra class, optional. */
+    className?: string;
 }
 
-export function TextBlock({ text, emptyText = "Nothing written yet." }: TextBlockProps) {
-    if (text.trim() === "")
-        return  <p className="TextBlockEmpty">
+
+export function TextBlock({ text, emptyText = "Nothing written yet.", className }: TextBlockProps) {
+    if (text.trim() === "") {
+        return  <p className={className ? `TextBlockEmpty ${className}` : "TextBlockEmpty"}>
                     {emptyText}
                 </p>;
-    
-    return  <p className="TextBlock">
+    }
+
+    return <p className={className ? `TextBlock ${className}` : "TextBlock"}>
                 {text}
             </p>;
 }

@@ -68,13 +68,17 @@ function getSavedId(body: unknown): number | null {
  * - `error`: a message to show the user when the save failed, otherwise null.
  * - `savedCharacterId`: the new character's id once saved, otherwise null.
  */
-export function useSaveCharacter() {
+export function useSaveCharacter(editingCharacterId: number | null = null) {
     const [isSaving, setIsSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [savedCharacterId, setSavedCharacterId] = useState<number | null>(null);
 
     /** Blocks a second save immediately, before React re-renders with isSaving = true. */
     const isSavingRef = useRef(false);
+
+
+    const path = (editingCharacterId === null) ? "/characters" : `/characters/${editingCharacterId}/build`;
+    const method = (editingCharacterId === null) ? "POST" : "PUT";
 
 
     /**
@@ -91,8 +95,8 @@ export function useSaveCharacter() {
         setError(null);
 
         try {
-            const res = await authFetch("/characters", {
-                method: "POST",
+            const res = await authFetch(path, {
+                method: method,
                 body: JSON.stringify(payload),
             });
 

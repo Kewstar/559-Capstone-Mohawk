@@ -25,13 +25,15 @@ import { getCharacterProficiencies } from "@/character/helpers/proficiencyHelper
 import { selectStartingOption, toggleStartingItem } from "./choiceHelpers";
 import { getBuildChecklist, isBuildReady, type ChecklistItem } from "./CreateCharacter/createCharacterHelpers";
 import { setClassASIChoice } from "./ASIEditHelpers";
-import { toCharacterPayload } from "./CreateCharacter/characterPayload";
+import { toBuildUpdatePayload, toCharacterPayload } from "./CreateCharacter/characterPayload";
 import { useCharacterDerivedValues } from "@/character/useCharacterDerivedValues";
 import { makeDefaultAbility } from "@/character/helpers/abilityHelpers";
 import { addItem, getFullInventory, setEquippedCount } from "@/character/helpers/equipmentHelpers";
 import { getStartingItems } from "@/character/helpers/startingEquipmentHelpers";
 import { clampNumber } from "@/lib/numberHelpers";
 import { getExpertiseOptions } from "@/character/helpers/expertiseHelpers";
+import type { CharacterFullData } from "@shared/character/fullDataTypes";
+import { toCharacterBuild, toLoadedCharacter, type LoadedCharacter } from "@/character/characterMapper";
 
 //#region ABILITIES
 
@@ -197,22 +199,13 @@ function clampEquippedCount(
 
 
 
-
 /**
- * Handles the assembly of the data for a new character across the NewCharacterPages. 
- * 
- * @returns an object containing the following:
- * - `name`: The name of the user's character. 
- * - `alignment`: The alignment of the character,
- * - `abilities`: The 6 ability scores of the character: str, dex, con, int, wis, & cha.
- * - `setName`: handler function to adjust the name. 
- * - `setAlignment`: handler function to adjust the alignment. 
- * - `setAbility`: handler function to adjust a ability's value. 
- * - `validateAbility`: handler function to validate the ability's value after the user exits the input field for the ability.
+ * Builds the empty character that creation starts from.
+ *
+ * @returns the default character data.
  */
-export function useNewCharacterDataState() {
-    // State Value for Character Creation 
-    const [newCharacterData, setNewCharacterData] = useState<CharacterData>({
+function makeEmptyCharacterData(): CharacterData {
+    return {
         name: "",
         alignment: "",
         identity: {
@@ -254,12 +247,47 @@ export function useNewCharacterDataState() {
             allies: "", 
             notes: "" 
         },
-    });
-    
+    }
+}
 
+
+
+/**
+ * Handles the assembly of the data for a new character across the NewCharacterPages. 
+ * 
+ * @returns an object containing the following:
+ * - `name`: The name of the user's character. 
+ * - `alignment`: The alignment of the character,
+ * - `abilities`: The 6 ability scores of the character: str, dex, con, int, wis, & cha.
+ * - `setName`: handler function to adjust the name. 
+ * - `setAlignment`: handler function to adjust the alignment. 
+ * - `setAbility`: handler function to adjust a ability's value. 
+ * - `validateAbility`: handler function to validate the ability's value after the user exits the input field for the ability.
+ */
+export function useNewCharacterDataState(editing: CharacterFullData | null = null) {
+
+    /** @returns the loaded build when editing, otherwise an empty character. */
+    function createInitialData(): CharacterData {
+        if (editing)
+            return toCharacterBuild(editing) 
+        
+        return makeEmptyCharacterData();
+    }
+
+    /** @returns the character as it was when editing started, for clamping, or null when creating. */
+    function createEditingCharacter(): LoadedCharacter | null {
+        if (editing) 
+            return toLoadedCharacter(editing) 
+            
+        return null;
+    }
+
+    const [newCharacterData, setNewCharacterData] = useState<CharacterData>(createInitialData);
+    const [editingCharacter] = useState(createEditingCharacter);    
+
+    
     /** Values from newCharacterData used for useMemos. */
     const { name, classes, race, background, startingPicks, classWealth } = newCharacterData;
-    
 
     /** Derived values from useCharacterDerivedValues. */
     const { 
@@ -304,11 +332,14 @@ export function useNewCharacterDataState() {
 
 
     function computeCharacterPayload() {
-        return toCharacterPayload(newCharacterData, maxHP)
+        if (editingCharacter)
+            return toBuildUpdatePayload(newCharacterData, maxHP, editingCharacter);
+        
+        return toCharacterPayload(newCharacterData, maxHP);
     }
     const characterPayload = useMemo(
         computeCharacterPayload,
-        [newCharacterData, maxHP]
+        [newCharacterData, maxHP, editingCharacter]
     );
 
 
@@ -934,6 +965,7 @@ export function useNewCharacterDataState() {
         checklist, 
         canCreateCharacter,
         characterPayload,
+        editingCharacter,
 
         setIdentityField,
 

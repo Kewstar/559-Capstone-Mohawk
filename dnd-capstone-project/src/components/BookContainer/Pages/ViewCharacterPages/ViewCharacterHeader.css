@@ -3,7 +3,7 @@
 
     :scope {
         /* Both two-page halves share this height, so the content below lines up across the spine. */
-        --header-half-height: 11rem;
+        --header-half-height: 11.6rem;
         /* Height of the AC / Init / Speed row. Every item in it sizes from this. */
         --stat-row-height: 3.75rem;
         --portrait-size: 4rem;
@@ -231,10 +231,13 @@
         text-overflow: ellipsis;
     }
 
-    /* The lock, top right, level with the name. */
+    /* The edit build button and the lock, top right, level with the name. */
     .HeaderActions {
         grid-area: actions;
         align-self: start;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
     }
 
 

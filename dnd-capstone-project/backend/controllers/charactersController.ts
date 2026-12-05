@@ -2,8 +2,8 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import { requireAuth } from '../middleware/requireAuth';
-import { deleteCharacter, getSingleCharacterData, getUserCharactersSummary, postNewCharacter, saveEquippedItems, saveHitDiceUsage, savePreparedSpell, saveSpellSlotUsage, updateCharacterPlayState } from '../models/charactersModel';
-import type { CharacterPayload } from "@shared/character/payloadTypes";
+import { deleteCharacter, getSingleCharacterData, getUserCharactersSummary, postNewCharacter, saveEquippedItems, saveHitDiceUsage, savePreparedSpell, saveSpellSlotUsage, updateCharacterBuild, updateCharacterPlayState } from '../models/charactersModel';
+import type { BuildUpdatePayload, CharacterPayload } from "@shared/character/payloadTypes";
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { validateCharacterPayload } from '../validators/characterPayloadValidator';
 import { validateBody } from '../middleware/validateBody';
@@ -14,6 +14,7 @@ import { requireCharacterOwner } from '../middleware/requireCharacterOwner';
 import { validateHitDiceUsage } from '../validators/hitDiceUsageValidator';
 import { validateEquipmentUpdate } from '../validators/equipmentUpdateValidator';
 import { validatePreparedSpell } from '../validators/preparedSpellValidator';
+import { validateBuildUpdate } from '../validators/buildUpdateValidator';
 
 const charactersController = Router();
 
@@ -249,6 +250,31 @@ async function savePreparedSpells(_req: Request, res: Response) {
     res.status(204).end();
 }
 
+
+
+
+/**
+ * Replaces the character's build and saves its clamped in-play values.
+ *
+ * @param _req unused; the id was checked by requireCharacterOwner and the body by validateBuildUpdate.
+ * @param res responds 200 with the character's id.
+ */
+async function saveCharacterBuild(_req: Request, res: Response) {
+    const supabase = res.locals.supabase as SupabaseClient;
+    const characterId = res.locals.characterId as number;
+    const payload = res.locals.payload as BuildUpdatePayload;
+
+    const { error } = await updateCharacterBuild(supabase, characterId, payload);
+
+    if (error) {
+        console.error("ERROR: Could not update build:", error);
+        res.status(500).json({ message: 'ERROR: Could Not Save Changes.' });
+        return;
+    }
+
+    res.status(200).json({ id: characterId });
+}
+
 //#endregion UPDATE
 
 
@@ -303,6 +329,7 @@ charactersController.put('/:id/spell-slots', requireCharacterOwner, validateBody
 charactersController.put('/:id/hit-dice', requireCharacterOwner, validateBody(validateHitDiceUsage), saveHitDice);
 charactersController.put('/:id/equipped-items', requireCharacterOwner, validateBody(validateEquipmentUpdate), saveEquipment);
 charactersController.put('/:id/prepared-spells', requireCharacterOwner, validateBody(validatePreparedSpell), savePreparedSpells);
+charactersController.put('/:id/build', requireCharacterOwner, validateBody(validateBuildUpdate), saveCharacterBuild);
 
 charactersController.delete('/:id', removeCharacter);
 

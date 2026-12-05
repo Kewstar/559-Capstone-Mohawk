@@ -34,6 +34,7 @@ export function getPagesAndTabsForMode(
 ) {
     switch (bookMode) {
         case "newCharacter":
+        case "editCharacter":
             return pagesAndTabsBuilder(NEW_CHARACTER_SECTIONS, singlePageFlag);
 
         case "loadCharacter":

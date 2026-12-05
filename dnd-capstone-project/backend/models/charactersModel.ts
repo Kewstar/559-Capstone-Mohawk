@@ -1,6 +1,6 @@
 // charactersModel.ts
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { CharacterPayload } from "@shared/character/payloadTypes";
+import type { BuildUpdatePayload, CharacterPayload } from "@shared/character/payloadTypes";
 import type { CharacterSummary } from "@shared/character/summaryTypes";
 import type { CharacterFullData } from "@shared/character/fullDataTypes";
 import type { EquipmentUpdatePayload, EquippedCountChange, HitDiceUsagePayload, PlayStatePatch, PreparedSpellPayload, SpellSlotUsagePayload } from "@shared/character/playStateTypes";
@@ -317,6 +317,20 @@ export async function savePreparedSpell(supabase: SupabaseClient, characterId: n
         .match(spellRow);
 
     return { error, notFound: false };
+}
+
+
+/**
+ * Replaces a character's build and saves its clamped in-play values, in one transaction.
+ *
+ * @param supabase The request's client.
+ * @param characterId The character (already checked to belong to the user).
+ * @param payload The new build and clamped in-play values.
+ *
+ * @returns Supabase's `{ data, error }`. `data` is the character id.
+ */
+export async function updateCharacterBuild(supabase: SupabaseClient, characterId: number, payload: BuildUpdatePayload) {
+    return supabase.rpc('update_character_build', { p_character_id: characterId, p_payload: payload });
 }
 
 //#endregion UPDATE 

@@ -11,8 +11,12 @@ import { ViewCharacterProvider } from './Pages/ViewCharacterPages/ViewCharacterC
 interface BookModeContextValue {
     bookMode: BookMode;
     setBookMode: Dispatch<SetStateAction<BookMode>>;
+    
     /** Stores a loaded character and switches the book to view mode in one step. */
     showCharacter: (character: CharacterFullData) => void;
+
+    /** Stores a loaded character and opens it in the creation book to edit its build. */
+    editCharacter: (character: CharacterFullData) => void;
 }
 
 
@@ -49,26 +53,44 @@ export function BookModeContextProvider({ bookMode, setBookMode, children }: Boo
         setViewedCharacter(characterFullData);
         setBookMode("viewCharacter");
     }
-
-
     const stableShowCharacter = useCallback(
         showCharacter,
         [setBookMode]
     );
 
 
-    function createValue(): BookModeContextValue {
-        return { bookMode, setBookMode, showCharacter: stableShowCharacter };
-    }
+    const [editedCharacter, setEditedCharacter] = useState<CharacterFullData | null>(null);
 
+    /**
+     * Stores a loaded character, then opens the creation book to edit it.
+     *
+     * @param characterFullData The character to edit.
+     */
+    function editCharacter(characterFullData: CharacterFullData) {
+        setEditedCharacter(characterFullData);
+        setBookMode("editCharacter");
+    }
+    const stableEditCharacter = useCallback(
+        editCharacter, 
+        [setBookMode]
+    );
+
+
+    function createValue(): BookModeContextValue {
+        return { 
+            bookMode, setBookMode, 
+            showCharacter: stableShowCharacter,
+            editCharacter: stableEditCharacter, 
+        };
+    }
     const value = useMemo(
         createValue, 
-        [bookMode, setBookMode, stableShowCharacter]
+        [bookMode, setBookMode, stableShowCharacter, stableEditCharacter]
     );
 
     return (
         <BookModeContext value={value}>
-            {renderModeProvider(bookMode, viewedCharacter, children)}
+            {renderModeProvider(bookMode, viewedCharacter, editedCharacter, children)}
         </BookModeContext>
     );
 }
@@ -86,6 +108,7 @@ export function BookModeContextProvider({ bookMode, setBookMode, children }: Boo
 function renderModeProvider(
     bookMode: BookMode, 
     viewedCharacter: CharacterFullData | null, 
+    editedCharacter: CharacterFullData | null, 
     children: ReactNode
 ) {
     switch (bookMode) {
@@ -94,6 +117,16 @@ function renderModeProvider(
 
         case "viewCharacter":
             return <ViewCharacterProvider character={viewedCharacter}>{children}</ViewCharacterProvider>;
+
+        case "editCharacter":
+            if (!editedCharacter)
+                return <NewCharacterProvider>{children}</NewCharacterProvider>;
+
+            return (
+                <NewCharacterProvider key={editedCharacter.id} editing={editedCharacter}>
+                    {children}
+                </NewCharacterProvider>
+            );
 
         default:
             return <>{children}</>;

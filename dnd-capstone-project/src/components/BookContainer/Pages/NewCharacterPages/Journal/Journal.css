@@ -33,26 +33,4 @@
         resize: vertical;
     }
 
-
-    /* —— Ruled Lines —— */
-    .RuledLines,
-    .PageInput.RuledLines {
-        --line-height: 1.75rem;
-        --line-color: rgba(42, 111, 174, 0.25);    /* faint blue, like notebook paper */
-
-        line-height: var(--line-height);
-        padding: 0 8px;
-        border: none;
-        border-radius: 0;
-        background-color: transparent;
-        background-image: repeating-linear-gradient(
-            to bottom,
-            transparent 0,
-            transparent calc(var(--line-height) - 1px),
-            var(--line-color) calc(var(--line-height) - 1px),
-            var(--line-color) var(--line-height)
-        );
-        background-attachment: local;
-    }
-
 }

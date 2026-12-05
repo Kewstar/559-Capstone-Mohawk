@@ -5,8 +5,10 @@ import type { CharacterBackground, CharacterClass, CharacterData, CharacterRace,
 import { getASICount } from "@/character/helpers/ASIHelpers";
 import type { AbilityScorePayload, ASIChoicePayload, BackgroundChoicePayload, CharacterRowPayload, ClassExpertisePayload, ClassPayload, ClassProficiencyPayload, ClassSpellPayload, EquippedItemPayload, InventoryPayload, RaceChoicePayload, StartingPickItemPayload, StartingPickPayload, StartingPickRows } from "../../../../../../shared/character/rowTypes";
 import { BACKGROUND_CHOICE_CATEGORIES, SPELL_LISTS } from "@/character/constants";
-import type { CharacterPayload } from "@shared/character/payloadTypes";
+import type { BuildUpdatePayload, CharacterPayload } from "@shared/character/payloadTypes";
 import { getAlwaysPreparedSpells } from "@/character/helpers/spellHelpers";
+import { getClampedPlayState } from "@/character/helpers/buildEditHelpers";
+import type { LoadedCharacter } from "@/character/characterMapper";
 
 
 //#region CHARACTER ROW
@@ -338,14 +340,35 @@ function toEquippedRows(data: CharacterData): EquippedItemPayload[] {
 //#endregion CHILD ROWS
 
 
+/**
+ * Turns an edited build into the payload for PUT /characters/:id/build: the same rows as creation,
+ * with the loaded in-play values clamped to fit.
+ *
+ * @param characterData The edited build.
+ * @param maxHP The edited build's max HP, before the player's bonus.
+ * @param loaded The character as it was when editing started.
+ *
+ * @returns The payload.
+ */
+export function toBuildUpdatePayload(characterData: CharacterData, maxHP: number, loaded: LoadedCharacter): BuildUpdatePayload {
+    const { playState, equippedRows } = getClampedPlayState(loaded, characterData, maxHP);
+
+    return {
+        ...toCharacterPayload(characterData, maxHP),
+        equipped_items: equippedRows,
+        play_state: playState,
+    };
+}
+
+
 
 /**
  * Turns the character being built into the payload for POST /characters.
  *
- * @param characterData the character being built (the hook's `newCharacterData` state).
- * @param maxHP the character's max HP, used as their starting current HP.
+ * @param characterData The character being built (the hook's `newCharacterData` state).
+ * @param maxHP The character's max HP, used as their starting current HP.
  *
- * @returns the payload: one object or list per database table.
+ * @returns The payload: one object or list per database table.
  */
 export function toCharacterPayload(characterData: CharacterData, maxHP: number): CharacterPayload {
     const startingPickRows = toStartingPickRows(characterData.startingPicks);

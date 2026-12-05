@@ -1,6 +1,7 @@
 // NewCharacterContext.tsx
 import { createContext, useContext, type ReactNode } from "react";
 import { useNewCharacterDataState } from "./useNewCharacterDataState";
+import type { CharacterFullData } from "@shared/character/fullDataTypes";
 
 
 /** Defines the rules for `NewCharacterContext`. */
@@ -11,6 +12,13 @@ type NewCharacterContextValue = ReturnType<typeof useNewCharacterDataState>;
 const NewCharacterContext = createContext<NewCharacterContextValue | null>(null);
 
 
+
+type NewCharacterProviderProps = {
+    children: ReactNode;
+    /** A loaded character to edit. Leave out to create a new one. */
+    editing?: CharacterFullData | null;
+};
+
 /**
  * Provides a single shared copy of the `newCharacterData` state to every `Page` in `NewCharacterPages`.  
  * @remarks Without a Context, each `Page` that calls `useNewCharacterData` would get different versions of the data. 
@@ -19,8 +27,9 @@ const NewCharacterContext = createContext<NewCharacterContextValue | null>(null)
  * 
  * @returns the children, wrapped in the ContextProvider
  */
-export function NewCharacterProvider({ children }: { children: ReactNode }) {
-    const value = useNewCharacterDataState();
+
+export function NewCharacterProvider({ children, editing = null }: NewCharacterProviderProps) {
+    const value = useNewCharacterDataState(editing);
 
     return (
         <NewCharacterContext value={value}>

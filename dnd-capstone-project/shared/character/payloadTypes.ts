@@ -10,6 +10,8 @@ import type {
     StartingPickItemPayload, 
     StartingPickPayload 
 } from "@shared/character/rowTypes";
+import type { ClassHitDiceUsage, SpellSlotUsagePayload } from "./playStateTypes";
+
 
 /** Everything sent to POST /characters: one object or list per table. character_id is added by the database. */
 export interface CharacterPayload {
@@ -22,4 +24,18 @@ export interface CharacterPayload {
     starting_pick_items: StartingPickItemPayload[];
     inventory: InventoryPayload[];
     equipped_items: EquippedItemPayload[];
+}
+
+
+/** In-play values, already clamped to the new build by the frontend, saved in the same transaction. */
+export interface BuildPlayState {
+    current_hp: number;
+    hit_dice: ClassHitDiceUsage[];
+    spell_slots: SpellSlotUsagePayload[];
+}
+
+
+/** Everything sent to PUT /characters/:id/build: the build, the same as creation, plus the clamped in-play values. */
+export interface BuildUpdatePayload extends CharacterPayload {
+    play_state: BuildPlayState;
 }

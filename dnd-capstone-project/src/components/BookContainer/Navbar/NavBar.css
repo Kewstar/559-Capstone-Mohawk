@@ -106,6 +106,17 @@
         scrollbar-width: none;            /* the wheel handler in NavBar.tsx scrolls them */
     }
 
+    .NavGroup > :first-child,
+    .NavBar.single > :first-child { 
+        margin-left: auto; 
+    }
+
+    .NavGroup > :last-child,
+    .NavBar.single > :last-child  { 
+        margin-right: auto; 
+    }
+
+
     .NavBar.below .NavGroup::-webkit-scrollbar,
     .NavBar.single.below::-webkit-scrollbar,
     .NavBar.above .NavGroup::-webkit-scrollbar,

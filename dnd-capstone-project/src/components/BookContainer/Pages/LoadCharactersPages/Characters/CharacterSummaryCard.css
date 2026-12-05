@@ -10,6 +10,7 @@
         gap: 14px;
         box-sizing: border-box;
         width: 100%;
+        position: relative;
     }
 
     .SummaryPortrait {
@@ -42,6 +43,7 @@
         font-size: 1.15rem;
         font-weight: 600;
         overflow-wrap: anywhere;
+        padding-right: 2rem;
     }
 
     .SummaryDetails {
@@ -70,49 +72,71 @@
 
     .SummaryActions {
         margin-top: 8px;
+        justify-content: flex-start;
+        gap: 10px;
     }
 
-    /* Looks like a link, but stays a real button for keyboards and screen readers. */
-    .SummaryAction {
-        padding: 2px 0;
-        border: none;
-        background: none;
-        color: var(--summary-blue);
-        font-weight: 700;
-        cursor: pointer;
+    /* View and Edit: small sticker buttons, a lighter shade of the card's own colour. */
+    .SummaryButton {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 3px 14px;
+        border-width: 3px;
+        font-size: 0.8rem;
+        background-color: color-mix(in srgb, var(--sticker-fill, var(--sticker-cream)) 45%, #FFFFFF);
     }
 
-    .SummaryAction:hover:not(:disabled),
-    .SummaryAction:focus-visible {
-        text-decoration: underline;
-    }
-
-    .SummaryDanger {
-        color: var(--summary-red);
-    }
-
-    
     /* Waiting on another card: dimmed, not clickable. */
-    .SummaryAction:disabled {
-        color: var(--summary-gray);
+    .SummaryButton:disabled {
         opacity: 0.6;
         cursor: not-allowed;
     }
 
-    /* This card is loading: stays blue and gently pulses, so it reads as "working", not "off". */
-    .SummaryAction[aria-busy="true"] {
-        color: var(--summary-blue);
+    /* This card is loading: gently pulses, so it reads as "working", not "off". */
+    .SummaryButton[aria-busy="true"] {
         opacity: 1;
         cursor: progress;
         animation: summary-loading-pulse 1s ease-in-out infinite alternate;
     }
 
+
+    /* Delete: a small round red sticker in the top right corner. */
+    .SummaryDelete {
+        position: absolute;
+        top: 0.45rem;
+        right: 0.45rem;
+        display: grid;
+        place-items: center;
+        box-sizing: border-box;
+        width: 2rem;
+        height: 2rem;
+        padding: 0;
+        color: var(--summary-red);
+        background-color: color-mix(in srgb, var(--summary-red) 14%, #FFFFFF);
+        border: 3px solid #FFFFFF;
+        border-radius: 50%;
+        box-shadow:
+            0 0 0 1px rgba(0, 0, 0, 0.08),
+            0 2px 5px rgba(60, 40, 10, 0.25);
+        cursor: pointer;
+        --sticker-tilt: -8deg;
+    }
+
+    .SummaryDelete:hover {
+        background-color: color-mix(in srgb, var(--summary-red) 24%, #FFFFFF);
+    }
+
+    .SummaryDelete:focus-visible {
+        outline: 3px solid var(--summary-red);
+        outline-offset: 2px;
+    }
+
     @media (prefers-reduced-motion: reduce) {
-        .SummaryAction[aria-busy="true"] {
+        .SummaryButton[aria-busy="true"] {
             animation: none;
         }
     }
-
 }
 
 @keyframes summary-loading-pulse {

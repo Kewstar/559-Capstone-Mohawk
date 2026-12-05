@@ -128,6 +128,7 @@ export function BiographyBlockRight() {
                 <EditableText
                     value={character.journal.appearance}
                     onSave={buildJournalSave(changeJournalText, "appearance")}
+                    className="RuledLines"
                     label="Appearance"
                     placeholder="What does your character look like?"
                     maxLength={4000}
@@ -139,6 +140,7 @@ export function BiographyBlockRight() {
                 <EditableText
                     value={character.journal.backstory}
                     onSave={buildJournalSave(changeJournalText, "backstory")}
+                    className="RuledLines"
                     label="Backstory"
                     placeholder="Where does your character come from?"
                     maxLength={4000}

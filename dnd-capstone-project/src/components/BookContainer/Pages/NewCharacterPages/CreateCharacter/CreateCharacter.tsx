@@ -7,6 +7,7 @@ import type { ChecklistItem } from "./createCharacterHelpers";
 import type { FormEvent } from "react";
 import { useSaveCharacter } from "./useSaveCharacter";
 import { useBookMode } from '@/components/BookContainer/BookModeContextProvider';
+import { useOpenCharacter } from '@/character/useOpenCharacter';
 
 
 /**
@@ -30,7 +31,7 @@ function renderChecklistItem(item: ChecklistItem) {
 export function CreateCharacterBlockLeft() {
     const { name, classes, race, background, totalLevel, attributes, checklist, canCreateCharacter } = useNewCharacterData();
     
-    return <div className="PageBlockRight">
+    return <div className='PageBlockRight'>
         <div className="DisplayBubble Stylized Sticker">
             <h1>{name.trim() !== "" ? name : "Nameless Hero"}</h1>
             <h2>{describeBuild({ classes, race, background })}</h2>
@@ -45,16 +46,18 @@ export function CreateCharacterBlockLeft() {
             <h3>{canCreateCharacter ? "Your character is ready" : "Still to do"}</h3>
             <ul className="BuildChecklist">{checklist.map(renderChecklistItem)}</ul>
         </div>
-    </div>;
+    </div>
 }
 
 
 export function CreateCharacterBlockRight() {
-    const { canCreateCharacter, characterPayload } = useNewCharacterData();
-    const { saveCharacter, isSaving, error, savedCharacterId } = useSaveCharacter();
-    const { setBookMode } = useBookMode()
+    const { canCreateCharacter, characterPayload, editingCharacter } = useNewCharacterData();
+    const { saveCharacter, isSaving, error, savedCharacterId } = useSaveCharacter(editingCharacter?.id ?? null);
+    const { openCharacter } = useOpenCharacter();
+    const { setBookMode } = useBookMode();
 
-    const isSaved: boolean = savedCharacterId !== null;
+    const isEditing = editingCharacter !== null;
+    const isSaved = savedCharacterId !== null;
 
     async function handleSubmitCharacter(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
@@ -64,27 +67,33 @@ export function CreateCharacterBlockRight() {
 
         const savedId = await saveCharacter(characterPayload);
 
-        if (savedId !== null)
+        if ( (savedId === null) || (savedId === undefined) )
+            return;
+
+        if (isEditing)
+            openCharacter(savedId);
+        else
             setBookMode("loadCharacter");
     }
 
-    return <NoFlip>
-        <h1 className="OutlineBlue Stylized">CREATE CHARACTER</h1>
-        <p className="UnderlineGray">When ready, submit your character...</p>
+    return <NoFlip className='PageBlockRight'>
+        <h1 className="OutlineBlue Stylized">{isEditing ? "SAVE CHANGES" : "CREATE CHARACTER"}</h1>
+        <p className="UnderlineGray">
+            {isEditing 
+                ? "When ready, rebuild your character...." 
+                : "When ready, submit your character..."
+            }
+        </p>
 
         <form className="PageForm" onSubmit={handleSubmitCharacter}>
-            {canCreateCharacter && 
-                <button 
-                    type="submit" 
-                    className='SubmitCharacterBtn StickerBtn Stylized'
-                    disabled={isSaving || isSaved}
-                >
-                    {isSaving ? "Saving..." : "Submit Your Character!"}
+            {canCreateCharacter &&
+                <button type="submit" className='SubmitCharacterBtn StickerBtn Stylized' disabled={isSaving || isSaved}>
+                    {isSaving ? "Saving..." : (isEditing ? "Save Changes" : "Submit Your Character!")}
                 </button>
             }
 
             {error && <p role="alert">{error}</p>}
-            {isSaved && <p role="status">Character Saved!</p>}
+            {isSaved && <p role="status">{isEditing ? "Changes Saved!" : "Character Saved!"}</p>}
         </form>
     </NoFlip>;
 }

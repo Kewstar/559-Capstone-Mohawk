@@ -6,7 +6,7 @@ import { CharacterSummaryCard } from "./CharacterSummaryCard";
 import { useBookMode } from "@/components/BookContainer/BookModeContextProvider";
 import { NAMELESS_CHARACTER } from '@/character/helpers/describeHelpers';
 import { useCharacterList } from './useCharacterList';
-import { useOpenCharacter } from './useOpenCharacter';
+import { useOpenCharacter } from '@/character/useOpenCharacter';
 
 
 
@@ -15,7 +15,7 @@ import { useOpenCharacter } from './useOpenCharacter';
  */
 export function CharacterBlockLeft() {
     const { characters, isLoading, error, reload, deleteCharacter } = useCharacterList();
-    const { openingCharacterId, openError, openCharacter } = useOpenCharacter();
+    const { openingCharacterId, openingMode, openError, openCharacter } = useOpenCharacter();
     const { setBookMode } = useBookMode();
  
 
@@ -25,17 +25,24 @@ export function CharacterBlockLeft() {
     
     /**
      * Opens a character's page.
-     *
      * @param characterId the character to open.
      */
     function handleView(characterId: number) {
         openCharacter(characterId);
     }
+
+
+    /**
+     * Opens a character in the creation book to edit its build.
+     * @param characterId the character to edit.
+     */
+    function handleEdit(characterId: number) {
+        openCharacter(characterId, "edit");
+    }
  
  
     /**
      * Asks the user to confirm, then deletes the character.
-     *
      * @param characterId the character to delete.
      */
     async function handleDelete(characterId: number) {
@@ -74,8 +81,9 @@ export function CharacterBlockLeft() {
                 <CharacterSummaryCard 
                     chSummary={characterSummary} 
                     onView={handleView} 
+                    onEdit={handleEdit}
                     onDelete={handleDelete} 
-                    isOpening={isOpeningAnyCharacter}
+                    openingMode={isOpeningThisCharacter ? openingMode : null}
                     isViewDisabled={isOpeningAnyCharacter && !isOpeningThisCharacter}
                 />
             </li>
