@@ -244,18 +244,62 @@ export function getSpellGroups(characterClass: CharacterClass, abilityMod: numbe
                         progression?.spellsKnown ?? 0, spellLevels, choices.known) );
     }
     else if (castingStyle === "prepared") {
-        groups.push( buildSpellGroup("prepared", "Prepared Spells", 
-                        getPreparedLimit(characterClass, abilityMod), spellLevels, choices.prepared) );
+        const prepared = withoutGrantedSpells(characterClass, spellLevels, choices.prepared);
+
+        groups.push( buildSpellGroup("prepared", "Prepared Spells",
+                        getPreparedLimit(characterClass, abilityMod), prepared.options, prepared.choices) );
     }
     else {
-        groups.push( buildSpellGroup("known", "Spellbook", 
+        const prepared = withoutGrantedSpells(characterClass, toSpells(choices.known), choices.prepared);
+
+        groups.push( buildSpellGroup("known", "Spellbook",
                         getSpellbookLimit(characterClass), spellLevels, choices.known) );
-        groups.push( buildSpellGroup("prepared", "Prepared Spells", 
-                        getPreparedLimit(characterClass, abilityMod), toSpells(choices.known), choices.prepared) );
+        groups.push( buildSpellGroup("prepared", "Prepared Spells",
+                        getPreparedLimit(characterClass, abilityMod), prepared.options, prepared.choices) );
     }
 
     return groups;
 }
+
+
+
+/**
+ * Removes a subclass's granted spells from a prepared group's options and choices,
+ * so they're never offered as picks and never count against the limit.
+ *
+ * @param characterClass The class.
+ * @param options The spells that could be prepared.
+ * @param choices The spells chosen.
+ *
+ * @returns the options and choices without granted spells.
+ */
+function withoutGrantedSpells(characterClass: CharacterClass, options: SpellDetails[], choices: string[]) {
+    const grantedIndexes = new Set<string>();
+
+    for (const spell of getAlwaysPreparedSpells(characterClass))
+        grantedIndexes.add(spell.index);
+
+    /**
+     * Checks whether a spell is the player's to choose.
+     * @param spell an option.
+     * @returns true when the subclass doesn't grant it.
+     */
+    function isChoosableSpell(spell: SpellDetails): boolean {
+        return !grantedIndexes.has(spell.index);
+    }
+
+    /**
+     * Checks whether a chosen spell is the player's own pick.
+     * @param spellIndex a chosen spell.
+     * @returns true when the subclass doesn't grant it.
+     */
+    function isPlayerPick(spellIndex: string): boolean {
+        return !grantedIndexes.has(spellIndex);
+    }
+
+    return { options: options.filter(isChoosableSpell), choices: choices.filter(isPlayerPick) };
+}
+
 
 
 /**

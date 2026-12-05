@@ -59,3 +59,11 @@ export interface EquippedCountChange {
 export interface EquipmentUpdatePayload {
     items: EquippedCountChange[];
 }
+
+
+/** Prepares or unprepares one spell for one of the character's classes. */
+export interface PreparedSpellPayload {
+    class_id: string;
+    spell_id: string;
+    prepared: boolean;
+}

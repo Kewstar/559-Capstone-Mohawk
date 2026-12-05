@@ -6,6 +6,7 @@ import { getASICount } from "@/character/helpers/ASIHelpers";
 import type { AbilityScorePayload, ASIChoicePayload, BackgroundChoicePayload, CharacterRowPayload, ClassPayload, ClassProficiencyPayload, ClassSpellPayload, EquippedItemPayload, InventoryPayload, RaceChoicePayload, StartingPickItemPayload, StartingPickPayload, StartingPickRows } from "../../../../../../shared/character/rowTypes";
 import { BACKGROUND_CHOICE_CATEGORIES, SPELL_LISTS } from "@/character/constants";
 import type { CharacterPayload } from "@shared/character/payloadTypes";
+import { getAlwaysPreparedSpells } from "@/character/helpers/spellHelpers";
 
 
 //#region CHARACTER ROW
@@ -147,16 +148,24 @@ function toASIRows(characterClass: CharacterClass): ASIChoicePayload[] {
 
 /**
  * Builds the spell rows of a class, across its cantrips, known (spellbook) and prepared lists.
+ * Leaves out prepared picks the subclass already grants, since those are always prepared anyway.
  *
  * @param characterClass the class.
  *
- * @returns the rows.
+ * @returns the class's `character_spells` rows.
  */
 function toSpellRows(characterClass: CharacterClass): ClassSpellPayload[] {
+    const grantedIndexes = new Set<string>();
     const rows: ClassSpellPayload[] = [];
+
+    for (const spell of getAlwaysPreparedSpells(characterClass))
+        grantedIndexes.add(spell.index);
 
     for (const list of SPELL_LISTS) {
         for (const spellId of characterClass.spellChoices[list]) {
+            if ( (list === "prepared") && (grantedIndexes.has(spellId)) )
+                continue;
+
             rows.push({ list, spell_id: spellId });
         }
     }

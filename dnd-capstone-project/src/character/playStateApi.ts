@@ -1,6 +1,6 @@
 // playStateApi.ts
 import { authFetch, readErrorMessage } from "@/lib/api";
-import type { EquipmentUpdatePayload, HitDiceUsagePayload, PlayStatePatch, SpellSlotUsagePayload } from "@shared/character/playStateTypes";
+import type { EquipmentUpdatePayload, HitDiceUsagePayload, PlayStatePatch, PreparedSpellPayload, SpellSlotUsagePayload } from "@shared/character/playStateTypes";
 
 
 /**
@@ -76,4 +76,17 @@ export function saveHitDiceUsage(characterId: number, usage: HitDiceUsagePayload
  */
 export function saveEquippedItems(characterId: number, update: EquipmentUpdatePayload): Promise<string | null> {
     return sendSave(`/characters/${characterId}/equipped-items`, "PUT", update);
+}
+
+
+/**
+ * Prepares or unprepares one spell for one of the character's classes.
+ *
+ * @param characterId Rhe character.
+ * @param update The class, the spell, and whether it's prepared.
+ *
+ * @returns null when saved, otherwise a message to show.
+ */
+export function savePreparedSpell(characterId: number, update: PreparedSpellPayload): Promise<string | null> {
+    return sendSave(`/characters/${characterId}/prepared-spells`, "PUT", update);
 }

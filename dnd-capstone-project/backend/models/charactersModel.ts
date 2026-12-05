@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { CharacterPayload } from "@shared/character/payloadTypes";
 import type { CharacterSummary } from "@shared/character/summaryTypes";
 import type { CharacterFullData } from "@shared/character/fullDataTypes";
-import type { EquipmentUpdatePayload, EquippedCountChange, HitDiceUsagePayload, PlayStatePatch, SpellSlotUsagePayload } from "@shared/character/playStateTypes";
+import type { EquipmentUpdatePayload, EquippedCountChange, HitDiceUsagePayload, PlayStatePatch, PreparedSpellPayload, SpellSlotUsagePayload } from "@shared/character/playStateTypes";
 
 
 //#region CREATE 
@@ -269,6 +269,51 @@ export async function saveEquippedItems(supabase: SupabaseClient, characterId: n
         .delete()
         .eq('character_id', characterId)
         .in('item_id', itemIdsToRemove);
+}
+
+
+
+
+/**
+ * Prepares or unprepares one spell for one of the character's classes.
+ * Looks up the class row first, since spells are stored under it.
+ *
+ * @param supabase The request's client.
+ * @param characterId The character (already checked to belong to the user).
+ * @param update The class, the spell, and whether it's prepared.
+ *
+ * @returns The first error, or notFound when the character doesn't have that class.
+ */
+export async function savePreparedSpell(supabase: SupabaseClient, characterId: number, update: PreparedSpellPayload) {
+    const { data: classRow, error: lookupError } = await supabase
+        .from('character_classes')
+        .select('id')
+        .eq('character_id', characterId)
+        .eq('class_id', update.class_id)
+        .maybeSingle();
+
+    if (lookupError)
+        return { error: lookupError, notFound: false };
+
+    if (!classRow)
+        return { error: null, notFound: true };
+
+    const spellRow = { character_class_id: classRow.id, list: 'prepared', spell_id: update.spell_id };
+
+    if (update.prepared) {
+        const { error } = await supabase
+            .from('character_spells')
+            .upsert(spellRow, { onConflict: 'character_class_id,list,spell_id', ignoreDuplicates: true });
+
+        return { error, notFound: false };
+    }
+
+    const { error } = await supabase
+        .from('character_spells')
+        .delete()
+        .match(spellRow);
+
+    return { error, notFound: false };
 }
 
 //#endregion UPDATE 

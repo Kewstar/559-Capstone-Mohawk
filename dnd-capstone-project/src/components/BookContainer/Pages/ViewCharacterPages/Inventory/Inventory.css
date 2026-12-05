@@ -176,6 +176,34 @@
         width: 2.4rem;
     }
 
+        /* Stacks: no fixed width, so "12 of 20" fits; the count is a bold number instead of a box. */
+    .EquipStackSticker {
+        min-width: 0;
+        gap: 0.25rem;
+    }
+
+    .EquipCount {
+        background: transparent;
+        min-width: 2.5ch;
+        font-family: "Signika Variable", "Signika", "Georgia", "Garamond";
+        font-weight: 700;
+        text-align: center;
+    }
+
+    /* The count while editing: looks like the read-only number, sized for two digits, highlighted on hover. */
+    .EquipCount.DeltaInput {
+        width: 2.5ch;
+        padding: 0;
+        background: transparent;
+        border: none;
+        border-radius: 4px;
+    }
+
+    .EquipCount.DeltaInput:hover,
+    .EquipCount.DeltaInput:focus {
+        background: rgba(255, 255, 255, 0.6);
+    }
+
 
     /* ---------- Item cards ---------- */
 
@@ -199,6 +227,7 @@
         display: flex;
         align-items: center;
         gap: 0.4rem;
+        padding-block: 0.2rem;
         cursor: pointer;
         list-style: none;
     }
@@ -249,16 +278,6 @@
     .EquipMarkOn {
         background: #2F7A4B;
         border-color: #2F7A4B;
-    }
-
-    .EquipCount {
-        min-width: 1.2rem;
-        padding: 0 0.25rem;
-        text-align: center;
-        font-family: "Signika Variable", "Signika", "Georgia", "Garamond";
-        background: #FFFFFF;
-        border: 1.5px solid var(--ink-soft);
-        border-radius: 4px;
     }
 
     /* ItemBody has no CSS of its own; these match the creation page. */

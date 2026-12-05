@@ -415,49 +415,107 @@ function CastingOverview() {
 
 //#region PREPARE POOLS
 
-/**
- * Renders one option. Read-only for now.
- *
- * @param option the spell and whether it's prepared.
- *
- * @returns the row.
- */
-function renderPrepareOption(option: PrepareOption) {
-    return (
-        <li key={option.spell.index} className="PoolOption">
-            <span
-                className={option.isPrepared ? "PoolMark PoolMarkOn" : "PoolMark"}
-                role="img"
-                aria-label={option.isPrepared ? "Prepared" : "Not prepared"}
-            />
-            <span>{option.spell.name}</span>
-            {option.isAlwaysPrepared && <span className="SpellTag">Always</span>}
-        </li>
-    );
+interface PreparePoolBubbleProps {
+    pool: PreparePool;
 }
 
 
 /**
- * Renders one spell level of a pool.
- *
- * @param level the level and its options.
- *
- * @returns the level's heading and list.
+ * One class's pool of spells to prepare. Starts collapsed, since a full class list is long.
+ * While editing, clicking a spell prepares or unprepares it. Going over the limit is allowed, with a warning.
  */
-function renderPoolLevel(level: PreparePool["levels"][number]) {
+function PreparePoolBubble({ pool }: PreparePoolBubbleProps) {
+    const { listControls, setSpellPrepared } = useViewCharacterData();
+    const { sort } = listControls.spellbook;
+    const overBy = pool.count - pool.limit;
+
+    /**
+     * Renders one spell: a toggle while editing, otherwise its mark. Always-prepared spells can't be changed.
+     *
+     * @param option the spell and whether it's prepared.
+     *
+     * @returns the row.
+     */
+    function renderOption(option: PrepareOption) {
+        const mark = <span className={option.isPrepared ? "PoolMark PoolMarkOn" : "PoolMark"} aria-hidden="true" />;
+        const tag = option.isAlwaysPrepared && <span className="SpellTag">Always</span>;
+
+        if ( (!setSpellPrepared) || (option.isAlwaysPrepared) ) {
+            return (
+                <li key={option.spell.index} className="PoolOption">
+                    <span role="img" aria-label={option.isPrepared ? "Prepared" : "Not prepared"}>{mark}</span>
+                    <span>{option.spell.name}</span>
+                    {tag}
+                </li>
+            );
+        }
+
+        const savePrepared = setSpellPrepared;
+
+        /** Prepares the spell if it isn't, or unprepares it if it is. */
+        function togglePrepared() {
+            savePrepared(pool.className, option.spell.index, !option.isPrepared);
+        }
+
+        return (
+            <li key={option.spell.index} className="PoolOption">
+                <button
+                    type="button"
+                    className="PoolToggle"
+                    aria-pressed={option.isPrepared}
+                    onClick={togglePrepared}
+                >
+                    {mark}
+                    <span>{option.spell.name}</span>
+                </button>
+            </li>
+        );
+    }
+
+    /**
+     * Renders one spell level: its heading, then its spells.
+     *
+     * @param level The level and its options.
+     *
+     * @returns The level's heading and list.
+     */
+    function renderLevel(level: PreparePool["levels"][number]) {
+        return (
+            <div key={level.level} className="PoolLevel">
+                <p className="PoolLevelTitle">{formatOrdinal(level.level)} level</p>
+                <ul className="PoolList">{level.options.map(renderOption)}</ul>
+            </div>
+        );
+    }
+
+    const body = (sort.mode === "name")
+        ? <ul className="PoolList">{flattenPreparePool(pool, sort.direction).map(renderOption)}</ul>
+        : orderByDirection(pool.levels, sort.direction).map(renderLevel);
+
+    const countClass = (overBy > 0) ? "PoolCount IsOverLimit" : "PoolCount";
+    const countTitle = (overBy > 0) ? `${overBy} over the prepare limit` : undefined;
+
     return (
-        <div key={level.level} className="PoolLevel">
-            <p className="PoolLevelTitle">{formatOrdinal(level.level)} level</p>
-            <ul className="PoolList">{level.options.map(renderPrepareOption)}</ul>
-        </div>
+        <ListBubble
+            title={`Prepare ${pool.label} Spells`}
+            className="PoolBubble"
+            startOpen={false}
+            summaryEnd={<span className={countClass} title={countTitle}>{pool.count} / {pool.limit}</span>}
+        >
+            {(overBy > 0) && (
+                <p className="PoolWarning" role="status">
+                    {overBy} more prepared than your limit of {pool.limit}.
+                </p>
+            )}
+            {body}
+        </ListBubble>
     );
 }
-
 
 /** A pool for each class that prepares spells, sorted like the left page. Known casters have none. */
 function PreparePools() {
     const { character, derived, listControls } = useViewCharacterData();
-    const { query, sort, filters } = listControls.spellbook;
+    const { query, filters } = listControls.spellbook;
     const pools: PreparePool[] = [];
 
     for (const characterClass of character.classes) {
@@ -469,41 +527,15 @@ function PreparePools() {
     }
 
     /**
-     * Renders a pool's contents: level headings in order or reversed, or one list by name.
-     *
-     * @param pool the class's pool.
-     *
-     * @returns the pool's body.
+     * Renders one class's pool.
+     * @param pool The pool.
+     * @returns The bubble.
      */
-    function renderPoolBody(pool: PreparePool) {
-        if (sort.mode === "name")
-            return <ul className="PoolList">{flattenPreparePool(pool, sort.direction).map(renderPrepareOption)}</ul>;
-
-        return orderByDirection(pool.levels, sort.direction).map(renderPoolLevel);
+    function renderPool(pool: PreparePool) {
+        return <PreparePoolBubble key={pool.className} pool={pool} />;
     }
 
-    /**
-     * Renders a prepared caster's pool. Starts collapsed, since a full class list is long.
-     *
-     * @param pool the class's pool.
-     *
-     * @returns the bubble.
-     */
-    function renderPreparePool(pool: PreparePool) {
-        return (
-            <ListBubble
-                key={pool.className}
-                title={`Prepare ${pool.label} Spells`}
-                className="PoolBubble"
-                startOpen={false}
-                summaryEnd={<span>{pool.count} / {pool.limit}</span>}
-            >
-                {renderPoolBody(pool)}
-            </ListBubble>
-        );
-    }
-
-    return <>{pools.map(renderPreparePool)}</>;
+    return <>{pools.map(renderPool)}</>;
 }
 
 //#endregion PREPARE POOLS

@@ -2,17 +2,18 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import { requireAuth } from '../middleware/requireAuth';
-import { deleteCharacter, getSingleCharacterData, getUserCharactersSummary, postNewCharacter, saveEquippedItems, saveHitDiceUsage, saveSpellSlotUsage, updateCharacterPlayState } from '../models/charactersModel';
+import { deleteCharacter, getSingleCharacterData, getUserCharactersSummary, postNewCharacter, saveEquippedItems, saveHitDiceUsage, savePreparedSpell, saveSpellSlotUsage, updateCharacterPlayState } from '../models/charactersModel';
 import type { CharacterPayload } from "@shared/character/payloadTypes";
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { validateCharacterPayload } from '../validators/characterPayloadValidator';
 import { validateBody } from '../middleware/validateBody';
-import type { EquipmentUpdatePayload, HitDiceUsagePayload, PlayStatePatch, SpellSlotUsagePayload } from '@shared/character/playStateTypes';
+import type { EquipmentUpdatePayload, HitDiceUsagePayload, PlayStatePatch, PreparedSpellPayload, SpellSlotUsagePayload } from '@shared/character/playStateTypes';
 import { validatePlayStatePatch } from '../validators/playStatePatchValidator';
 import { validateSpellSlotUsage } from '../validators/spellSlotUsageValidator';
 import { requireCharacterOwner } from '../middleware/requireCharacterOwner';
 import { validateHitDiceUsage } from '../validators/hitDiceUsageValidator';
 import { validateEquipmentUpdate } from '../validators/equipmentUpdateValidator';
+import { validatePreparedSpell } from '../validators/preparedSpellValidator';
 
 const charactersController = Router();
 
@@ -219,6 +220,35 @@ async function saveEquipment(_req: Request, res: Response) {
     res.status(204).end();
 }
 
+
+
+
+/**
+ * Prepares or unprepares one spell.
+ *
+ * @param _req unused; the id was checked by requireCharacterOwner and the body by validatePreparedSpell.
+ * @param res responds 204 when saved, 404 when the character doesn't have that class.
+ */
+async function savePreparedSpells(_req: Request, res: Response) {
+    const supabase = res.locals.supabase as SupabaseClient;
+    const characterId = res.locals.characterId as number;
+    const update = res.locals.payload as PreparedSpellPayload;
+
+    const { error, notFound } = await savePreparedSpell(supabase, characterId, update);
+
+    if (notFound) {
+        res.status(404).json({ message: 'ERROR: The character doesn\'t have that class.' });
+        return;
+    }
+
+    if (error) {
+        res.status(500).json({ message: 'ERROR: Could Not Save Prepared Spell.', error: error.message });
+        return;
+    }
+
+    res.status(204).end();
+}
+
 //#endregion UPDATE
 
 
@@ -272,6 +302,7 @@ charactersController.patch('/:id', validateBody(validatePlayStatePatch), savePla
 charactersController.put('/:id/spell-slots', requireCharacterOwner, validateBody(validateSpellSlotUsage), saveSpellSlots);
 charactersController.put('/:id/hit-dice', requireCharacterOwner, validateBody(validateHitDiceUsage), saveHitDice);
 charactersController.put('/:id/equipped-items', requireCharacterOwner, validateBody(validateEquipmentUpdate), saveEquipment);
+charactersController.put('/:id/prepared-spells', requireCharacterOwner, validateBody(validatePreparedSpell), savePreparedSpells);
 
 charactersController.delete('/:id', removeCharacter);
 

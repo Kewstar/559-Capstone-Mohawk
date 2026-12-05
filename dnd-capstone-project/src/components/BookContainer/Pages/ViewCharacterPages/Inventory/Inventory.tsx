@@ -96,10 +96,11 @@ function EquipStatus({ stack, itemDetails, onSetEquipped }: EquipStatusProps) {
 
     if (isSingleEquip(stack, itemDetails)) {
         const stickerClass = isEquipped ? "EquipSticker IsEquipped" : "EquipSticker";
+        const unequippedText = onSetEquipped ? "Equip" : "Not equipped";
         const contents = (
             <>
-                <span className={isEquipped ? "EquipMark EquipMarkOn" : "EquipMark"} aria-hidden="true" />
-                <span aria-hidden="true">{isEquipped ? "Equipped" : "Equip"}</span>
+                {onSetEquipped && <span className={isEquipped ? "EquipMark EquipMarkOn" : "EquipMark"} aria-hidden="true" />}
+                <span aria-hidden="true">{isEquipped ? "Equipped" : unequippedText}</span>
             </>
         );
 
@@ -125,7 +126,10 @@ function EquipStatus({ stack, itemDetails, onSetEquipped }: EquipStatusProps) {
     }
 
     return (
-        <span className="EquipStatus" onClick={onSetEquipped ? keepCardState : undefined}>
+        <span
+            className={isEquipped ? "EquipSticker EquipStackSticker IsEquipped" : "EquipSticker EquipStackSticker"}
+            onClick={onSetEquipped ? keepCardState : undefined}
+        >
             <EditableNumber
                 value={stack.equipped}
                 onCommitChange={onSetEquipped ? commitCount : undefined}
