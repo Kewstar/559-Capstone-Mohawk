@@ -1,11 +1,19 @@
 // ManageParties.tsx
+import { useDMTools } from "../DMToolsContext";
+
+
 export function ManagePartiesBlock1() {
-    return <>
-        <h1>DM TOOLS #1</h1>
-        <h1>MANAGE PARTIES</h1>
-        <p>LEFT SIDE MANAGE PARTIES</p>
-    </>
+    const { parties, isLoading, loadError } = useDMTools();
+
+    if (isLoading)
+        return <p>Loading…</p>;
+
+    if (loadError)
+        return <p>{loadError}</p>;
+
+    return <pre>{JSON.stringify(parties, null, 2)}</pre>;
 }
+
 
 export function ManagePartiesBlock2() {
     return <>

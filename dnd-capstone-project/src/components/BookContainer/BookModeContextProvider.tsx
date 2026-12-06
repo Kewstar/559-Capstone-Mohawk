@@ -5,6 +5,7 @@ import type { BookMode } from "./types";
 import type { CharacterFullData } from '@shared/character/fullDataTypes';
 import { NewCharacterProvider } from "./Pages/NewCharacterPages/NewCharacterContext";
 import { ViewCharacterProvider } from './Pages/ViewCharacterPages/ViewCharacterContext';
+import { DMToolsProvider } from './Pages/DMToolsPages/DMToolsContext';
 
 
 /** The current BookMode. Provides a way for any page to change it. */
@@ -26,8 +27,10 @@ const BookModeContext = createContext<BookModeContextValue | null>(null);
 type BookModeContextProviderProps = {
     /** String that serves as a unique key which determines the pages and tabs to render */
     bookMode: BookMode;
+    
     /** Changes the book mode. */
     setBookMode: Dispatch<SetStateAction<BookMode>>;
+    
     /** The `HTMLFlipBook` and the Pages rendered inside it, that require the context for the current `bookMode`.  */
     children: ReactNode;
 };
@@ -127,6 +130,9 @@ function renderModeProvider(
                     {children}
                 </NewCharacterProvider>
             );
+
+            case "dmTools":
+                return <DMToolsProvider>{children}</DMToolsProvider>;
 
         default:
             return <>{children}</>;

@@ -19,7 +19,7 @@ partiesController.use(requireAuth);
 
 /** What to send for each error the `join_party` RPC raises: a status, and a message for the player. */
 const JOIN_ERRORS: Record<string, { status: number; message: string }> = {
-    'P0002': { status: 404, message: "That invite code doesn\'t match a party." },
+    'P0002': { status: 404, message: "That invite code doesn't match a party." },
     '42501': { status: 403, message: "You can only bring your own characters." },
     '23505': { status: 409, message: "That character is already in a party, or you already have a character in this one." },
 };
@@ -42,44 +42,12 @@ async function createParty(_req: Request, res: Response) {
     const { data, error } = await insertParty(supabase, name);
 
     if (error) {
-        res.status(500).json({ message: 'ERROR: Could Not Create Party.', error: error.message });
+        console.error("ERROR: Could Not Create Party:", error);
+        res.status(500).json({ message: 'ERROR: Could Not Create Party.' });
         return;
     }
 
     res.status(201).json({ id: data.id });
-}
-
-
-
-/**
- * Gives one of the DM's parties a new invite code. The old one stops working.
- *
- * @param req Params contain the party's `id`.
- * @param res Responds with the new `invite_token`.
- */
-async function regenerateInviteCode(req: Request, res: Response) {
-    const supabase = res.locals.supabase as SupabaseClient;
-    const user = res.locals.user as User;
-    const partyId = parseRouteId(req.params.id);
-
-    if (partyId === null) {
-        res.status(400).json({ message: 'ERROR: Invalid Party Id.' });
-        return;
-    }
-
-    const { data, error } = await replaceInviteCode(supabase, partyId, user.id);
-
-    if (error) {
-        res.status(500).json({ message: 'ERROR: Could Not Change Invite Code.', error: error.message });
-        return;
-    }
-
-    if (data.length === 0) {
-        res.status(404).json({ message: 'ERROR: Party Not Found.' });
-        return;
-    }
-
-    res.json({ invite_token: data[0].invite_token });
 }
 
 //#endregion dm
@@ -139,7 +107,8 @@ async function listDMParties(_req: Request, res: Response) {
     const { data, error } = await getDMParties(supabase, user.id);
 
     if (error) {
-        res.status(500).json({ message: 'ERROR: Could Not Load Parties.', error: error.message });
+        console.error("ERROR: Could Not Load Parties:", error);
+        res.status(500).json({ message: 'ERROR: Could Not Load Parties.' });
         return;
     }
 
@@ -155,6 +124,8 @@ async function listDMParties(_req: Request, res: Response) {
 
 
 //#region UPDATE 
+
+//#region dm
 
 /**
  * Renames one of the DM's parties.
@@ -176,7 +147,8 @@ async function updatePartyName(req: Request, res: Response) {
     const { data, error } = await renameParty(supabase, partyId, user.id, name);
 
     if (error) {
-        res.status(500).json({ message: 'ERROR: Could Not Rename Party.', error: error.message });
+        console.error("ERROR: Could Not Rename Party:", error);
+        res.status(500).json({ message: 'ERROR: Could Not Rename Party.' });
         return;
     }
 
@@ -187,6 +159,41 @@ async function updatePartyName(req: Request, res: Response) {
 
     res.status(204).end();
 }
+
+
+/**
+ * Gives one of the DM's parties a new invite code. The old one stops working.
+ *
+ * @param req Params contain the party's `id`.
+ * @param res Responds with the new `invite_token`.
+ */
+async function regenerateInviteCode(req: Request, res: Response) {
+    const supabase = res.locals.supabase as SupabaseClient;
+    const user = res.locals.user as User;
+    const partyId = parseRouteId(req.params.id);
+
+    if (partyId === null) {
+        res.status(400).json({ message: 'ERROR: Invalid Party Id.' });
+        return;
+    }
+
+    const { data, error } = await replaceInviteCode(supabase, partyId, user.id);
+
+    if (error) {
+        console.error("ERROR: Could Not Change Invite Code:", error);
+        res.status(500).json({ message: 'ERROR: Could Not Change Invite Code.' });
+        return;
+    }
+
+    if (data.length === 0) {
+        res.status(404).json({ message: 'ERROR: Party Not Found.' });
+        return;
+    }
+
+    res.json({ invite_token: data[0].invite_token });
+}
+
+//#endregion dm
 
 //#endregion UPDATE
 
@@ -217,7 +224,8 @@ async function removeMember(req: Request, res: Response) {
     const { data, error } = await removePartyMember(supabase, partyId, memberId);
 
     if (error) {
-        res.status(500).json({ message: 'ERROR: Could Not Remove Member.', error: error.message });
+        console.error("ERROR: Could Not Remove Member:", error);
+        res.status(500).json({ message: 'ERROR: Could Not Remove Member:' });
         return;
     }
 
@@ -231,10 +239,10 @@ async function removeMember(req: Request, res: Response) {
 
 
 /**
- * Removes a member from one of the DM's parties.
+ * Deletes one of the DM's parties. Its members leave it automatically.
  *
- * @param req Params contain the party's `id` and the membership's `memberId`.
- * @param res Responds 204 when removed.
+ * @param req Params contain the party's `id`.
+ * @param res Responds 204 when deleted, 404 when there's no such party of theirs.
  */
 async function removeParty(req: Request, res: Response) {
     const supabase = res.locals.supabase as SupabaseClient;
@@ -249,7 +257,8 @@ async function removeParty(req: Request, res: Response) {
     const { data, error } = await deleteParty(supabase, partyId, user.id);
 
     if (error) {
-        res.status(500).json({ message: 'ERROR: Could Not Delete Party.', error: error.message });
+        console.error("ERROR: Could Not Delete Party:", error);
+        res.status(500).json({ message: 'ERROR: Could Not Delete Party.' });
         return;
     }
 
@@ -285,7 +294,8 @@ async function leave(req: Request, res: Response) {
     const { data, error } = await leaveParty(supabase, memberId, user.id);
 
     if (error) {
-        res.status(500).json({ message: 'ERROR: Could Not Leave Party.', error: error.message });
+        console.error("ERROR: Could Not Leave Party:", error);
+        res.status(500).json({ message: 'ERROR: Could Not Leave Party.' });
         return;
     }
 

@@ -40,9 +40,11 @@ export function NewCharacterProvider({ children, editing = null }: NewCharacterP
 
 
 /**
- * Accesses the shared `newCharacterData` state from `NewCharacterProvider`. 
- * 
- * @returns The context object for {@link useNewCharacterDataState}.
+ * Accesses the character being built from `NewCharacterProvider`: 
+ *  - A completely new character built from the start.
+ *  - A loaded one whose build is being edited.
+ *
+ * @returns The context object for {@link useNewCharacterDataState}. `editingCharacter` is set when editing.
  */
 export function useNewCharacterData() {
     const ctx = useContext(NewCharacterContext);

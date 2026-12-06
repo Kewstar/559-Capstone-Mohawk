@@ -7,10 +7,10 @@ import { randomUUID } from 'node:crypto';
 
 /** A party's members, each with their player's name and their character's summary. */
 const MEMBER_COLUMNS = `
-    member_id:id,
+    member_id: id,
     user_id,
-    user:users!party_members_user_id_fkey ( username ),
-    character:characters!party_members_character_id_user_id_fkey ( ${CHARACTER_SUMMARY_COLUMNS} )
+    user: users!party_members_user_id_fkey ( username ),
+    character: characters!party_members_character_id_user_id_fkey ( ${CHARACTER_SUMMARY_COLUMNS} )
 `;
 
 
@@ -97,6 +97,9 @@ export async function getDMParties(supabase: SupabaseClient, userId: string) {
         .overrideTypes<DMParty[], { merge: false }>();
 }
 
+//#endregion dm 
+
+//#region player
 
 /**
  * Finds the party a character is in, with its DM's name and its members. No invite code.
@@ -110,11 +113,11 @@ export async function getCharacterParty(supabase: SupabaseClient, characterId: n
     return supabase
         .from('party_members')
         .select(`
-            member_id:id,
-            party:parties (
+            member_id: id,
+            party: parties (
                 id, name,
-                dm:users!parties_dm_user_id_fkey ( username ),
-                members:party_members ( ${MEMBER_COLUMNS} )
+                dm: users!parties_dm_user_id_fkey ( username ),
+                members: party_members ( ${MEMBER_COLUMNS} )
             )
         `)
         .eq('character_id', characterId)
@@ -122,7 +125,7 @@ export async function getCharacterParty(supabase: SupabaseClient, characterId: n
         .overrideTypes<CharacterParty | null, { merge: false }>();
 }
 
-//#endregion dm 
+//#endregion player
 
 //#endregion READ 
 
