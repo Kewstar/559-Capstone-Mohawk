@@ -1,6 +1,7 @@
 // requireCharacterOwner.ts
 import type { NextFunction, Request, Response } from 'express';
 import type { SupabaseClient, User } from '@supabase/supabase-js';
+import { parseRouteId } from '../lib/routeHelpers';
 
 
 /**
@@ -14,9 +15,9 @@ import type { SupabaseClient, User } from '@supabase/supabase-js';
  * @param next Calls the route's next handler once ownership is confirmed.
  */
 export async function requireCharacterOwner(req: Request, res: Response, next: NextFunction) {
-    const characterId = Number(req.params.id);
+    const characterId = parseRouteId(req.params.id);
 
-    if ( (!Number.isInteger(characterId)) || (characterId <= 0) ) {
+    if (characterId !== null) {
         res.status(400).json({ message: 'ERROR: Invalid Character Id.' });
         return;
     }

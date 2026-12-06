@@ -1,10 +1,19 @@
 // partiesModel.ts
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { DMParty } from '@shared/party/partyTypes';
+import { CHARACTER_SUMMARY_COLUMNS } from './charactersModel';
 
 
+/** A party's members, each with their player's name and their character's summary. */
+const MEMBER_COLUMNS = `
+    member_id:id,
+    user_id,
+    user:users!party_members_user_id_fkey ( username ),
+    character:characters!party_members_character_id_user_id_fkey ( ${CHARACTER_SUMMARY_COLUMNS} )
+`;
 
 
-//#region POST (DM)
+//#region CREATE (DM)
 
 /**
  * Creates a party run by the signed-in user. The database fills in the DM and the invite code.
@@ -22,4 +31,33 @@ export async function insertParty(supabase: SupabaseClient, name: string) {
         .single();
 }
 
-//#region POST (DM)
+//#region CREATE (DM)
+
+
+
+
+
+//#region READ (DM)
+
+/**
+ * Lists the parties a DM runs, newest first, each with its members.
+ *
+ * @param supabase the client acting as the signed-in user.
+ * @param userId the DM's id.
+ *
+ * @returns Supabase's `{ data, error }`.
+ */
+export async function getDMParties(supabase: SupabaseClient, userId: string) {
+    return supabase
+        .from('parties')
+        .select(`
+            id, name, invite_token, created_at, 
+            members: party_members ( 
+                ${MEMBER_COLUMNS} 
+            )`)
+        .eq('dm_user_id', userId)
+        .order('created_at', { ascending: false })
+        .overrideTypes<DMParty[], { merge: false }>();
+}
+
+//#endregion READ (DM)

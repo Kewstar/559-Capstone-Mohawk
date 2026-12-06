@@ -103,6 +103,116 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "List Parties (DM)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"DM can list their parties\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Each party has its details and members\", function () {\r",
+                  "    const parties = pm.response.json();\r",
+                  "\r",
+                  "    pm.expect(parties).to.be.an(\"array\").that.is.not.empty;\r",
+                  "    pm.expect(parties[0]).to.include.keys(\"id\", \"name\", \"invite_token\", \"created_at\", \"members\");\r",
+                  "    pm.expect(parties[0].members).to.be.an(\"array\");\r",
+                  "    pm.expect(parties[0].invite_token).to.match(/^[0-9a-f]{32}$/i);\r",
+                  "});\r",
+                  "\r",
+                  "// Keeps the newest party's id and invite code, for the join request in step 3.\r",
+                  "const newestParty = pm.response.json()[0];\r",
+                  "\r",
+                  "if (newestParty) {\r",
+                  "    pm.environment.set(\"partyId\", newestParty.id);\r",
+                  "    pm.environment.set(\"inviteCode\", newestParty.invite_token);\r",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{dmToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/parties",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parties"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Parties (Player)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Player cannot list DM parties\", function () {\r",
+                  "    pm.response.to.have.status(403);\r",
+                  "    pm.expect(pm.response.json().message).to.include(\"Only DMs\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{playerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/parties",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parties"
+              ]
+            }
+          },
+          "response": []
         }
       ]
     },

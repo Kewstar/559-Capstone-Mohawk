@@ -29,6 +29,19 @@ export async function postNewCharacter(supabase: SupabaseClient, payload: Charac
 
 //#region READ 
 
+
+/** The columns of a character summary, shared by the character list and party member lists. */
+export const CHARACTER_SUMMARY_COLUMNS = `
+    id, name, status,
+    race_id, subrace_id,
+    background_id,
+    profile_picture_url, updated_at,
+    character_classes (
+        position, class_id, subclass_id, level
+    )
+`;
+
+
 /**
  * Retrieves a summary of each of the user's characters, for the character list.
  *
@@ -42,17 +55,9 @@ export async function postNewCharacter(supabase: SupabaseClient, payload: Charac
  *          each with its classes in order.
  */
 export async function getUserCharactersSummary(supabase: SupabaseClient, userId: string) {
-    return supabase 
+    return supabase
         .from('characters')
-        .select(`
-            id, name, status, 
-            race_id, subrace_id, 
-            background_id,
-            profile_picture_url, updated_at, 
-            character_classes (
-                position, class_id, subclass_id, level 
-            ) 
-        `)
+        .select(CHARACTER_SUMMARY_COLUMNS)
         .eq('user_id', userId)
         .order('updated_at', { ascending: false })
         .order('position', { referencedTable: 'character_classes' })

@@ -1,9 +1,9 @@
 // partiesController.ts
 import { Router } from "express";
 import type { Request, Response } from 'express';
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { SupabaseClient, User } from "@supabase/supabase-js";
 import type { PartyNamePayload } from "@shared/party/partyTypes";
-import { insertParty } from "../models/partiesModel";
+import { getDMParties, insertParty } from "../models/partiesModel";
 import { requireAuth } from "../middleware/requireAuth";
 import { requireRole } from "../middleware/requireRole";
 import { validateBody } from "../middleware/validateBody";
@@ -42,8 +42,35 @@ async function createParty(_req: Request, res: Response) {
 
 
 
+//#region READ (DM)
 
+/**
+ * Lists the signed-in DM's parties, with their members.
+ *
+ * @param _req unused.
+ * @param res responds with an array of DMParty.
+ */
+async function listDMParties(_req: Request, res: Response) {
+    const supabase = res.locals.supabase as SupabaseClient;
+    const user = res.locals.user as User;
+
+    const { data, error } = await getDMParties(supabase, user.id);
+
+    if (error) {
+        res.status(500).json({ message: 'ERROR: Could Not Load Parties.', error: error.message });
+        return;
+    }
+
+    res.json(data);
+}
+
+//#endregion READ (DM)
+
+
+
+// DM Routes  
 partiesController.post('/', requireRole('dm'), validateBody(validatePartyName), createParty);
 
+partiesController.get('/', requireRole('dm'), listDMParties);
 
 export default partiesController;
