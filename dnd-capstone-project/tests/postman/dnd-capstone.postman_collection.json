@@ -268,6 +268,68 @@
           "response": []
         },
         {
+          "name": "List Parties After Join (DM)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"The joined character shows in the party\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "\r",
+                  "    const party = pm.response.json().find(function isTestParty(candidate) {\r",
+                  "        return candidate.id === Number(pm.environment.get(\"partyId\"));\r",
+                  "    });\r",
+                  "\r",
+                  "    const characterIds = party.members.map(function getCharacterId(member) {\r",
+                  "        return member.character.id;\r",
+                  "    });\r",
+                  "\r",
+                  "    pm.expect(characterIds).to.include(Number(pm.environment.get(\"playerCharacterId\")));\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"The member has their player's name and character summary\", function () {\r",
+                  "    const party = pm.response.json().find(function isTestParty(candidate) {\r",
+                  "        return candidate.id === Number(pm.environment.get(\"partyId\"));\r",
+                  "    });\r",
+                  "\r",
+                  "    const member = party.members[0];\r",
+                  "\r",
+                  "    pm.expect(member.user).to.have.property(\"username\");\r",
+                  "    pm.expect(member.character).to.include.keys(\"id\", \"name\", \"character_classes\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{dmToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/parties",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parties"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "Join Party Again (Player)",
           "event": [
             {
@@ -496,6 +558,367 @@
               "path": [
                 "parties",
                 "join"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Regenerate Invite Code (DM)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"DM gets a new invite code\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "    pm.expect(pm.response.json().invite_token).to.match(/^[0-9a-f]{32}$/i);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"The new code is different from the old one\", function () {\r",
+                  "    pm.expect(pm.response.json().invite_token).to.not.eql(pm.environment.get(\"inviteCode\"));\r",
+                  "});\r",
+                  "\r",
+                  "// Keeps the old code to prove it stops working, then saves the new one.\r",
+                  "pm.environment.set(\"oldInviteCode\", pm.environment.get(\"inviteCode\"));\r",
+                  "pm.environment.set(\"inviteCode\", pm.response.json().invite_token);"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/parties/{{partyId}}/invite-code",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parties",
+                "{{partyId}}",
+                "invite-code"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Join With Old Code (Player)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"The old invite code stops working\", function () {\r",
+                  "    pm.response.to.have.status(404);\r",
+                  "    pm.expect(pm.response.json().message).to.include(\"doesn't match a party\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{playerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \r\n    \"code\": \"{{oldInviteCode}}\", \r\n    \"character_id\": {{playerCharacterId}} \r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/parties/join",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parties",
+                "join"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Regenerate Invite Code (Player)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Players can't regenerate invite codes\", function () {\r",
+                  "    pm.response.to.have.status(403);\r",
+                  "    pm.expect(pm.response.json().message).to.include(\"Only DMs\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{playerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/parties/{{partyId}}/invite-code",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parties",
+                "{{partyId}}",
+                "invite-code"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Rename Party (DM)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"DM can rename their party\", function () {\r",
+                  "    pm.response.to.have.status(204);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"name\": \"Renamed Party\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/parties/{{partyId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parties",
+                "{{partyId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Parties After Rename (DM)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"The party has its new name\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "\r",
+                  "    const party = pm.response.json().find(function isTestParty(candidate) {\r",
+                  "        return candidate.id === Number(pm.environment.get(\"partyId\"));\r",
+                  "    });\r",
+                  "\r",
+                  "    pm.expect(party).to.exist;\r",
+                  "    pm.expect(party.name).to.eql(\"Renamed Party\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{dmToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/parties",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parties"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Rename Party, Empty Name (DM)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"A blank name is refused\", function () {\r",
+                  "    pm.response.to.have.status(400);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"name\": \"   \" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/parties/{{partyId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parties",
+                "{{partyId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Rename Party (Player)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Players can't rename parties\", function () {\r",
+                  "    pm.response.to.have.status(403);\r",
+                  "    pm.expect(pm.response.json().message).to.include(\"Only DMs\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{playerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"name\": \"Hijacked\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/parties/{{partyId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parties",
+                "{{partyId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Rename Missing Party (DM)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Renaming a party that doesn't exist gives 404\", function () {\r",
+                  "    pm.response.to.have.status(404);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"name\": \"Ghost\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{baseUrl}}/parties/999999",
+              "host": [
+                "{baseUrl}}"
+              ],
+              "path": [
+                "parties",
+                "999999"
               ]
             }
           },
@@ -823,6 +1246,146 @@
                   "key": "grant_type",
                   "value": "password"
                 }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Characters",
+      "item": [
+        {
+          "name": "Character Party (player)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Player sees their character's party\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "\r",
+                  "    const result = pm.response.json();\r",
+                  "    pm.expect(result).to.have.property(\"member_id\");\r",
+                  "    pm.expect(result.party).to.include.keys(\"id\", \"name\", \"dm\", \"members\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"It's the party the character joined, with its DM's name\", function () {\r",
+                  "    const party = pm.response.json().party;\r",
+                  "\r",
+                  "    pm.expect(party.id).to.eql(Number(pm.environment.get(\"partyId\")));\r",
+                  "    pm.expect(party.dm).to.have.property(\"username\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"The character is listed among the members\", function () {\r",
+                  "    const members = pm.response.json().party.members;\r",
+                  "    const characterId = Number(pm.environment.get(\"playerCharacterId\"));\r",
+                  "\r",
+                  "    pm.expect(members.map(function getCharacterId(member) { return member.character.id; })).to.include(characterId);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Members never see the invite code\", function () {\r",
+                  "    pm.expect(pm.response.json().party).to.not.have.property(\"invite_token\");\r",
+                  "});\r",
+                  "\r",
+                  "// Keeps the player's own membership, for leaving in step 7: {{memberId}}\r",
+                  "pm.environment.set(\"memberId\", pm.response.json().member_id);"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{playerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/characters/{{playerCharacterId}}/party",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "characters",
+                "{{playerCharacterId}}",
+                "party"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Character Party, Not Owner (DM)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Only a character's owner can look up its party\", function () {\r",
+                  "    pm.response.to.have.status(404);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/characters/{{playerCharacterId}}/party",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "characters",
+                "{{playerCharacterId}}",
+                "party"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Character Party, Not in One (DM)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"A character with no party gets null\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "    pm.expect(pm.response.json()).to.eql(null);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/characters/{{dmCharacterId}}/party",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "characters",
+                "{{dmCharacterId}}",
+                "party"
               ]
             }
           },

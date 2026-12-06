@@ -3,7 +3,7 @@ import { Router } from "express";
 import type { Request, Response } from 'express';
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import type { JoinPartyPayload, PartyNamePayload } from "@shared/party/partyTypes";
-import { getDMParties, insertParty, joinParty, replaceInviteCode } from "../models/partiesModel";
+import { getDMParties, insertParty, joinParty, renameParty, replaceInviteCode } from "../models/partiesModel";
 import { requireAuth } from "../middleware/requireAuth";
 import { requireRole } from "../middleware/requireRole";
 import { validateBody } from "../middleware/validateBody";
@@ -17,7 +17,7 @@ const partiesController = Router();
 partiesController.use(requireAuth);
 
 
-/** What to send for each error the join_party RPC raises: a status, and a message for the player. */
+/** What to send for each error the `join_party` RPC raises: a status, and a message for the player. */
 const JOIN_ERRORS: Record<string, { status: number; message: string }> = {
     'P0002': { status: 404, message: "That invite code doesn\'t match a party." },
     '42501': { status: 403, message: "You can only bring your own characters." },
@@ -25,7 +25,7 @@ const JOIN_ERRORS: Record<string, { status: number; message: string }> = {
 };
 
 
-//#region POST 
+//#region CREATE 
 
 //#region dm
 
@@ -113,7 +113,7 @@ async function joinWithCode(_req: Request, res: Response) {
 
 //#endregion player
 
-//#endregion POST 
+//#endregion CREATE 
 
 
 
@@ -151,6 +151,46 @@ async function listDMParties(_req: Request, res: Response) {
 
 
 
+//#region UPDATE 
+
+/**
+ * Renames one of the DM's parties.
+ *
+ * @param req Params contain the party's `id`.
+ * @param res Responds 204 when renamed.
+ */
+async function updatePartyName(req: Request, res: Response) {
+    const supabase = res.locals.supabase as SupabaseClient;
+    const user = res.locals.user as User;
+    const partyId = parseRouteId(req.params.id);
+    const { name } = res.locals.payload as PartyNamePayload;
+
+    if (partyId === null) {
+        res.status(400).json({ message: 'ERROR: Invalid Party Id.' });
+        return;
+    }
+
+    const { data, error } = await renameParty(supabase, partyId, user.id, name);
+
+    if (error) {
+        res.status(500).json({ message: 'ERROR: Could Not Rename Party.', error: error.message });
+        return;
+    }
+
+    if (data.length === 0) {
+        res.status(404).json({ message: 'ERROR: Party Not Found.' });
+        return;
+    }
+
+    res.status(204).end();
+}
+
+//#endregion UPDATE 
+
+
+
+
+
 // Player Routes: these come first, so '/join' and '/members/…' aren't read as a party id.
 partiesController.post('/join', validateBody(validateJoinParty), joinWithCode);
 
@@ -161,5 +201,6 @@ partiesController.post('/:id/invite-code', requireRole('dm'), regenerateInviteCo
 
 partiesController.get('/', requireRole('dm'), listDMParties);
 
+partiesController.patch('/:id', requireRole('dm'), validateBody(validatePartyName), updatePartyName);
 
 export default partiesController;

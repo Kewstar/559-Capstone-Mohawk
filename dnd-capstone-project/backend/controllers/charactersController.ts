@@ -29,8 +29,8 @@ charactersController.use(requireAuth);
 /**
  * Registers a new character to the database 
  *
- * @param req unused.
- * @param res the payload data, processed through validator middleware. 
+ * @param req Unused.
+ * @param res The payload data, processed through validator middleware. 
  */
 async function createNewCharacter(_req: Request, res: Response) {
     const characterPayload = res.locals.payload as CharacterPayload;
@@ -58,8 +58,8 @@ async function createNewCharacter(_req: Request, res: Response) {
 /**
  * Lists the signed-in user's characters as summaries.
  *
- * @param _req unused.
- * @param res carries the user and client from requireAuth. Responds with an array of CharacterSummary.
+ * @param _req Unused.
+ * @param res Carries the user and client from requireAuth. Responds with an array of CharacterSummary.
  */
 async function loadCharactersSummary(_req: Request, res: Response) {
     const user = res.locals.user as User;
@@ -81,8 +81,8 @@ async function loadCharactersSummary(_req: Request, res: Response) {
 /**
  * Retrieves the full data for a single character, from the provided `/:id`.
  * 
- * @param req params contain the character's `id`.
- * @param res carries the user and client from requireAuth. Responds with an object of CharacterFullData.
+ * @param req Params contain the character's `id`.
+ * @param res Carries the user and client from requireAuth. Responds with an object of CharacterFullData.
  */
 async function loadCharacterFullData(req: Request, res: Response) {
     const characterId = Number(req.params.id);
@@ -142,8 +142,8 @@ async function loadCharacterParty(_req: Request, res: Response) {
 /**
  * Saves in-play values for one of the signed-in user's characters.
  *
- * @param req params contain the character's `id`. The body was checked by validatePlayStatePatch.
- * @param res responds 204 when saved, 400 for a bad id, or 404 when the user has no character with that id.
+ * @param req Params contain the character's `id`. The body was checked by validatePlayStatePatch.
+ * @param res Responds 204 when saved, 400 for a bad id, or 404 when the user has no character with that id.
  */
 async function savePlayState(req: Request, res: Response) {
     const characterId = Number(req.params.id);
@@ -178,8 +178,8 @@ async function savePlayState(req: Request, res: Response) {
 /**
  * Saves how many slots of one kind and level the character has used.
  *
- * @param _req unused; the id was checked by requireCharacterOwner and the body by validateSpellSlotUsage.
- * @param res responds 204 when saved.
+ * @param _req Unused; the id was checked by requireCharacterOwner and the body by validateSpellSlotUsage.
+ * @param res Responds 204 when saved.
  */
 async function saveSpellSlots(_req: Request, res: Response) {
     const supabase = res.locals.supabase as SupabaseClient;
@@ -227,8 +227,8 @@ async function saveHitDice(_req: Request, res: Response) {
 /**
  * Saves which items the character has equipped, and how many.
  *
- * @param _req unused; the id was checked by requireCharacterOwner and the body by validateEquipmentUpdate.
- * @param res responds 204 when saved.
+ * @param _req Unused; the id was checked by requireCharacterOwner and the body by validateEquipmentUpdate.
+ * @param res Responds 204 when saved.
  */
 async function saveEquipment(_req: Request, res: Response) {
     const supabase = res.locals.supabase as SupabaseClient;
@@ -251,8 +251,8 @@ async function saveEquipment(_req: Request, res: Response) {
 /**
  * Prepares or unprepares one spell.
  *
- * @param _req unused; the id was checked by requireCharacterOwner and the body by validatePreparedSpell.
- * @param res responds 204 when saved, 404 when the character doesn't have that class.
+ * @param _req Unused; the id was checked by requireCharacterOwner and the body by validatePreparedSpell.
+ * @param res Responds 204 when saved, 404 when the character doesn't have that class.
  */
 async function savePreparedSpells(_req: Request, res: Response) {
     const supabase = res.locals.supabase as SupabaseClient;
@@ -280,8 +280,8 @@ async function savePreparedSpells(_req: Request, res: Response) {
 /**
  * Replaces the character's build and saves its clamped in-play values.
  *
- * @param _req unused; the id was checked by requireCharacterOwner and the body by validateBuildUpdate.
- * @param res responds 200 with the character's id.
+ * @param _req Unused; the id was checked by requireCharacterOwner and the body by validateBuildUpdate.
+ * @param res Responds 200 with the character's id.
  */
 async function saveCharacterBuild(_req: Request, res: Response) {
     const supabase = res.locals.supabase as SupabaseClient;
@@ -310,8 +310,8 @@ async function saveCharacterBuild(_req: Request, res: Response) {
 /**
  * Deletes one of the signed-in user's characters.
  *
- * @param req params contain the character's `id`.
- * @param res responds 204 when deleted, 400 for a bad id, or 404 when there is no such character.
+ * @param req Params contain the character's `id`.
+ * @param res Responds 204 when deleted, 400 for a bad id, or 404 when there is no such character.
  */
 async function removeCharacter(req: Request, res: Response) {
     const characterId = Number(req.params.id);

@@ -18,7 +18,7 @@ const MEMBER_COLUMNS = `
 /**
  * Makes a new invite code: 32 random letters and digits, the same shape as the column's default.
  *
- * @returns the code.
+ * @returns The code.
  */
 function makeInviteCode(): string {
     return randomUUID().replaceAll('-', '');
@@ -34,8 +34,8 @@ function makeInviteCode(): string {
 /**
  * Creates a party run by the signed-in user. The database fills in the DM and the invite code.
  *
- * @param supabase the client acting as the signed-in user.
- * @param name the party's name.
+ * @param supabase The client acting as the signed-in user.
+ * @param name The party's name.
  *
  * @returns Supabase's `{ data, error }`. `data` is the new party's id.
  */
@@ -100,8 +100,8 @@ export async function getDMParties(supabase: SupabaseClient, userId: string) {
 /**
  * Finds the party a character is in, with its DM's name and its members. No invite code.
  *
- * @param supabase the client acting as the signed-in user.
- * @param characterId the character.
+ * @param supabase The client acting as the signed-in user.
+ * @param characterId The character.
  *
  * @returns Supabase's `{ data, error }`. `data` is null when the character isn't in a party.
  */
@@ -129,12 +129,14 @@ export async function getCharacterParty(supabase: SupabaseClient, characterId: n
 
 //#region UPDATE 
 
+//#region dm
+
 /**
  * Replaces a party's invite code, so the old one stops working.
  *
- * @param supabase the client acting as the signed-in user.
- * @param partyId the party.
- * @param userId the DM's id.
+ * @param supabase The client acting as the signed-in user.
+ * @param partyId The party.
+ * @param userId The DM's id.
  *
  * @returns Supabase's `{ data, error }`. `data` holds the new code, or is empty when the party isn't theirs.
  */
@@ -147,5 +149,26 @@ export async function replaceInviteCode(supabase: SupabaseClient, partyId: numbe
         .select('invite_token');
 }
 
+
+/**
+ * Renames one of the DM's parties.
+ *
+ * @param supabase The client acting as the signed-in user.
+ * @param partyId The party.
+ * @param userId The DM's id.
+ * @param name The new name.
+ *
+ * @returns Supabase's `{ data, error }`. `data` is empty when the party isn't theirs.
+ */
+export async function renameParty(supabase: SupabaseClient, partyId: number, userId: string, name: string) {
+    return supabase
+        .from('parties')
+        .update({ name })
+        .eq('id', partyId)
+        .eq('dm_user_id', userId)
+        .select('id');
+}
+
+//#endregion dm
 
 //#endregion UPDATE
