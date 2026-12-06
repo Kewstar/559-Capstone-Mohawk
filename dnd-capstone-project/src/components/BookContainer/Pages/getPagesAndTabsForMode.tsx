@@ -4,7 +4,7 @@ import type { BookMode, HeaderPart } from "../types";
 import { NEW_CHARACTER_SECTIONS } from "./NewCharacterPages/NewCharacterPages";
 import { LOAD_CHARACTER_SECTIONS } from "./LoadCharactersPages/LoadCharactersPages";
 import { USER_PROFILE_SECTIONS } from "./UserSettingsPages/UserSettingsPages";
-import { GM_TOOLS_SECTIONS } from "./GMToolsPages/GmToolsPages";
+import { DM_TOOLS_SECTIONS } from "./DMToolsPages/DMToolsPages";
 
 import { Page } from "./Page";
 import type { PageSection, NavigationSection } from "../types";
@@ -46,8 +46,8 @@ export function getPagesAndTabsForMode(
         case "userSettings":
             return pagesAndTabsBuilder(USER_PROFILE_SECTIONS, singlePageFlag);
             
-        case "gmTools":
-            return pagesAndTabsBuilder(GM_TOOLS_SECTIONS, singlePageFlag);
+        case "dmTools":
+            return pagesAndTabsBuilder(DM_TOOLS_SECTIONS, singlePageFlag);
     
 
         default:

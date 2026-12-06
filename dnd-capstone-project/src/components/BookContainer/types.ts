@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import type { ClassName } from "@/data/dnd5e_2014/classes";
 import type { BackgroundName } from "@/data/dnd5e_2014/backgrounds";
 import type { RaceName, RaceTrait } from "@/data/dnd5e_2014/races";
+import type { UserRole } from "@shared/userTypes";
 
 
 export type BookMode = 
@@ -12,7 +13,7 @@ export type BookMode =
     'viewCharacter' |
     'editCharacter' |
     'userSettings'  |
-    'gmTools'; 
+    'dmTools'; 
 
 export type PageProps = {
     /** Content rendered inside the `Page`. */
@@ -95,7 +96,7 @@ export type UserData = {
     id: string;
     username: string;
     email: string;
-    role: 'player' | 'dm';
+    role: UserRole;
 }
 
 /** Defines the rules for the Ability Scores */

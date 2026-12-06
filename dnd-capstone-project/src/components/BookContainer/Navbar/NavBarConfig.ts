@@ -11,9 +11,9 @@ export const NAVIGATION_CONFIG: Record<NavigatableBookModes, PageConfig> = {
         label: 'LOAD CHARACTER',
         role: 'player',
     },
-    gmTools: {
-        label: 'GM TOOLS',
-        role: 'gm',
+    dmTools: {
+        label: 'DM TOOLS',
+        role: 'dm',
     },
     userSettings: {
         label: 'USER SETTINGS',

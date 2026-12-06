@@ -1,11 +1,9 @@
 // usersModel.ts
 import type { SupabaseClient } from '@supabase/supabase-js';
+import type { UserRole } from '@shared/userTypes';
+export type { UserRole };
 
-
-export type UserRole = 'dm' | 'player';
-
-/** A row in the `users` table. */
-export interface UserProfile {
+export type UserData = {
     id: string;
     username: string;
     email: string;

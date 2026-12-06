@@ -15,7 +15,9 @@ import type { PageFlipStateEvent, /* PageFlipInitEvent, OrientationChangeEvent, 
 import { NavBar } from './Navbar/NavBar';
 import type { NavButton, NavigatableBookModes, PageConfig } from './Navbar/types';
 import { NAVIGATION_CONFIG } from './Navbar/NavBarConfig';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
+import { useUserData } from '@/context/UserDataContext';
+import { canSeeMode } from './Navbar/navAccess';
 
 
 /** Height of the top tab row, in px. */
@@ -35,6 +37,9 @@ const NAV_BELOW_HEIGHT = 36;
 function BookContainer() {
     const bookRef = useRef<any>(null);
     const bookOuterRef = useRef<HTMLDivElement>(null);
+
+    const { data: userData } = useUserData();
+    const userRole = userData?.role;
     
     const { width, height, isTwoPage } = useBookDimensions(bookOuterRef, {
         aspectRatio: 300 / 450,
@@ -94,8 +99,19 @@ function BookContainer() {
 
 
 
+    /**
+     * Checks whether the user can see a top tab.
+     *
+     * @param param0 the tab's mode and config.
+     * 
+     * @returns true when it should show.
+     */
+    function isVisibleTab( [mode]: [NavigatableBookModes, PageConfig] ): boolean {
+        return canSeeMode(mode, userRole);
+    }
 
     const aboveButtons: NavButton[] = (Object.entries(NAVIGATION_CONFIG) as [NavigatableBookModes, PageConfig][])
+        .filter(isVisibleTab)
         .map(([key, config]) => ({
             key,
             label: config.label,
@@ -132,6 +148,23 @@ function BookContainer() {
         if (event.data.page !== targetPage)
             bookRef.current?.pageFlip().turnToPage(targetPage);
     }
+
+
+    /**
+     * Moves the book off a mode the user can no longer see, Ex. a DM switching to player while on GM Tools.
+     * Waits for the role to load, so a DM's GM Tools isn't left before their role arrives.
+     */
+    function leaveHiddenMode() {
+        if (!userData)
+            return;
+
+        if ( (bookMode in NAVIGATION_CONFIG) && (!canSeeMode(bookMode as NavigatableBookModes, userData.role)) )
+            setBookMode("loadCharacter");
+    }
+    useEffect(
+        leaveHiddenMode,
+        [bookMode, userData, setBookMode]
+    );
 
 
     return (

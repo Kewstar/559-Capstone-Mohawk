@@ -36,7 +36,7 @@ interface UseBookPagesResult {
  */
 export function useBookPages(
     singlePageFlag: boolean,
-    initialMode: BookMode = 'newCharacter'
+    initialMode: BookMode = 'loadCharacter'
 ): UseBookPagesResult {
     const [bookMode, setBookMode] = useState<BookMode>(initialMode);
     const { pages, tabs } = useMemo(() => 

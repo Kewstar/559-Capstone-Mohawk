@@ -1,4 +1,5 @@
 // Navbar/types.ts
+import type { UserRole } from "@shared/userTypes";
 import type { BookMode } from "../types";
 
 
@@ -25,10 +26,7 @@ export type NavSlot = NavButton | null;
 
 export interface PageConfig {
     label: string;
-    // tabs: { 
-    //     key: string; 
-    //     pgIndex: number, 
-    //     label: string
-    // }[];
-    role: string;
+
+    /** The role needed to see this tab. 'player' tabs show for everyone, since a DM can play too. */
+    role: UserRole;
 }

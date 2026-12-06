@@ -18,7 +18,7 @@
     /* Book modes (top tabs) */
     [data-tab="newCharacter"]  { --tab-fill: var(--sticker-rose);   --tab-ink: #8E2620; --tab-strong: #B83A33; }
     [data-tab="loadCharacter"] { --tab-fill: var(--sticker-sky);    --tab-ink: #1D4C80; --tab-strong: #2A6FAE; }
-    [data-tab="gmTools"]       { --tab-fill: var(--sticker-mint);   --tab-ink: #1F5E35; --tab-strong: #2F7A4B; }
+    [data-tab="dmTools"]       { --tab-fill: var(--sticker-mint);   --tab-ink: #1F5E35; --tab-strong: #2F7A4B; }
     [data-tab="userSettings"]  { --tab-fill: var(--sticker-butter); --tab-ink: #5A4208; --tab-strong: #8F6A0A; }
 
     /* Page sections (bottom tabs). Each matches the washi tape colour on its page. */
@@ -33,7 +33,7 @@
     [data-tab="new_character_create"]      { --tab-fill: var(--sticker-teal);   --tab-ink: #1C5B57; --tab-strong: #2A7F79; }
     [data-tab="load_character_characters"] { --tab-fill: var(--sticker-sky);    --tab-ink: #1D4C80; --tab-strong: #2A6FAE; }
     [data-tab="user_settings_settings"]    { --tab-fill: var(--sticker-butter); --tab-ink: #5A4208; --tab-strong: #8F6A0A; }
-    [data-tab="gm_tools_manage_parties"]   { --tab-fill: var(--sticker-mint);   --tab-ink: #1F5E35; --tab-strong: #2F7A4B; }
+    [data-tab="dm_tools_manage_parties"]   { --tab-fill: var(--sticker-mint);   --tab-ink: #1F5E35; --tab-strong: #2F7A4B; }
 
     [data-tab="view_character_attributes"] { --tab-fill: var(--sticker-sky);    --tab-ink: #1D4C80; --tab-strong: #2A6FAE; }
     [data-tab="view_character_inventory"]  { --tab-fill: var(--sticker-lime);   --tab-ink: #3F5E14; --tab-strong: #5A7F22; }
