@@ -2,12 +2,13 @@
 import { Router } from "express";
 import type { Request, Response } from 'express';
 import type { SupabaseClient, User } from "@supabase/supabase-js";
-import type { PartyNamePayload } from "@shared/party/partyTypes";
-import { getDMParties, insertParty } from "../models/partiesModel";
+import type { JoinPartyPayload, PartyNamePayload } from "@shared/party/partyTypes";
+import { getDMParties, insertParty, joinParty } from "../models/partiesModel";
 import { requireAuth } from "../middleware/requireAuth";
 import { requireRole } from "../middleware/requireRole";
 import { validateBody } from "../middleware/validateBody";
 import { validatePartyName } from "../validators/partyNameValidator";
+import { validateJoinParty } from "../validators/joinPartyValidator";
 
 const partiesController = Router();
 
@@ -15,14 +16,23 @@ const partiesController = Router();
 partiesController.use(requireAuth);
 
 
+/** What to send for each error the join_party RPC raises: a status, and a message for the player. */
+const JOIN_ERRORS: Record<string, { status: number; message: string }> = {
+    'P0002': { status: 404, message: "That invite code doesn\'t match a party." },
+    '42501': { status: 403, message: "You can only bring your own characters." },
+    '23505': { status: 409, message: "That character is already in a party, or you already have a character in this one." },
+};
 
-//#region POST (DM)
+
+//#region POST 
+
+//#region dm
 
 /**
  * Creates a party run by the signed-in DM.
  *
- * @param _req unused; the name was checked by validatePartyName.
- * @param res responds 201 with the new party's id.
+ * @param _req Unused; the name was checked by validatePartyName.
+ * @param res Responds 201 with the new party's id.
  */
 async function createParty(_req: Request, res: Response) {
     const supabase = res.locals.supabase as SupabaseClient;
@@ -38,17 +48,52 @@ async function createParty(_req: Request, res: Response) {
     res.status(201).json({ id: data.id });
 }
 
-//#endregion POST (DM)
+//#endregion dm
+
+//#region player
+
+/**
+ * Joins a party with its invite code. Anyone signed in can join, with one of their own characters.
+ *
+ * @param _req Unused; the body was checked by validateJoinParty.
+ * @param res Responds 201 with the party's id, or the RPC's own message on failure.
+ */
+async function joinWithCode(_req: Request, res: Response) {
+    const supabase = res.locals.supabase as SupabaseClient;
+    const { code, character_id } = res.locals.payload as JoinPartyPayload;
+
+    const { error } = await joinParty(supabase, code, character_id);
+
+    if (error) { 
+        const knownError = JOIN_ERRORS[error.code];
+
+        if (!knownError) {
+            console.error("ERROR: Could not join party:", error);
+            res.status(500).json({ message: 'ERROR: Could Not Join Party.' });
+            return;
+        }
+
+        res.status(knownError.status).json({ message: knownError.message });
+    }
+}
+
+//#endregion player
+
+//#endregion POST 
 
 
 
-//#region READ (DM)
+
+
+//#region READ 
+
+//#region dm
 
 /**
  * Lists the signed-in DM's parties, with their members.
  *
- * @param _req unused.
- * @param res responds with an array of DMParty.
+ * @param _req Unused.
+ * @param res Responds with an array of DMParty.
  */
 async function listDMParties(_req: Request, res: Response) {
     const supabase = res.locals.supabase as SupabaseClient;
@@ -64,13 +109,22 @@ async function listDMParties(_req: Request, res: Response) {
     res.json(data);
 }
 
-//#endregion READ (DM)
+//#endregion dm
 
+//#endregion READ 
+
+
+
+
+
+// Player Routes: these come first, so '/join' and '/members/…' aren't read as a party id.
+partiesController.post('/join', validateBody(validateJoinParty), joinWithCode);
 
 
 // DM Routes  
 partiesController.post('/', requireRole('dm'), validateBody(validatePartyName), createParty);
 
 partiesController.get('/', requireRole('dm'), listDMParties);
+
 
 export default partiesController;

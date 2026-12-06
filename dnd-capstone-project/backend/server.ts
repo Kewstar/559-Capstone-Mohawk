@@ -8,6 +8,7 @@ import authController from './controllers/authController';
 import usersController from './controllers/usersController';
 import charactersController from './controllers/charactersController';
 import partiesController from './controllers/partiesController';
+import { handleBadJSON } from './middleware/handleBadJSON';
 
 
 const PORT = Number(process.env.PORT) || 8000;
@@ -51,6 +52,10 @@ app.use('/', authController);
 app.use('/user', usersController);              
 app.use('/characters', charactersController);   
 app.use('/parties', partiesController);   
+
+
+// —— ERROR HANDLERS —— //
+app.use(handleBadJSON);
 
 
 app.listen(PORT, logServerStart);

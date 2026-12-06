@@ -108,16 +108,6 @@
           "name": "List Parties (DM)",
           "event": [
             {
-              "listen": "prerequest",
-              "script": {
-                "exec": [
-                  ""
-                ],
-                "type": "text/javascript",
-                "packages": {}
-              }
-            },
-            {
               "listen": "test",
               "script": {
                 "exec": [
@@ -140,7 +130,14 @@
                   "if (newestParty) {\r",
                   "    pm.environment.set(\"partyId\", newestParty.id);\r",
                   "    pm.environment.set(\"inviteCode\", newestParty.invite_token);\r",
-                  "}"
+                  "}\r",
+                  "\r",
+                  "pm.test(\"The joined character shows in the party\", function () {\r",
+                  "    const members = pm.response.json()[0].members;\r",
+                  "    const characterId = Number(pm.environment.get(\"playerCharacterId\"));\r",
+                  "\r",
+                  "    pm.expect(members.map(function getCharacterId(member) { return member.character.id; })).to.include(characterId);\r",
+                  "});"
                 ],
                 "type": "text/javascript",
                 "packages": {}
@@ -209,6 +206,296 @@
               ],
               "path": [
                 "parties"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Join Party (Player)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Player can join a party with its code\", function () {\r",
+                  "    pm.response.to.have.status(201);\r",
+                  "    pm.expect(pm.response.json()).to.have.property(\"party_id\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Joined the party the code belongs to\", function () {\r",
+                  "    pm.expect(pm.response.json().party_id).to.eql(pm.environment.get(\"partyId\"));\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{playerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \r\n    \"code\": \"{{inviteCode}}\", \r\n    \"character_id\": {{playerCharacterId}} \r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/parties/join",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parties",
+                "join"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Join Party Again (Player)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"A character can't join a second time\", function () {\r",
+                  "    pm.response.to.have.status(409);\r",
+                  "    pm.expect(pm.response.json().message).to.include(\"already in a party\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{playerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \r\n    \"code\": \"{{inviteCode}}\", \r\n    \"character_id\": {{playerCharacterId}} \r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/parties/join",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parties",
+                "join"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Join Party With Wrong Code (Player)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"An unknown code is refused\", function () {\r",
+                  "    pm.response.to.have.status(404);\r",
+                  "    pm.expect(pm.response.json().message).to.include(\"doesn't match a party\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{playerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \r\n    \"code\": \"00000000000000000000000000000000\", \r\n    \"character_id\": {{playerCharacterId}} \r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/parties/join",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parties",
+                "join"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Join Party With Bad Code (Player)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.test(\"A badly formatted code is refused before the lookup\", function () {\r",
+                  "    pm.response.to.have.status(400);\r",
+                  "    pm.expect(pm.response.json().message).to.include(\"invite code\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"An unknown code is refused\", function () {\r",
+                  "    pm.response.to.have.status(404);\r",
+                  "    pm.expect(pm.response.json().message).to.include(\"doesn't match a party\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{playerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \r\n    \"code\": \"abc\", \r\n    \"character_id\": {{playerCharacterId}} \r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/parties/join",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parties",
+                "join"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Join Party With Someone Else's Character (Player)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.test(\"Players can only bring their own characters\", function () {\r",
+                  "    pm.response.to.have.status(403);\r",
+                  "    pm.expect(pm.response.json().message).to.include(\"your own characters\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"An unknown code is refused\", function () {\r",
+                  "    pm.response.to.have.status(404);\r",
+                  "    pm.expect(pm.response.json().message).to.include(\"doesn't match a party\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{playerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \r\n    \"code\": \"{{inviteCode}}\", \r\n    \"character_id\": {{dmCharacterId}} \r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/parties/join",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "parties",
+                "join"
               ]
             }
           },

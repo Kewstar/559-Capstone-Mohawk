@@ -12,8 +12,9 @@ const MEMBER_COLUMNS = `
     character:characters!party_members_character_id_user_id_fkey ( ${CHARACTER_SUMMARY_COLUMNS} )
 `;
 
+//#region CREATE 
 
-//#region CREATE (DM)
+//#region dm
 
 /**
  * Creates a party run by the signed-in user. The database fills in the DM and the invite code.
@@ -31,19 +32,40 @@ export async function insertParty(supabase: SupabaseClient, name: string) {
         .single();
 }
 
-//#region CREATE (DM)
+//#endregion dm
+
+//#region player
+
+/**
+ * Joins a party with its invite code, through the join_party RPC.
+ *
+ * @param supabase The client acting as the signed-in user.
+ * @param code The invite code.
+ * @param characterId The character joining.
+ *
+ * @returns Supabase's `{ data, error }`. `data` is the party's id.
+ */
+export async function joinParty(supabase: SupabaseClient, code: string, characterId: number) {
+    return supabase.rpc('join_party', { p_invite_token: code, p_character_id: characterId });
+}
+
+//#endregion player
+
+//#endregion CREATE 
 
 
 
 
 
-//#region READ (DM)
+//#region READ 
+
+//#region dm
 
 /**
  * Lists the parties a DM runs, newest first, each with its members.
  *
- * @param supabase the client acting as the signed-in user.
- * @param userId the DM's id.
+ * @param supabase The client acting as the signed-in user.
+ * @param userId The DM's id.
  *
  * @returns Supabase's `{ data, error }`.
  */
@@ -60,4 +82,6 @@ export async function getDMParties(supabase: SupabaseClient, userId: string) {
         .overrideTypes<DMParty[], { merge: false }>();
 }
 
-//#endregion READ (DM)
+//#endregion dm
+
+//#endregion READ 

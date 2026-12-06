@@ -27,3 +27,10 @@ export interface DMParty {
 export interface PartyNamePayload {
     name: string;
 }
+
+
+/** POST /parties/join */
+export interface JoinPartyPayload {
+    code: string;
+    character_id: number;
+}
