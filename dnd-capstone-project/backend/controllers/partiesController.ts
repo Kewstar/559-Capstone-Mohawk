@@ -3,7 +3,7 @@ import { Router } from "express";
 import type { Request, Response } from 'express';
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import type { JoinPartyPayload, PartyNamePayload } from "@shared/party/partyTypes";
-import { getDMParties, insertParty, joinParty, renameParty, replaceInviteCode } from "../models/partiesModel";
+import { deleteParty, getDMParties, insertParty, joinParty, leaveParty, removePartyMember, renameParty, replaceInviteCode } from "../models/partiesModel";
 import { requireAuth } from "../middleware/requireAuth";
 import { requireRole } from "../middleware/requireRole";
 import { validateBody } from "../middleware/validateBody";
@@ -96,9 +96,9 @@ async function joinWithCode(_req: Request, res: Response) {
     const supabase = res.locals.supabase as SupabaseClient;
     const { code, character_id } = res.locals.payload as JoinPartyPayload;
 
-    const { error } = await joinParty(supabase, code, character_id);
+    const { data, error } = await joinParty(supabase, code, character_id);
 
-    if (error) { 
+    if (error) {
         const knownError = JOIN_ERRORS[error.code];
 
         if (!knownError) {
@@ -108,7 +108,10 @@ async function joinWithCode(_req: Request, res: Response) {
         }
 
         res.status(knownError.status).json({ message: knownError.message });
+        return;
     }
+
+    res.status(201).json({ party_id: data });
 }
 
 //#endregion player
@@ -185,14 +188,129 @@ async function updatePartyName(req: Request, res: Response) {
     res.status(204).end();
 }
 
-//#endregion UPDATE 
+//#endregion UPDATE
 
 
 
 
+
+//#region DELETE 
+
+//#region dm 
+
+/**
+ * Removes a member from one of the DM's parties.
+ *
+ * @param req Params contain the party's `id` and the membership's `memberId`.
+ * @param res Responds 204 when removed.
+ */
+async function removeMember(req: Request, res: Response) {
+    const supabase = res.locals.supabase as SupabaseClient;
+    const partyId = parseRouteId(req.params.id);
+    const memberId = parseRouteId(req.params.memberId);
+
+    if ( (partyId === null) || (memberId === null) ) {
+        res.status(400).json({ message: 'ERROR: Invalid Party or Member Id.' });
+        return;
+    }
+
+    const { data, error } = await removePartyMember(supabase, partyId, memberId);
+
+    if (error) {
+        res.status(500).json({ message: 'ERROR: Could Not Remove Member.', error: error.message });
+        return;
+    }
+
+    if (data.length === 0) {
+        res.status(404).json({ message: 'ERROR: Member Not Found.' });
+        return;
+    }
+
+    res.status(204).end();
+}
+
+
+/**
+ * Removes a member from one of the DM's parties.
+ *
+ * @param req Params contain the party's `id` and the membership's `memberId`.
+ * @param res Responds 204 when removed.
+ */
+async function removeParty(req: Request, res: Response) {
+    const supabase = res.locals.supabase as SupabaseClient;
+    const user = res.locals.user as User;
+    const partyId = parseRouteId(req.params.id);
+
+    if (partyId === null) {
+        res.status(400).json({ message: 'ERROR: Invalid Party Id.' });
+        return;
+    }
+
+    const { data, error } = await deleteParty(supabase, partyId, user.id);
+
+    if (error) {
+        res.status(500).json({ message: 'ERROR: Could Not Delete Party.', error: error.message });
+        return;
+    }
+
+    if (data.length === 0) {
+        res.status(404).json({ message: 'ERROR: Party Not Found.' });
+        return;
+    }
+
+    res.status(204).end();
+}
+
+
+//#endregion dm
+
+//#region player
+
+/**
+ * Leaves a party: removes one of the user's own memberships.
+ *
+ * @param req Params contain the membership's `memberId`.
+ * @param res Responds 204 when left.
+ */
+async function leave(req: Request, res: Response) {
+    const supabase = res.locals.supabase as SupabaseClient;
+    const user = res.locals.user as User;
+    const memberId = parseRouteId(req.params.memberId);
+
+    if (memberId === null) {
+        res.status(400).json({ message: 'ERROR: Invalid Member Id.' });
+        return;
+    }
+
+    const { data, error } = await leaveParty(supabase, memberId, user.id);
+
+    if (error) {
+        res.status(500).json({ message: 'ERROR: Could Not Leave Party.', error: error.message });
+        return;
+    }
+
+    if (data.length === 0) {
+        res.status(404).json({ message: 'ERROR: Membership Not Found.' });
+        return;
+    }
+
+    res.status(204).end();
+}
+
+//#endregion player 
+
+//#endregion DELETE 
+
+
+
+
+
+//#region ROUTES 
 
 // Player Routes: these come first, so '/join' and '/members/…' aren't read as a party id.
 partiesController.post('/join', validateBody(validateJoinParty), joinWithCode);
+
+partiesController.delete('/members/:memberId', leave);
 
 
 // DM Routes  
@@ -202,5 +320,11 @@ partiesController.post('/:id/invite-code', requireRole('dm'), regenerateInviteCo
 partiesController.get('/', requireRole('dm'), listDMParties);
 
 partiesController.patch('/:id', requireRole('dm'), validateBody(validatePartyName), updatePartyName);
+
+partiesController.delete('/:id/members/:memberId', requireRole('dm'), removeMember);
+partiesController.delete('/:id', requireRole('dm'), removeParty);
+
+//#endregion ROUTES
+
 
 export default partiesController;

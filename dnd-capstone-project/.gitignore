@@ -15,6 +15,9 @@ scripts/
 schema.graphql
 supabase/
 tests/postman/local.postman_environment.json
+tests/postman/reports/
+tests/postman/getTokens.mjs
+tests/postman/run.postman_environment.json
 
 # Editor directories and files
 .vscode/*
@@ -29,3 +32,4 @@ tests/postman/local.postman_environment.json
 
 # Environment Variables 
 .env
+tests/postman/.env.test

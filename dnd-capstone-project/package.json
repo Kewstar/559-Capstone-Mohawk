@@ -11,7 +11,9 @@
     "typecheck": "tsc -b --force",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "vitest"
+    "test": "vitest",
+    "pretest:api": "node tests/postman/getTokens.mjs",
+    "test:api": "newman run tests/postman/dnd-capstone.postman_collection.json -e tests/postman/run.postman_environment.json --folder Parties --bail -r cli,htmlextra --reporter-htmlextra-export tests/postman/reports/api-report.html"
   },
   "dependencies": {
     "@dice-roller/rpg-dice-roller": "^5.5.1",
@@ -56,6 +58,7 @@
     "globals": "^17.6.0",
     "jsdom": "^29.1.1",
     "newman": "^6.2.3",
+    "newman-reporter-htmlextra": "^1.23.1",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.59.2",
     "vite": "^8.0.12",

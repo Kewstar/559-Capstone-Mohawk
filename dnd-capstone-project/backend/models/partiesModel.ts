@@ -74,6 +74,7 @@ export async function joinParty(supabase: SupabaseClient, code: string, characte
 
 //#region READ 
 
+//#region dm
 
 /**
  * Lists the parties a DM runs, newest first, each with its members.
@@ -120,6 +121,8 @@ export async function getCharacterParty(supabase: SupabaseClient, characterId: n
         .maybeSingle()
         .overrideTypes<CharacterParty | null, { merge: false }>();
 }
+
+//#endregion dm 
 
 //#endregion READ 
 
@@ -172,3 +175,75 @@ export async function renameParty(supabase: SupabaseClient, partyId: number, use
 //#endregion dm
 
 //#endregion UPDATE
+
+
+
+
+
+
+//#region DELETE
+
+//#region dm
+
+/**
+ * Removes a member from a party. RLS only allows it for the party's DM (while they have the DM role).
+ *
+ * @param supabase The client acting as the signed-in user.
+ * @param partyId The party.
+ * @param memberId The membership to remove.
+ *
+ * @returns Supabase's `{ data, error }`. `data` is empty when there's no such member, or it isn't allowed.
+ */
+export async function removePartyMember(supabase: SupabaseClient, partyId: number, memberId: number) {
+    return supabase
+        .from('party_members')
+        .delete()
+        .eq('id', memberId)
+        .eq('party_id', partyId)
+        .select('id');
+}
+
+
+/**
+ * Deletes one of the DM's parties. Its memberships go with it.
+ *
+ * @param supabase The client acting as the signed-in user.
+ * @param partyId The party.
+ * @param userId The DM's id.
+ *
+ * @returns Supabase's `{ data, error }`. `data` is empty when the party isn't theirs.
+ */
+export async function deleteParty(supabase: SupabaseClient, partyId: number, userId: string) {
+    return supabase
+        .from('parties')
+        .delete()
+        .eq('id', partyId)
+        .eq('dm_user_id', userId)
+        .select('id');
+}
+
+//#endregion dm
+
+//#region player
+
+/**
+ * Leaves a party: deletes the user's own membership.
+ *
+ * @param supabase The client acting as the signed-in user.
+ * @param memberId The membership.
+ * @param userId The user's id.
+ *
+ * @returns Supabase's `{ data, error }`. `data` is empty when it isn't their membership.
+ */
+export async function leaveParty(supabase: SupabaseClient, memberId: number, userId: string) {
+    return supabase
+        .from('party_members')
+        .delete()
+        .eq('id', memberId)
+        .eq('user_id', userId)
+        .select('id');
+}
+
+//#endregion player 
+
+//#endregion DELETE
