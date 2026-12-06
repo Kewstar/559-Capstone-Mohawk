@@ -15,6 +15,7 @@ import { validateHitDiceUsage } from '../validators/hitDiceUsageValidator';
 import { validateEquipmentUpdate } from '../validators/equipmentUpdateValidator';
 import { validatePreparedSpell } from '../validators/preparedSpellValidator';
 import { validateBuildUpdate } from '../validators/buildUpdateValidator';
+import { getCharacterParty } from '../models/partiesModel';
 
 const charactersController = Router();
 
@@ -101,6 +102,29 @@ async function loadCharacterFullData(req: Request, res: Response) {
 
     if (!data) {
         res.status(404).json({ message: 'ERROR: Character Not Found.' });
+        return;
+    }
+
+    res.json(data);
+}
+
+
+
+
+/**
+ * Gets the party the character is in, with its DM's name and its members, or null when it isn't in one.
+ *
+ * @param _req Unused; the id was checked by requireCharacterOwner.
+ * @param res Responds with a CharacterParty, or null.
+ */
+async function loadCharacterParty(_req: Request, res: Response) {
+    const supabase = res.locals.supabase as SupabaseClient;
+    const characterId = res.locals.characterId as number;
+
+    const { data, error } = await getCharacterParty(supabase, characterId);
+
+    if (error) {
+        res.status(500).json({ message: 'ERROR: Could Not Load Party.', error: error.message });
         return;
     }
 
@@ -323,6 +347,7 @@ charactersController.post('/', validateBody(validateCharacterPayload), createNew
 
 charactersController.get('/', loadCharactersSummary);
 charactersController.get('/:id', loadCharacterFullData);
+charactersController.get('/:id/party', requireCharacterOwner, loadCharacterParty);
 
 charactersController.patch('/:id', validateBody(validatePlayStatePatch), savePlayState);
 charactersController.put('/:id/spell-slots', requireCharacterOwner, validateBody(validateSpellSlotUsage), saveSpellSlots);

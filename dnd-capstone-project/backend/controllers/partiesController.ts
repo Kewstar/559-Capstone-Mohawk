@@ -3,12 +3,13 @@ import { Router } from "express";
 import type { Request, Response } from 'express';
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import type { JoinPartyPayload, PartyNamePayload } from "@shared/party/partyTypes";
-import { getDMParties, insertParty, joinParty } from "../models/partiesModel";
+import { getDMParties, insertParty, joinParty, replaceInviteCode } from "../models/partiesModel";
 import { requireAuth } from "../middleware/requireAuth";
 import { requireRole } from "../middleware/requireRole";
 import { validateBody } from "../middleware/validateBody";
 import { validatePartyName } from "../validators/partyNameValidator";
 import { validateJoinParty } from "../validators/joinPartyValidator";
+import { parseRouteId } from "../lib/routeHelpers";
 
 const partiesController = Router();
 
@@ -46,6 +47,39 @@ async function createParty(_req: Request, res: Response) {
     }
 
     res.status(201).json({ id: data.id });
+}
+
+
+
+/**
+ * Gives one of the DM's parties a new invite code. The old one stops working.
+ *
+ * @param req Params contain the party's `id`.
+ * @param res Responds with the new `invite_token`.
+ */
+async function regenerateInviteCode(req: Request, res: Response) {
+    const supabase = res.locals.supabase as SupabaseClient;
+    const user = res.locals.user as User;
+    const partyId = parseRouteId(req.params.id);
+
+    if (partyId === null) {
+        res.status(400).json({ message: 'ERROR: Invalid Party Id.' });
+        return;
+    }
+
+    const { data, error } = await replaceInviteCode(supabase, partyId, user.id);
+
+    if (error) {
+        res.status(500).json({ message: 'ERROR: Could Not Change Invite Code.', error: error.message });
+        return;
+    }
+
+    if (data.length === 0) {
+        res.status(404).json({ message: 'ERROR: Party Not Found.' });
+        return;
+    }
+
+    res.json({ invite_token: data[0].invite_token });
 }
 
 //#endregion dm
@@ -123,6 +157,7 @@ partiesController.post('/join', validateBody(validateJoinParty), joinWithCode);
 
 // DM Routes  
 partiesController.post('/', requireRole('dm'), validateBody(validatePartyName), createParty);
+partiesController.post('/:id/invite-code', requireRole('dm'), regenerateInviteCode);
 
 partiesController.get('/', requireRole('dm'), listDMParties);
 

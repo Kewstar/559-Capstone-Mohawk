@@ -1,7 +1,8 @@
 // partiesModel.ts
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { DMParty } from '@shared/party/partyTypes';
+import type { CharacterParty, DMParty } from '@shared/party/partyTypes';
 import { CHARACTER_SUMMARY_COLUMNS } from './charactersModel';
+import { randomUUID } from 'node:crypto';
 
 
 /** A party's members, each with their player's name and their character's summary. */
@@ -11,6 +12,20 @@ const MEMBER_COLUMNS = `
     user:users!party_members_user_id_fkey ( username ),
     character:characters!party_members_character_id_user_id_fkey ( ${CHARACTER_SUMMARY_COLUMNS} )
 `;
+
+
+
+/**
+ * Makes a new invite code: 32 random letters and digits, the same shape as the column's default.
+ *
+ * @returns the code.
+ */
+function makeInviteCode(): string {
+    return randomUUID().replaceAll('-', '');
+}
+
+
+
 
 //#region CREATE 
 
@@ -59,7 +74,6 @@ export async function joinParty(supabase: SupabaseClient, code: string, characte
 
 //#region READ 
 
-//#region dm
 
 /**
  * Lists the parties a DM runs, newest first, each with its members.
@@ -82,6 +96,56 @@ export async function getDMParties(supabase: SupabaseClient, userId: string) {
         .overrideTypes<DMParty[], { merge: false }>();
 }
 
-//#endregion dm
+
+/**
+ * Finds the party a character is in, with its DM's name and its members. No invite code.
+ *
+ * @param supabase the client acting as the signed-in user.
+ * @param characterId the character.
+ *
+ * @returns Supabase's `{ data, error }`. `data` is null when the character isn't in a party.
+ */
+export async function getCharacterParty(supabase: SupabaseClient, characterId: number) {
+    return supabase
+        .from('party_members')
+        .select(`
+            member_id:id,
+            party:parties (
+                id, name,
+                dm:users!parties_dm_user_id_fkey ( username ),
+                members:party_members ( ${MEMBER_COLUMNS} )
+            )
+        `)
+        .eq('character_id', characterId)
+        .maybeSingle()
+        .overrideTypes<CharacterParty | null, { merge: false }>();
+}
 
 //#endregion READ 
+
+
+
+
+
+//#region UPDATE 
+
+/**
+ * Replaces a party's invite code, so the old one stops working.
+ *
+ * @param supabase the client acting as the signed-in user.
+ * @param partyId the party.
+ * @param userId the DM's id.
+ *
+ * @returns Supabase's `{ data, error }`. `data` holds the new code, or is empty when the party isn't theirs.
+ */
+export async function replaceInviteCode(supabase: SupabaseClient, partyId: number, userId: string) {
+    return supabase
+        .from('parties')
+        .update({ invite_token: makeInviteCode() })
+        .eq('id', partyId)
+        .eq('dm_user_id', userId)
+        .select('invite_token');
+}
+
+
+//#endregion UPDATE

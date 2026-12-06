@@ -17,7 +17,7 @@ import { parseRouteId } from '../lib/routeHelpers';
 export async function requireCharacterOwner(req: Request, res: Response, next: NextFunction) {
     const characterId = parseRouteId(req.params.id);
 
-    if (characterId !== null) {
+    if (characterId === null) {
         res.status(400).json({ message: 'ERROR: Invalid Character Id.' });
         return;
     }

@@ -23,6 +23,21 @@ export interface DMParty {
 }
 
 
+/** A party as a member sees it, from one of their characters: no invite code, with its DM's name. */
+export interface CharacterParty {
+    /** The character's own membership, for leaving. */
+    member_id: number;
+    party: {
+        id: number;
+        name: string;
+        dm: { 
+            username: string 
+        } | null;
+        members: PartyMember[];
+    };
+}
+
+
 /** POST /parties and PATCH /parties/:id */
 export interface PartyNamePayload {
     name: string;
