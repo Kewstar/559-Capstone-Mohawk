@@ -1,5 +1,4 @@
 // types.ts
-export type ImageKey = "nameplate"  | "eye_hidden" | "eye_visible"; 
 
 export type PasswordField = 
     "login-password"  | 

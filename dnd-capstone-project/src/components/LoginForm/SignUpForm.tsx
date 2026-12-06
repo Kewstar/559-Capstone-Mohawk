@@ -1,7 +1,7 @@
 // SignUpForm.tsx
 import type { ChangeEvent } from "react";
 import { useSignUp } from "./hooks/useSignUp";
-import { imagePaths } from "./constants";
+import { EyeIcon, EyeOffIcon } from "@/components/icons/Icons";
 import { usePasswordVisibility } from "./hooks/usePasswordVisibility";
 import { Field, FieldContent, FieldDescription, FieldTitle, FieldLabel } from '@/components/ui/field';
 import { RadioGroup, RadioGroupItem } from '@/components/animate-ui/components/radix/radio-group';
@@ -64,9 +64,11 @@ export default function SignUpForm() {
                         type="text" 
                         className={`Input ${usernameClass}`} 
                         id="signup_username"  
-                        placeholder="Enter Your Name..." value={username}
+                        placeholder="Enter Your Name..." 
+                        value={username}
                         aria-describedby="signup_username_error"
-                        onChange={handleUsernameChange} /> 
+                        onChange={handleUsernameChange} 
+                    /> 
                 </div>
     
                 <span className="Input_Error_Message Stylized" id="signup_username_error" aria-live="polite">{usernameErrorMsg}</span>
@@ -82,62 +84,83 @@ export default function SignUpForm() {
                         type="email" 
                         className={`Input ${emailClass}`} 
                         id="signup-email" 
-                        placeholder="Enter Your Email..." value={email} 
+                        placeholder="Enter Your Email..." 
+                        value={email} 
                         autoComplete="email"
                         aria-describedby="signUp_email_error"
-                        onChange={handleEmailChange} />  
+                        onChange={handleEmailChange} 
+                    />  
                 </div>
     
                 <span className="Input_Error_Message Stylized" id="signUp_email_error" aria-live="polite">{emailErrorMsg}</span>
             </div>
 
-            <div className="PasswordRow">
-                <div className="InputBox_Outer">
-                    <label className="Label" htmlFor="signup-password">
-                        <span className="Label_Text Stylized">Password</span>
-                    </label>
-                    
-                    <div className="Nameplate">
-                        <input 
-                            type={isVisible("signup-password") ? "text" : "password"}
-                            className={`Input ${passwordClass}`} 
-                            id="signup-password" 
-                            placeholder="Choose a Password..." value={password}
-                            aria-describedby="signUp_password_error"
-                            onChange={handlePasswordChange} />  
 
-                        <button type="button" className="Password_Icon_Btn" onClick={handleTogglePassword}>
-                            <img src={isVisible("signup-password") ? imagePaths["eye_visible"] : imagePaths["eye_hidden"]} 
-                                alt="Toggle Password Visibility" />
-                        </button>
-                    </div>
-        
-                    <span className="Input_Error_Message Stylized" id="signUp_password_error" aria-live="polite">{passwordErrorMsg}</span>
-                </div>
+            <div className="InputBox_Outer">
+                <label className="Label" htmlFor="signup-password">
+                    <span className="Label_Text Stylized">Password</span>
+                </label>
                 
-                <div className="InputBox_Outer">
-                    <label className="Label" htmlFor="signup-password-confirm">
-                        <span className="Label_Text Stylized">Confirm Password</span>
-                    </label>
-                    
-                    <div className="Nameplate">
-                        <input 
-                            type={isVisible("signup-password-confirm") ? "text" : "password"}
-                            className={`Input ${confirmPasswordClass}`} 
-                            id="signup-password-confirm" 
-                            placeholder="Confirm Password..." 
-                            aria-describedby="signUp_password_confirm_error"
-                            onChange={handleConfirmPasswordChange} />  
+                <div className="Nameplate">
+                    <input 
+                        type={isVisible("signup-password") ? "text" : "password"}
+                        className={`Input ${passwordClass}`} 
+                        id="signup-password" 
+                        placeholder="Choose a Password..." 
+                        value={password}
+                        aria-describedby="signUp_password_error"
+                        onChange={handlePasswordChange} 
+                    />  
 
-                        <button type="button" className="Password_Icon_Btn" onClick={handleToggleConfirmPassword}>
-                            <img src={isVisible("signup-password-confirm") ? imagePaths["eye_visible"] : imagePaths["eye_hidden"]} 
-                                alt="Toggle Password Visibility" />
-                        </button>
-                    </div>
-        
-                    <span className="Input_Error_Message Stylized" id="signUp_password_confirm_error" aria-live="polite">{confirmPasswordErrorMsg}</span>
+                    <button
+                        type="button"
+                        className="Password_Icon_Btn"
+                        onClick={handleTogglePassword}
+                        aria-label={isVisible("signup-password") ? "Hide password" : "Show password"}
+                        aria-pressed={isVisible("signup-password")}
+                    >
+                        {isVisible("signup-password") 
+                            ? <EyeIcon size={22} /> 
+                            : <EyeOffIcon size={22} />
+                        }
+                    </button>
                 </div>
+    
+                <span className="Input_Error_Message Stylized" id="signUp_password_error" aria-live="polite">{passwordErrorMsg}</span>
             </div>
+            
+            <div className="InputBox_Outer">
+                <label className="Label" htmlFor="signup-password-confirm">
+                    <span className="Label_Text Stylized">Confirm Password</span>
+                </label>
+                
+                <div className="Nameplate">
+                    <input 
+                        type={isVisible("signup-password-confirm") ? "text" : "password"}
+                        className={`Input ${confirmPasswordClass}`} 
+                        id="signup-password-confirm" 
+                        placeholder="Confirm Password..." 
+                        aria-describedby="signUp_password_confirm_error"
+                        onChange={handleConfirmPasswordChange} 
+                    />  
+
+                    <button
+                        type="button"
+                        className="Password_Icon_Btn"
+                        onClick={handleToggleConfirmPassword}
+                        aria-label={isVisible("signup-password-confirm") ? "Hide password" : "Show password"}
+                        aria-pressed={isVisible("signup-password-confirm")}
+                    >
+                        {isVisible("signup-password-confirm") 
+                            ? <EyeIcon size={22} /> 
+                            : <EyeOffIcon size={22} />
+                        }
+                    </button>
+                </div>
+    
+                <span className="Input_Error_Message Stylized" id="signUp_password_confirm_error" aria-live="polite">{confirmPasswordErrorMsg}</span>
+            </div>
+            
     
             <div className="InputBox_Outer">
                 <span id="role-label" className="Label_Text Stylized">I am a...</span>

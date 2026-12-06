@@ -1,7 +1,7 @@
 // SignInForm.tsx 
 import type { ChangeEvent } from "react";
 import { useSignIn } from "./hooks/useSignIn";
-import { imagePaths } from "./constants";
+import { EyeIcon, EyeOffIcon } from "@/components/icons/Icons";
 import { usePasswordVisibility } from "./hooks/usePasswordVisibility";
 
 export default function SignInForm() {
@@ -37,10 +37,14 @@ export default function SignInForm() {
     
                 <div className="Nameplate">
                     <input 
-                        type="email" className="Input" id="login-username" 
-                        placeholder="Email..." value={email}
+                        type="email" 
+                        className="Input" 
+                        id="login-username" 
+                        placeholder="Email..." 
+                        value={email}
                         autoComplete="email"
-                        onChange={handleEmailChange} /> 
+                        onChange={handleEmailChange} 
+                    /> 
                 </div>
             </div>
     
@@ -52,14 +56,25 @@ export default function SignInForm() {
                 <div className="Nameplate">
                     <input 
                         type={isVisible("login-password") ? "text" : "password"}
-                        className="Input" id="login-password" 
-                        placeholder="Password..." value={password}
+                        className="Input" 
+                        id="login-password" 
+                        placeholder="Password..." 
+                        value={password}
                         autoComplete="current-password"
-                        onChange={handlePasswordChange} />
+                        onChange={handlePasswordChange} 
+                    />
 
-                    <button type="button" className="Password_Icon_Btn" onClick={handleTogglePassword}>
-                        <img src={isVisible("login-password") ? imagePaths["eye_visible"] : imagePaths["eye_hidden"]}
-                            alt="Toggle Password Visibility" />
+                    <button
+                        type="button"
+                        className="Password_Icon_Btn"
+                        onClick={handleTogglePassword}
+                        aria-label={isVisible("login-password") ? "Hide password" : "Show password"}
+                        aria-pressed={isVisible("login-password")}
+                    >
+                        {isVisible("login-password") 
+                            ? <EyeIcon size={22} /> 
+                            : <EyeOffIcon size={22} />
+                        }
                     </button>
                 </div>
             </div>

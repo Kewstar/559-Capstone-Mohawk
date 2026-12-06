@@ -278,19 +278,6 @@
 		background: none;
 	}
 
-	.PasswordRow {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 14px;
-		width: 100%;
-	}
-
-	@media (max-width: 560px) {
-		.PasswordRow {
-			grid-template-columns: 1fr;
-		}
-	}
-
 
 	/* —— Nameplate Section —— */
 	.Nameplate {
@@ -376,17 +363,16 @@
 		border: none;
 		background: none;
 		cursor: pointer;
+		color: var(--ink);
 	}
 
-	.Password_Icon_Btn img {
-		width: 22px;
-		height: 22px;
+	.Password_Icon_Btn svg {
 		opacity: 0.7;
 		transition: opacity 0.2s ease;
 	}
 
-	.Password_Icon_Btn:hover img,
-	.Password_Icon_Btn:focus-visible img {
+	.Password_Icon_Btn:hover svg,
+	.Password_Icon_Btn:focus-visible svg {
 		opacity: 1;
 	}
 
@@ -563,7 +549,7 @@
 		.TabsTrigger[data-state="inactive"],
 		.RoleSticker,
 		.StickerSubmit,
-		.Password_Icon_Btn img {
+		.Password_Icon_Btn svg {
 			transition: none;
 		}
 
