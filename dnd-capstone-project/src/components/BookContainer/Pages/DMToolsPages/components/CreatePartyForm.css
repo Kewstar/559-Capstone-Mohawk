@@ -1,0 +1,43 @@
+/* CreatePartyForm.css — styles for CreatePartyForm.tsx. */
+@scope (.CreatePartyForm) {
+
+    :scope {
+        --sticker-fill: var(--sticker-mint);
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+        padding: 0.6rem 0.8rem;
+    }
+
+    .CreatePartyLabel {
+        font-weight: 700;
+        font-size: 0.9rem;
+    }
+
+    /* The name box takes the room; the button keeps its size. */
+    .CreatePartyRow {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+    }
+
+    .CreatePartyRow .PageInput {
+        flex: 1 1 auto;
+        min-width: 0;
+        font-size: 0.95rem;
+    }
+
+    .CreatePartyButton {
+        flex: none;
+        padding: 3px 14px;
+        border-width: 3px;
+        font-size: 0.8rem;
+        background-color: color-mix(in srgb, var(--sticker-fill) 45%, #FFFFFF);
+    }
+
+    .CreatePartyButton:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+}

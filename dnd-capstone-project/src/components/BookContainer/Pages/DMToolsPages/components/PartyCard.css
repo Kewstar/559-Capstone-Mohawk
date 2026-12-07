@@ -1,0 +1,133 @@
+/* PartyCard.css — styles for PartyCard.tsx. */
+@scope (.PartyCard) {
+
+    :scope {
+        --sticker-fill: var(--sticker-butter);
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        padding: 0.6rem 0.8rem 0.7rem;
+        cursor: pointer;
+    }
+
+    /* The selected party: a darker border, so it's clear which members the right page shows. */
+    :scope.IsSelected {
+        outline: 3px solid #BA7517;
+        outline-offset: -3px;
+        cursor: default;
+    }
+
+    /* —— Name —— */
+    .PartyName,
+    .PartyNameInput {
+        margin: 0;
+        font-size: 1.05rem;
+        font-weight: 700;
+    }
+
+    /* Plain text: padding is enough, since there's no line to keep clear of the delete button. */
+    .PartyName {
+        padding-right: 2.4rem;
+    }
+
+    /* The underlined box: shrunk by a margin, so its underline stops before the delete button. */
+    .PartyNameInput {
+        box-sizing: border-box;
+        width: calc(100% - 2.4rem);
+        margin-right: 2.4rem;
+        font-family: inherit;
+    }
+
+    /* —— Member count (also the keyboard way to select) —— */
+    .PartyMemberCount {
+        align-self: flex-start;
+        padding: 0;
+        font: inherit;
+        font-size: 0.8rem;
+        color: var(--ink-soft);
+        background: none;
+        border: none;
+        cursor: pointer;
+    }
+
+    .PartyMemberCount:hover,
+    .PartyMemberCount:focus-visible {
+        text-decoration: underline;
+    }
+
+    /* —— Invite code —— */
+    .InviteCodeArea {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+    }
+
+    .InviteCodeLabel {
+        font-size: 0.75rem;
+        color: var(--ink-soft);
+    }
+
+    /* All 32 characters on one line, in a fixed-width font so every code is the same length. */
+    .InviteCode {
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        padding: 0.2rem 0.6rem;
+        font-family: ui-monospace, "Consolas", "Courier New", monospace;
+        font-size: 0.75rem;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+        overflow-x: auto;
+        background: #FFFFFF;
+        border: 2px solid #FFFFFF;
+        border-radius: 999px;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+        user-select: all;
+        cursor: text;
+    }
+
+    .InviteCodeActions {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .PartyActionButton {
+        padding: 2px 12px;
+        border-width: 3px;
+        font-size: 0.75rem;
+        background-color: color-mix(in srgb, var(--sticker-fill) 45%, #FFFFFF);
+    }
+
+    /* —— Delete: the round red trash sticker, top right —— */
+    .PartyDelete {
+        --sticker-tilt: -8deg;
+        position: absolute;
+        top: 0.45rem;
+        right: 0.45rem;
+        display: grid;
+        place-items: center;
+        box-sizing: border-box;
+        width: 1.9rem;
+        height: 1.9rem;
+        padding: 0;
+        color: #A32D2D;
+        background-color: color-mix(in srgb, #A32D2D 14%, #FFFFFF);
+        border: 3px solid #FFFFFF;
+        border-radius: 50%;
+        box-shadow:
+            0 0 0 1px rgba(0, 0, 0, 0.08),
+            0 2px 5px rgba(60, 40, 10, 0.25);
+        cursor: pointer;
+    }
+
+    .PartyDelete:hover {
+        background-color: color-mix(in srgb, #A32D2D 24%, #FFFFFF);
+    }
+
+    .PartyDelete:focus-visible {
+        outline: 3px solid #A32D2D;
+        outline-offset: 2px;
+    }
+
+}

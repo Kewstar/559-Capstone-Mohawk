@@ -1,0 +1,40 @@
+/* ManageParties.css — layout for the Manage Parties pages. */
+@scope (.ManagePartiesColumn) {
+
+    :scope {
+        display: flex;
+        flex-direction: column;
+        gap: 0.7rem;
+        width: 90%;
+        margin-inline: auto;
+        padding-bottom: 1rem;
+    }
+
+    .ChoiceBubble {
+        width: 100%;
+    }
+
+    .ManagePartiesNote {
+        text-align: center;
+        color: var(--ink-soft);
+    }
+
+    .ManagePartiesError {
+        padding: 0.4rem 0.6rem;
+        color: #791F1F;
+        text-align: center;
+        background: rgba(247, 193, 193, 0.6);
+        border-radius: 8px;
+    }
+
+    /* No parties yet: a dashed slot where the first card will go. */
+    .PartyEmptySlot {
+        padding: 1rem;
+        font-size: 0.85rem;
+        text-align: center;
+        color: var(--ink-soft);
+        border: 2px dashed rgba(74, 59, 34, 0.35);
+        border-radius: 12px;
+    }
+
+}

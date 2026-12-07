@@ -1,12 +1,12 @@
 // DMToolsPages.tsx 
 import type { PageSection } from "../../types";
 
-import { ManagePartiesBlock1, ManagePartiesBlock2 } from "./ManageParties/ManageParties";
+import { ManagePartiesBlockLeft, ManagePartiesBlockRight } from "./ManageParties/ManageParties";
 
 export const DM_TOOLS_SECTIONS: PageSection[] = [
     {
         key: 'dm_tools_manage_parties',      
         label: 'MANAGE PARTIES',      
-        blocks: [<ManagePartiesBlock1 />, <ManagePartiesBlock2 />]   
+        blocks: [<ManagePartiesBlockLeft />, <ManagePartiesBlockRight />]   
     },
 ];
