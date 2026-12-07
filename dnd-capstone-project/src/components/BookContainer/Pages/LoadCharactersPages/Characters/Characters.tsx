@@ -1,8 +1,8 @@
 // Characters.tsx
 import './Characters.css'
-import type { CharacterSummary } from "@shared/character/summaryTypes";
+import type { OwnCharacterSummary } from "@shared/character/summaryTypes";
 import { NoFlip } from "../../hooks/NoFlip"
-import { CharacterSummaryCard } from "./CharacterSummaryCard";
+import { CharacterSummaryCard } from "../components/CharacterSummaryCard";
 import { useBookMode } from "@/components/BookContainer/BookModeContextProvider";
 import { NAMELESS_CHARACTER } from '@/character/helpers/describeHelpers';
 import { useCharacterList } from './useCharacterList';
@@ -47,7 +47,7 @@ export function CharacterBlockLeft() {
      */
     async function handleDelete(characterId: number) {
         /** Finds the character being deleted, for its name. */
-        function isTarget(summary: CharacterSummary) {
+        function isTarget(summary: OwnCharacterSummary) {
             return summary.id === characterId;
         }
  
@@ -73,7 +73,7 @@ export function CharacterBlockLeft() {
      *
      * @returns a list item holding the card.
      */
-    function renderCharacterCard(characterSummary: CharacterSummary) {
+    function renderCharacterCard(characterSummary: OwnCharacterSummary) {
         const isOpeningThisCharacter: boolean = (characterSummary.id === openingCharacterId);
         
         return (

@@ -2,34 +2,34 @@
 import "./CharacterSummaryCard.css";
 // import { NAMELESS_CHARACTER } from "@/character/helpers/describeHelpers";
 import { describeSummaryDetails, getSummaryStickerIndex } from "./characterSummaryHelpers";
-import type { CharacterSummary } from "@shared/character/summaryTypes";
+import type { CharacterSummary, SummaryParty } from "@shared/character/summaryTypes";
 import { Portrait } from "@/character/components/Portrait";
 import { getDisplayName } from "@/character/helpers/describeHelpers";
 import { OpenBookIcon, PencilIcon, TrashIcon } from "@/components/icons/Icons";
 import type { OpenMode } from "@/character/useOpenCharacter";
 
 
-/** A party the character is in. */
-export interface SummaryParty {
-    id: number;
-    name: string;
-}
-
 interface CharacterSummaryCardProps {
     /** The character to show. */
     chSummary: CharacterSummary;
     
+    /** The username who owns this character, shown under its details. Leave out on your own characters. */
+    playedBy?: string;
+
     /** The party the character is in, or null/undefined when it isn't in one. */
     party?: SummaryParty | null;
     
     /** Opens the character's view page. */
     onView: (characterId: number) => void;
 
-    /** Opens the charcter's edit page. */
-    onEdit: (characterId: number) => void
+    /** Opens the charcter's edit page. Optional, to hide the edit button. */
+    onEdit?: (characterId: number) => void
     
-    /** Deletes the character. The parent should ask the user to confirm first. */
+    /** Deletes the character, or removes it. The parent should ask the user to confirm first. */
     onDelete: (characterId: number) => void;
+
+    /** The delete button's accessible name and tooltip. Defaults to "Delete <name>". */
+    deleteLabel?: string;
     
     /** Takes the character out of its party. Only needed when `party` is given. */
     onLeaveParty?: (partyId: number) => void;
@@ -58,9 +58,11 @@ interface CharacterSummaryCardProps {
 export function CharacterSummaryCard({ 
     chSummary, 
     party, 
+    playedBy,
     onView,
     onEdit,
     onDelete, 
+    deleteLabel,
     onLeaveParty, 
     openingMode = null,
     isViewDisabled = false 
@@ -77,7 +79,7 @@ export function CharacterSummaryCard({
 
     /** Opens this edit character's page. */
     function handleEdit() {
-        onEdit(chSummary.id);
+        onEdit?.(chSummary.id);
     }
 
     /** Asks the parent to delete this character. */
@@ -98,7 +100,13 @@ export function CharacterSummaryCard({
             data-sticker={getSummaryStickerIndex(chSummary.id)}
             aria-label={name}
         >
-            <button type="button" className="SummaryDelete StickerTilt" onClick={handleDelete} aria-label={`Delete ${name}`} title="Delete">
+            <button 
+                type="button" 
+                className="SummaryDelete StickerTilt" 
+                onClick={handleDelete}
+                aria-label={deleteLabel ?? `Delete ${name}`} 
+                title={deleteLabel ?? "Delete"}
+            >
                 <TrashIcon size={18} />
             </button>
 
@@ -112,6 +120,9 @@ export function CharacterSummaryCard({
             <div className="SummaryInfo">
                 <h3 className="SummaryName">{name}</h3>
                 <p className="SummaryDetails">{describeSummaryDetails(chSummary)}</p>
+                {playedBy && 
+                    <p className="SummaryPlayer">Played by {playedBy}</p>
+                }
 
                 {party &&
                     <div className="SummaryPartyRow">
@@ -138,16 +149,19 @@ export function CharacterSummaryCard({
                         <OpenBookIcon size={14} />
                         <span>{isOpeningToView ? "Loading…" : "View"}</span>
                     </button>
-                    <button
-                        type="button"
-                        className="StickerBtn StickerTilt SummaryButton"
-                        onClick={handleEdit}
-                        disabled={isBusy || isViewDisabled} 
-                        aria-busy={isOpeningToEdit}
-                    >
-                        <PencilIcon />
-                        <span>{isOpeningToEdit ? "Loading…" : "Edit"}</span>
-                    </button>
+                    
+                    {onEdit &&
+                        <button
+                            type="button"
+                            className="StickerBtn StickerTilt SummaryButton"
+                            onClick={handleEdit}
+                            disabled={isBusy || isViewDisabled} 
+                            aria-busy={isOpeningToEdit}
+                        >
+                            <PencilIcon />
+                            <span>{isOpeningToEdit ? "Loading…" : "Edit"}</span>
+                        </button>
+                    }
                 </div>
             </div>
         </article>

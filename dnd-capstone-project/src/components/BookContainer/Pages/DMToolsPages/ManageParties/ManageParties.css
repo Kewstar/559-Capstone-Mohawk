@@ -37,4 +37,17 @@
         border-radius: 12px;
     }
 
+    /* Members, one card per line, tilting alternately like the character list. */
+    .MemberList {
+        display: flex;
+        flex-direction: column;
+        gap: 0.7rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .MemberList > li:nth-child(odd) > .CharacterSummaryCard  { rotate: -0.6deg; }
+    .MemberList > li:nth-child(even) > .CharacterSummaryCard { rotate: 0.6deg; }
+
 }

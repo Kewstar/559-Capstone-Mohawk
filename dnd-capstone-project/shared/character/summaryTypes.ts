@@ -21,3 +21,18 @@ export interface CharacterSummary {
     updated_at: string;
     character_classes: CharacterClassSummary[];
 }
+
+
+/** A party the character is in. */
+export interface SummaryParty {
+    id: number;
+    name: string;
+}
+
+
+/** A character in your own list, with the party it's in (at most one). */
+export interface OwnCharacterSummary extends CharacterSummary {
+    membership: { 
+        party: SummaryParty | null 
+    }[];
+}

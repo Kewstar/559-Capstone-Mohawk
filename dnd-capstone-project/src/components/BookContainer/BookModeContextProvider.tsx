@@ -6,6 +6,7 @@ import type { CharacterFullData } from '@shared/character/fullDataTypes';
 import { NewCharacterProvider } from "./Pages/NewCharacterPages/NewCharacterContext";
 import { ViewCharacterProvider } from './Pages/ViewCharacterPages/ViewCharacterContext';
 import { DMToolsProvider } from './Pages/DMToolsPages/DMToolsContext';
+import { LoadCharactersProvider } from './Pages/LoadCharactersPages/LoadCharactersContext';
 
 
 /** The current BookMode. Provides a way for any page to change it. */
@@ -117,6 +118,9 @@ function renderModeProvider(
     switch (bookMode) {
         case "newCharacter":
             return <NewCharacterProvider>{children}</NewCharacterProvider>;
+
+        case "loadCharacter":
+            return <LoadCharactersProvider>{children}</LoadCharactersProvider>;
 
         case "viewCharacter":
             return <ViewCharacterProvider character={viewedCharacter}>{children}</ViewCharacterProvider>;

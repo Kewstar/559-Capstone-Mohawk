@@ -1,7 +1,7 @@
 // useCharacterList.ts
 import { useEffect, useState } from "react";
 import { authFetch, readErrorMessage } from "@/lib/api";
-import type { CharacterSummary } from "@shared/character/summaryTypes";
+import type { OwnCharacterSummary } from "@shared/character/summaryTypes";
 
 
 const LOAD_ERROR = "ERROR: Could Not Load Characters.";
@@ -22,7 +22,7 @@ const DELETE_ERROR = "ERROR: Could Not Delete Character.";
  *      - `deleteCharacter`: deletes a character and removes it from the list. Resolves to true when it worked.
  */
 export function useCharacterList() {
-    const [characters, setCharacters] = useState<CharacterSummary[]>([]);
+    const [characters, setCharacters] = useState<OwnCharacterSummary[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
@@ -48,7 +48,7 @@ export function useCharacterList() {
                 }
 
                 const body: unknown = await res.json();
-                setCharacters(Array.isArray(body) ? body as CharacterSummary[] : []);
+                setCharacters(Array.isArray(body) ? body as OwnCharacterSummary[] : []);
 
             } 
             catch (caught) {
@@ -105,7 +105,7 @@ export function useCharacterList() {
             }
 
             /** Keeps every character except the deleted one. */
-            function isNotDeleted(summary: CharacterSummary) {
+            function isNotDeleted(summary: OwnCharacterSummary) {
                 return summary.id !== characterId;
             }
 

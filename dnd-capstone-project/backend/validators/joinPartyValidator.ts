@@ -1,12 +1,7 @@
 // joinPartyValidator.ts
-import type { JoinPartyPayload } from '@shared/party/partyTypes';
+import { INVITE_CODE_PATTERN, type JoinPartyPayload } from '@shared/party/partyTypes';
 import type { ValidationResult } from './types';
 import { isRecord } from './validatorHelpers';
-
-
-/** Invite codes are a UUID without its dashes. 
- 32 hexadecimal characters. */
-const INVITE_CODE_PATTERN = /^[0-9a-f]{32}$/i;
 
 
 /**

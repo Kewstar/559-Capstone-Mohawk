@@ -1,10 +1,12 @@
 // ManageParties.tsx
 import './ManageParties.css';
-import type { DMParty } from "@shared/party/partyTypes";
+import type { DMParty, PartyMember } from "@shared/party/partyTypes";
 import { useDMTools } from "../DMToolsContext";
 import { PartyCard } from "../components/PartyCard";
 import { NoFlip } from "../../hooks/NoFlip";
 import { CreatePartyForm } from "../components/CreatePartyForm";
+import { useOpenCharacter } from '@/character/useOpenCharacter';
+import { CharacterSummaryCard } from '../../LoadCharactersPages/components/CharacterSummaryCard';
 
 
 /** 
@@ -57,11 +59,69 @@ export function ManagePartiesBlockLeft() {
 
 /** The right page: the selected party's members. Coming next. */
 export function ManagePartiesBlockRight() {
-    const { selectedParty } = useDMTools();
+    const { selectedParty, removeMember } = useDMTools();
+    const { openingCharacterId, openingMode, openCharacter } = useOpenCharacter()
+
+    if (!selectedParty) {
+        return (
+            <NoFlip className="ManagePartiesColumn"> 
+                <h1 className="OutlineBlue Stylized">MEMBERS</h1>
+                <p className="PartyEmptySlot">Create a party to see its members.</p>
+            </NoFlip>
+        );
+    }
+
+    const party = selectedParty;
+
+    /**
+     * Opens a member's character, read-only.
+     * @param characterId the character.
+     */
+    function handleView(characterId: number) {
+        openCharacter(characterId, "view");
+    }
+
+    /**
+     * Renders one party member as a summary card. 
+     * Removing doesn't ask first since they can rejoin with the code.
+     *
+     * @param partyMember One character in the party.
+     *
+     * @returns the list item.
+     */
+    function renderPartyMember(partyMember: PartyMember) {
+        const isOpeningThis = (openingCharacterId === partyMember.character.id);
+
+        /** Takes this PartyMember out of the party. */
+        function handleRemove() {
+            removeMember(party.id, partyMember.member_id)
+        }
+
+        return (
+            <li key={partyMember.member_id}>
+                <CharacterSummaryCard
+                    chSummary={partyMember.character}
+                    playedBy={partyMember.user?.username}
+                    onView={handleView}
+                    onDelete={handleRemove}
+                    deleteLabel={`Remove ${partyMember.character.name} from ${party.name}`}
+                    openingMode={isOpeningThis ? openingMode : null}
+                    isViewDisabled={(openingCharacterId !== null) && (!isOpeningThis)}
+                />
+            </li>
+        );
+    }
+
 
     return (
         <NoFlip className="ManagePartiesColumn">
-            <h1 className="OutlineBlue Stylized">{selectedParty ? selectedParty.name.toUpperCase() : "MEMBERS"}</h1>
+            <h1 className="OutlineBlue Stylized">{party.name.toUpperCase()}</h1>
+
+            {party.members.length > 0 && (
+                <ul className="MemberList">{party.members.map(renderPartyMember)}</ul>
+            )}
+
+            <p className="PartyEmptySlot">Share the invite code to add players.</p>
         </NoFlip>
     );
 }

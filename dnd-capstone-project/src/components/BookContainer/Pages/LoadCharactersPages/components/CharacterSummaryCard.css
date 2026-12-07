@@ -35,7 +35,8 @@
 
     .SummaryInfo {
         flex: 1;
-        min-width: 0;   /* lets long names wrap instead of stretching the card */
+        /* lets long names wrap instead of stretching the card */
+        min-width: 0;
     }
 
     .SummaryName {
@@ -44,6 +45,12 @@
         font-weight: 600;
         overflow-wrap: anywhere;
         padding-right: 2rem;
+    }
+
+    .SummaryPlayer {
+        margin: 0;
+        font-size: 0.8rem;
+        color: var(--ink-soft);
     }
 
     .SummaryDetails {

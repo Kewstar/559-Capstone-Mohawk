@@ -1,7 +1,7 @@
 // charactersModel.ts
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { BuildUpdatePayload, CharacterPayload } from "@shared/character/payloadTypes";
-import type { CharacterSummary } from "@shared/character/summaryTypes";
+import type { OwnCharacterSummary } from "@shared/character/summaryTypes";
 import type { CharacterFullData } from "@shared/character/fullDataTypes";
 import type { EquipmentUpdatePayload, EquippedCountChange, HitDiceUsagePayload, PlayStatePatch, PreparedSpellPayload, SpellSlotUsagePayload } from "@shared/character/playStateTypes";
 
@@ -57,11 +57,18 @@ export const CHARACTER_SUMMARY_COLUMNS = `
 export async function getUserCharactersSummary(supabase: SupabaseClient, userId: string) {
     return supabase
         .from('characters')
-        .select(CHARACTER_SUMMARY_COLUMNS)
+        .select(`
+            ${CHARACTER_SUMMARY_COLUMNS},
+            membership: party_members!party_members_character_id_user_id_fkey ( 
+                party: parties ( 
+                    id, name 
+                ) 
+            )
+        `)
         .eq('user_id', userId)
         .order('updated_at', { ascending: false })
         .order('position', { referencedTable: 'character_classes' })
-        .overrideTypes<CharacterSummary[], { merge: false }>();
+        .overrideTypes<OwnCharacterSummary[], { merge: false }>();
 }
 
 

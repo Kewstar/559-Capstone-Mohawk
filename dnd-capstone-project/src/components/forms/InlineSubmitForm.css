@@ -1,0 +1,54 @@
+/* InlineSubmitForm.css — styles for InlineSubmitForm.tsx. */
+@scope (.InlineSubmitForm) {
+
+    :scope {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+        padding: 0.6rem 0.8rem;
+    }
+
+    .InlineSubmitLabel {
+        font-weight: 700;
+        font-size: 0.9rem;
+    }
+
+    .InlineSubmitHint {
+        margin: -0.2rem 0 0;
+        font-size: 0.75rem;
+        color: var(--ink-soft);
+    }
+
+    /* The box takes the room; the button keeps its size. */
+    .InlineSubmitRow {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+    }
+
+    .InlineSubmitRow .PageInput {
+        flex: 1 1 auto;
+        min-width: 0;
+        font-size: 0.95rem;
+    }
+
+    /* For codes: every character the same width. */
+    .InlineSubmitRow .PageInput.MonospaceInput {
+        font-family: ui-monospace, "Consolas", "Courier New", monospace;
+        font-size: 0.8rem;
+    }
+
+    .InlineSubmitButton {
+        flex: none;
+        padding: 3px 14px;
+        border-width: 3px;
+        font-size: 0.8rem;
+        background-color: color-mix(in srgb, var(--sticker-fill, var(--sticker-cream)) 45%, #FFFFFF);
+    }
+
+    .InlineSubmitButton:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+}

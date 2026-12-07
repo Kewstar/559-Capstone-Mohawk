@@ -1,6 +1,6 @@
 // characterSummaryHelpers.ts
 import { describeClasses, describeRace, type ClassLabel } from "@/character/helpers/describeHelpers";
-import type { CharacterClassSummary, CharacterSummary } from "@shared/character/summaryTypes";
+import type { CharacterClassSummary, CharacterSummary, OwnCharacterSummary, SummaryParty } from "@shared/character/summaryTypes";
 
 
 /**
@@ -97,4 +97,15 @@ export const SUMMARY_STICKER_COUNT = 9;
  */
 export function getSummaryStickerIndex(characterId: number): number {
     return characterId % SUMMARY_STICKER_COUNT;
+}
+
+
+
+/**
+ * Finds the party a character is in, from its list entry.
+ * @param summary the character.
+ * @returns the party's id and name, or null when it isn't in one.
+ */
+export function getSummaryParty(summary: OwnCharacterSummary): SummaryParty | null {
+    return summary.membership[0]?.party ?? null;
 }
