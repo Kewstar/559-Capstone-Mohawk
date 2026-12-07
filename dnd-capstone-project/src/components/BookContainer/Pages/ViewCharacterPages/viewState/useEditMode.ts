@@ -1,34 +1,31 @@
 // useEditMode.ts
 import { useState } from "react";
-import { useAuth } from "@/context/AuthContext";
 import type { EditMode } from "./types";
 
 
 /**
- * Whether an owner's sheet opens in edit mode.
+ * Whether an editable sheet opens in edit mode.
  * Viewers who can't edit always see it read-only.
  */
 const START_IN_EDIT_MODE = true;
 
 
 /**
- * Decides whether the viewer can edit the sheet, and tracks edit mode.
+ * Tracks edit mode for a sheet the viewer may or may not edit.
  *
- * @remarks This is only the interface layer; the server's ownership check is the real protection.
+ * @remarks `canEdit` comes from the server (owner, or the party's DM in the DM role).
+ *          This is only the interface layer; RLS and requireCharacterEditor are the real protection.
  *
- * @param ownerId the character owner's auth user id.
+ * @param canEdit whether the signed-in user may edit this character.
  *
  * @returns the edit mode.
  */
-export function useEditMode(ownerId: string): EditMode {
-    const { user } = useAuth();
+export function useEditMode(canEdit: boolean): EditMode {
     const [isEditingRequested, setIsEditingRequested] = useState(START_IN_EDIT_MODE);
-
-    /** Only the owner can edit. Party members viewing the sheet never can. */
-    const canEdit: boolean = ( (user !== null) && (user.id === ownerId) );
 
     /** Editing is on only when it was switched on and the viewer is allowed to. */
     const isEditing: boolean = (canEdit && isEditingRequested);
+
 
     /** Switches edit mode on or off. Does nothing for viewers who can't edit. */
     function toggleEditing() {

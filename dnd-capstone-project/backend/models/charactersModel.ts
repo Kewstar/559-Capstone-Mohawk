@@ -158,31 +158,37 @@ export async function getSingleCharacterData(supabase: SupabaseClient, character
         .overrideTypes<CharacterFullData, { merge: false }>();
 }
 
+
+/**
+ * Checks whether the signed-in user can edit a character: its owner, or the DM (in the DM role) of the party it's in.
+ *
+ * @param supabase The signed-in user's client.
+ * @param characterId The character.
+ *
+ * @returns The RPC result; `data` is true when they can edit.
+ */
+export async function canManageCharacter(supabase: SupabaseClient, characterId: number) {
+    return await supabase.rpc('can_manage_character', { p_character_id: characterId });
+}
+
 //#region UPDATE 
 
 /**
- * Saves in-play values for one of the user's characters.
+ * Saves in-play values for a character.
  *
- * @remarks Filters by user_id as well as RLS, so only the owner's row can ever match.
+ * @remarks requireCharacterEditor and RLS limit this to the owner or their party's DM.
  *
  * @param supabase The request's client.
- * @param characterId The character.
- * @param userId The signed-in user.
+ * @param characterId The character (already checked by requireCharacterEditor).
  * @param patch The fields to save.
  *
- * @returns The updated row's id, or an empty list when the user doesn't own a character with that id.
+ * @returns The updated row's id, or an empty list when nothing matched.
  */
-export async function updateCharacterPlayState(
-    supabase: SupabaseClient,
-    characterId: number,
-    userId: string,
-    patch: PlayStatePatch
-) {
+export async function updateCharacterPlayState(supabase: SupabaseClient, characterId: number, patch: PlayStatePatch) {
     return supabase
         .from('characters')
         .update(patch)
         .eq('id', characterId)
-        .eq('user_id', userId)
         .select('id');
 }
 

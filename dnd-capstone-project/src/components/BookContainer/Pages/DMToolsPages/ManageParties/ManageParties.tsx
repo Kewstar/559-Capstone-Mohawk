@@ -77,7 +77,7 @@ export function ManagePartiesBlockRight() {
      * Opens a member's character, read-only.
      * @param characterId the character.
      */
-    function handleView(characterId: number) {
+    function handleViewPartyMember(characterId: number) {
         openCharacter(characterId, "view");
     }
 
@@ -93,8 +93,16 @@ export function ManagePartiesBlockRight() {
         const isOpeningThis = (openingCharacterId === partyMember.character.id);
 
         /** Takes this PartyMember out of the party. */
-        function handleRemove() {
+        function handleRemovePartyMember() {
             removeMember(party.id, partyMember.member_id)
+        }
+
+        /**
+         * Opens a PartyMember's character in the build editor.
+         * @param characterId the character.
+         */
+        function handleEditPartyMember(characterId: number) {
+            openCharacter(characterId, "edit");
         }
 
         return (
@@ -102,8 +110,9 @@ export function ManagePartiesBlockRight() {
                 <CharacterSummaryCard
                     chSummary={partyMember.character}
                     playedBy={partyMember.user?.username}
-                    onView={handleView}
-                    onDelete={handleRemove}
+                    onView={handleViewPartyMember}
+                    onEdit={handleEditPartyMember}
+                    onDelete={handleRemovePartyMember}
                     deleteLabel={`Remove ${partyMember.character.name} from ${party.name}`}
                     openingMode={isOpeningThis ? openingMode : null}
                     isViewDisabled={(openingCharacterId !== null) && (!isOpeningThis)}

@@ -2,7 +2,7 @@
 import { useState } from "react";
 import type { AbilityOverrides } from "@/character/helpers/checkHelpers";
 import type { AbilityKey } from "@/data/dnd5e_2014/abilities";
-import type { AttributeChoices } from "./types";
+import type { AbilityOverrideEdits, AttributeChoices } from "./types";
 
 
 /**
@@ -12,7 +12,7 @@ import type { AttributeChoices } from "./types";
  *
  * @returns the choices and the actions that change them.
  */
-export function useAttributeChoices(): AttributeChoices {
+export function useAttributeChoices(): AttributeChoices & AbilityOverrideEdits {
     const [abilityOverrides, setAbilityOverrides] = useState<AbilityOverrides>({});
     const [hasInspiration, setHasInspiration] = useState(false);
 

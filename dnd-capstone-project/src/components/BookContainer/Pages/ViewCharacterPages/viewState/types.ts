@@ -20,13 +20,18 @@ export interface EditMode {
 }
 
 
-/** The Attributes page's unsaved choices. */
+/** The Attributes page's choices. */
 export interface AttributeChoices {
     /** Skill, tool and vehicle rows using a different ability from their default. */
     abilityOverrides: AbilityOverrides;
-    setAbilityOverride: (rowIndex: string, ability: AbilityKey, defaultAbility: AbilityKey) => void;
     hasInspiration: boolean;
     setHasInspiration: (hasInspiration: boolean) => void;
+}
+
+
+/** Changing which ability a skill, tool or vehicle row uses. Only while editing. */
+export interface AbilityOverrideEdits {
+    setAbilityOverride: (rowIndex: string, ability: AbilityKey, defaultAbility: AbilityKey) => void;
 }
 
 

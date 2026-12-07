@@ -4,7 +4,7 @@ import { describeSummaryDetails, getSummaryStickerIndex } from "../LoadCharacter
 import type { CharacterSummary, SummaryParty } from "@shared/character/summaryTypes";
 import { Portrait } from "@/character/components/Portrait";
 import { getDisplayName } from "@/character/helpers/describeHelpers";
-import { OpenBookIcon, PencilIcon, TrashIcon } from "@/components/icons/Icons";
+import { OpenBookIcon, PencilIcon, TeamIcon, TrashIcon } from "@/components/icons/Icons";
 import type { OpenMode } from "@/character/useOpenCharacter";
 
 
@@ -132,44 +132,46 @@ export function CharacterSummaryCard({
                         <strong>Party:</strong> <span className="SummaryPartyName">{party.name}</span>
                     </p>
                 }
+            </div>
 
-                <div className="SummaryActions">
+            <div className="SummaryActions">
+                <button
+                    type="button"
+                    className="StickerBtn StickerTilt SummaryButton"
+                    onClick={handleView}
+                    disabled={isBusy || isViewDisabled}
+                    aria-busy={isOpeningToView}
+                >
+                    <OpenBookIcon size={14} />
+                    <span>{isOpeningToView ? "Loading…" : "View"}</span>
+                </button>
+                
+                {onEdit &&
                     <button
                         type="button"
                         className="StickerBtn StickerTilt SummaryButton"
-                        onClick={handleView}
-                        disabled={isBusy || isViewDisabled}
-                        aria-busy={isOpeningToView}
+                        onClick={handleEdit}
+                        disabled={isBusy || isViewDisabled} 
+                        aria-busy={isOpeningToEdit}
                     >
-                        <OpenBookIcon size={14} />
-                        <span>{isOpeningToView ? "Loading…" : "View"}</span>
+                        <PencilIcon />
+                        <span>{isOpeningToEdit ? "Loading…" : "Edit"}</span>
                     </button>
-                    
-                    {onEdit &&
-                        <button
-                            type="button"
-                            className="StickerBtn StickerTilt SummaryButton"
-                            onClick={handleEdit}
-                            disabled={isBusy || isViewDisabled} 
-                            aria-busy={isOpeningToEdit}
-                        >
-                            <PencilIcon />
-                            <span>{isOpeningToEdit ? "Loading…" : "Edit"}</span>
-                        </button>
-                    }
+                }
 
-                    {onSelect &&
-                        <button
-                            type="button"
-                            className="StickerBtn StickerTilt SummaryButton"
-                            onClick={handleSelect}
-                            aria-pressed={isSelected}
-                        >
-                            <span>Team</span>
-                        </button>
-                    }
-                </div>
+                {onSelect &&
+                    <button
+                        type="button"
+                        className="StickerBtn StickerTilt SummaryButton"
+                        onClick={handleSelect}
+                        aria-pressed={isSelected}
+                    >
+                        <TeamIcon size={14} />
+                        <span>Team</span>
+                    </button>
+                }
             </div>
+            
         </article>
     );
 }

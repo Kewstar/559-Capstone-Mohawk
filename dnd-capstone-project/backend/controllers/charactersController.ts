@@ -2,7 +2,7 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import { requireAuth } from '../middleware/requireAuth';
-import { deleteCharacter, getSingleCharacterData, getUserCharactersSummary, postNewCharacter, saveEquippedItems, saveHitDiceUsage, savePreparedSpell, saveSpellSlotUsage, updateCharacterBuild, updateCharacterPlayState } from '../models/charactersModel';
+import { canManageCharacter, deleteCharacter, getSingleCharacterData, getUserCharactersSummary, postNewCharacter, saveEquippedItems, saveHitDiceUsage, savePreparedSpell, saveSpellSlotUsage, updateCharacterBuild, updateCharacterPlayState } from '../models/charactersModel';
 import type { BuildUpdatePayload, CharacterPayload } from "@shared/character/payloadTypes";
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { validateCharacterPayload } from '../validators/characterPayloadValidator';
@@ -16,6 +16,9 @@ import { validateEquipmentUpdate } from '../validators/equipmentUpdateValidator'
 import { validatePreparedSpell } from '../validators/preparedSpellValidator';
 import { validateBuildUpdate } from '../validators/buildUpdateValidator';
 import { getCharacterParty } from '../models/partiesModel';
+import { parseRouteId } from '../lib/routeHelpers';
+import type { CharacterSheetResponse } from '@shared/character/fullDataTypes';
+import { requireCharacterEditor } from '../middleware/requireCharacterEditor';
 
 const charactersController = Router();
 
@@ -85,9 +88,9 @@ async function loadCharactersSummary(_req: Request, res: Response) {
  * @param res Carries the user and client from requireAuth. Responds with an object of CharacterFullData.
  */
 async function loadCharacterFullData(req: Request, res: Response) {
-    const characterId = Number(req.params.id);
+    const characterId = parseRouteId(req.params.id);
 
-    if (!Number.isInteger(characterId) || characterId <= 0) {
+    if (characterId === null) {
         res.status(400).json({ message: 'ERROR: Invalid Character Id.' });
         return;
     }
@@ -105,7 +108,15 @@ async function loadCharacterFullData(req: Request, res: Response) {
         return;
     }
 
-    res.json(data);
+    const { 
+        data: canEdit, error: editError 
+    } = await canManageCharacter(supabase, characterId);
+    
+    if (editError)
+        console.error('loadCharacterFullData can_edit:', editError);
+
+    const sheet: CharacterSheetResponse = { ...data, can_edit: canEdit === true };
+    res.json(sheet);
 }
 
 
@@ -145,22 +156,16 @@ async function loadCharacterParty(_req: Request, res: Response) {
  * @param req Params contain the character's `id`. The body was checked by validatePlayStatePatch.
  * @param res Responds 204 when saved, 400 for a bad id, or 404 when the user has no character with that id.
  */
-async function savePlayState(req: Request, res: Response) {
-    const characterId = Number(req.params.id);
-
-    if ( (!Number.isInteger(characterId)) || (characterId <= 0) ) {
-        res.status(400).json({ message: 'ERROR: Invalid Character Id.' });
-        return;
-    }
-
-    const user = res.locals.user as User;
+async function savePlayState(_req: Request, res: Response) {
+    const characterId = res.locals.characterId as number;
     const supabase = res.locals.supabase as SupabaseClient;
     const patch = res.locals.payload as PlayStatePatch;
 
-    const { data, error } = await updateCharacterPlayState(supabase, characterId, user.id, patch);
+    const { data, error } = await updateCharacterPlayState(supabase, characterId, patch);
 
     if (error) {
-        res.status(500).json({ message: 'ERROR: Could Not Save Changes.', error: error.message });
+        console.error('savePlayState:', error);
+        res.status(500).json({ message: 'ERROR: Could Not Save Changes.' });
         return;
     }
 
@@ -314,9 +319,9 @@ async function saveCharacterBuild(_req: Request, res: Response) {
  * @param res Responds 204 when deleted, 400 for a bad id, or 404 when there is no such character.
  */
 async function removeCharacter(req: Request, res: Response) {
-    const characterId = Number(req.params.id);
+    const characterId = parseRouteId(req.params.id);
 
-    if (!Number.isInteger(characterId) || characterId <= 0) {
+    if (characterId === null) {
         res.status(400).json({ message: 'ERROR: Invalid Character Id.' });
         return;
     }
@@ -349,12 +354,12 @@ charactersController.get('/', loadCharactersSummary);
 charactersController.get('/:id', loadCharacterFullData);
 charactersController.get('/:id/party', requireCharacterOwner, loadCharacterParty);
 
-charactersController.patch('/:id', validateBody(validatePlayStatePatch), savePlayState);
-charactersController.put('/:id/spell-slots', requireCharacterOwner, validateBody(validateSpellSlotUsage), saveSpellSlots);
-charactersController.put('/:id/hit-dice', requireCharacterOwner, validateBody(validateHitDiceUsage), saveHitDice);
-charactersController.put('/:id/equipped-items', requireCharacterOwner, validateBody(validateEquipmentUpdate), saveEquipment);
-charactersController.put('/:id/prepared-spells', requireCharacterOwner, validateBody(validatePreparedSpell), savePreparedSpells);
-charactersController.put('/:id/build', requireCharacterOwner, validateBody(validateBuildUpdate), saveCharacterBuild);
+charactersController.patch('/:id', requireCharacterEditor, validateBody(validatePlayStatePatch), savePlayState);
+charactersController.put('/:id/spell-slots', requireCharacterEditor, validateBody(validateSpellSlotUsage), saveSpellSlots);
+charactersController.put('/:id/hit-dice', requireCharacterEditor, validateBody(validateHitDiceUsage), saveHitDice);
+charactersController.put('/:id/equipped-items', requireCharacterEditor, validateBody(validateEquipmentUpdate), saveEquipment);
+charactersController.put('/:id/prepared-spells', requireCharacterEditor, validateBody(validatePreparedSpell), savePreparedSpells);
+charactersController.put('/:id/build', requireCharacterEditor, validateBody(validateBuildUpdate), saveCharacterBuild);
 
 charactersController.delete('/:id', removeCharacter);
 

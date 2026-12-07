@@ -2,12 +2,12 @@
 import "./ViewCharacterContext.css";
 import { createContext, useContext, type ReactNode } from "react";
 import { useViewCharacterDataState } from "./viewState/useViewCharacterDataState";
-import type { CharacterFullData } from "@shared/character/fullDataTypes";
+import type { CharacterFullData, CharacterSheetResponse } from "@shared/character/fullDataTypes";
 import { useBookMode } from "../../BookModeContextProvider";
 import type { LoadedCharacter } from "@/character/characterMapper";
 import type { CharacterDerivedValues } from "@/character/useCharacterDerivedValues";
 import type { ListControlState } from "./viewState/useListControls";
-import type { AttributeChoices, CoinEdits, EditMode, EquipmentEdits, HitDiceEdits, HPEdits, JournalEdits, SpellSlotEdits, SurvivalEdits } from "./viewState/types";
+import type { AbilityOverrideEdits, AttributeChoices, CoinEdits, EditMode, EquipmentEdits, HitDiceEdits, HPEdits, JournalEdits, SpellSlotEdits, SurvivalEdits } from "./viewState/types";
 import type { PreparedSpellEdits } from "./viewState/usePreparedSpellEdits";
 
 /** Everything the view pages read from context. Each area's fields come from its own hook. */
@@ -34,7 +34,8 @@ export type CharacterEdits =
     & HitDiceEdits
     & JournalEdits
     & EquipmentEdits
-    & PreparedSpellEdits;
+    & PreparedSpellEdits
+    & AbilityOverrideEdits;
 
 
 const ViewCharacterContext = createContext<ViewCharacterContextValue | null>(null);
@@ -43,7 +44,7 @@ const ViewCharacterContext = createContext<ViewCharacterContextValue | null>(nul
 interface ViewCharacterProviderProps {
     /** The loaded character, as returned by the backend. 
      * Null if view mode was opened without one. */    
-    character: CharacterFullData | null;
+    character: CharacterSheetResponse | null;
     children: ReactNode;
 }
 

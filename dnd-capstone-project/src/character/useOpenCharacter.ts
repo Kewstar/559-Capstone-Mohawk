@@ -2,7 +2,7 @@
 
 import { useBookMode } from "@/components/BookContainer/BookModeContextProvider";
 import { authFetch, readErrorMessage } from "@/lib/api";
-import type { CharacterFullData } from "@shared/character/fullDataTypes";
+import type { CharacterFullData, CharacterSheetResponse } from "@shared/character/fullDataTypes";
 import { useEffect, useRef, useState } from "react";
 
 
@@ -67,7 +67,7 @@ export function useOpenCharacter() {
                 return;
             }
 
-            const character = await res.json() as CharacterFullData;
+            const character = await res.json() as CharacterSheetResponse;
 
             // switching modes ummounts the useCharacterList. No state lost/reset after this.  
             switch (mode) {

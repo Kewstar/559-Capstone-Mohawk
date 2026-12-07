@@ -1657,6 +1657,273 @@
           "response": []
         },
         {
+          "name": "Can Edit Own Character (Player)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"The owner can edit their character\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "    pm.expect(pm.response.json().can_edit).to.eql(true);\r",
+                  "});\r",
+                  "\r",
+                  "// Saves the current HP, so the DM's save writes back the same value: {{playerCurrentHp}}\r",
+                  "pm.environment.set(\"playerCurrentHp\", pm.response.json().current_hp);"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{playerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/characters/{{playerCharacterId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "characters",
+                "{{playerCharacterId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Can Edit Party Member's Character (DM)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"The party's DM can edit a member's character\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "    pm.expect(pm.response.json().can_edit).to.eql(true);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{dmToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/characters/{{playerCharacterId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "characters",
+                "{{playerCharacterId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Save Play State, Party Member (DM)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"The party's DM can save a member's play state\", function () {\r",
+                  "    pm.response.to.have.status(204);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{dmToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"current_hp\": {{playerCurrentHp}} }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/characters/{{playerCharacterId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "characters",
+                "{{playerCharacterId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Edit Build Passes Editor Check, Party Member (DM)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"The party's DM passes the editor check for a build edit (empty body gets 400, not 404)\", function () {\r",
+                  "    pm.response.to.have.status(400);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{dmToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/characters/{{playerCharacterId}}/build",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "characters",
+                "{{playerCharacterId}}",
+                "build"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Save Play State, Not an Editor (Player)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"A player can't save someone else's character\", function () {\r",
+                  "    pm.response.to.have.status(404);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{playerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/characters/{{dmCharacterId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "characters",
+                "{{dmCharacterId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "Remove Member (Player)",
           "event": [
             {
@@ -1811,6 +2078,99 @@
           "response": []
         },
         {
+          "name": "Character After Removal (DM)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"After removal, the DM can no longer open the character\", function () {\r",
+                  "    pm.response.to.have.status(404);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{dmToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/characters/{{playerCharacterId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "characters",
+                "{{playerCharacterId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Character After Removal (DM) Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"After removal, the DM can no longer save the character\", function () {\r",
+                  "    pm.response.to.have.status(404);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{dmToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"current_hp\": {{playerCurrentHp}} }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/characters/{{playerCharacterId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "characters",
+                "{{playerCharacterId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "List Parties After Delete (DM)",
           "event": [
             {
@@ -1890,7 +2250,64 @@
     },
     {
       "name": "Characters",
-      "item": []
+      "item": [
+        {
+          "name": "Characters",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Player can list their characters\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\").that.is.not.empty;\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Each character has its summary and its membership\", function () {\r",
+                  "    const character = pm.response.json()[0];\r",
+                  "\r",
+                  "    pm.expect(character).to.include.keys(\"id\", \"name\", \"character_classes\", \"membership\");\r",
+                  "    pm.expect(character.membership).to.be.an(\"array\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Only the player's own characters are listed\", function () {\r",
+                  "    const characterIds = pm.response.json().map(function getCharacterId(character) { return character.id; });\r",
+                  "\r",
+                  "    pm.expect(characterIds).to.include(Number(pm.environment.get(\"playerCharacterId\")));\r",
+                  "    pm.expect(characterIds).to.not.include(Number(pm.environment.get(\"dmCharacterId\")));\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{playerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/characters",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "characters"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "auth": {

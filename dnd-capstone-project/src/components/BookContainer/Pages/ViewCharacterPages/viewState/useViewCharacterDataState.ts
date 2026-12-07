@@ -1,6 +1,6 @@
 // useViewCharacterDataState.ts
 import { useState } from "react";
-import type { CharacterFullData } from "@shared/character/fullDataTypes";
+import type { CharacterSheetResponse } from "@shared/character/fullDataTypes";
 import { toLoadedCharacter, type LoadedCharacter } from "@/character/characterMapper";
 import { useCharacterDerivedValues } from "@/character/useCharacterDerivedValues";
 import type { CharacterEdits, ViewCharacterContextValue } from "../ViewCharacterContext";
@@ -30,11 +30,11 @@ const NO_EDITS: Partial<CharacterEdits> = {};
  * @remarks Each area lives in its own hook in this folder. 
  *          To add an area, write its hook using the saver, then spread its result into the return.
  *
- * @param characterFullData the character as returned by the backend.
+ * @param characterFullData The character as returned by the backend, plus if the signed in user can edit.
  *
  * @returns the {@link ViewCharacterContextValue}.
  */
-export function useViewCharacterDataState(characterFullData: CharacterFullData): ViewCharacterContextValue {
+export function useViewCharacterDataState(characterFullData: CharacterSheetResponse): ViewCharacterContextValue {
 
     /**
      * Maps the backend's shape to the pages' shape. Run once, for the starting value.
@@ -51,11 +51,11 @@ export function useViewCharacterDataState(characterFullData: CharacterFullData):
     const derived = useCharacterDerivedValues(character);
     const effectiveMaxHP = getEffectiveMaxHP(derived.maxHP, character.maxHPBonus);
 
-    const editMode = useEditMode(character.ownerId);
+    const editMode = useEditMode(characterFullData.can_edit);
     const saver = usePlayStateSaver(character.id, setCharacter, editMode.isEditing);
 
     const HPEdits = useHPEdits(character, effectiveMaxHP, derived.maxHP, saver);
-    const attributeChoices = useAttributeChoices();
+    const { setAbilityOverride, ...attributeChoices } = useAttributeChoices();
     const listControlState = useListControls();
     const survivalEdits = useSurvivalEdits(character, saver);
     const coinEdits = useCoinEdits(character, saver);
@@ -69,6 +69,7 @@ export function useViewCharacterDataState(characterFullData: CharacterFullData):
     const edits: CharacterEdits = { 
         ...HPEdits, ...survivalEdits, ...coinEdits, ...journalEdits,
         ...spellSlotEdits, ...hitDiceEdits, ...equipmentEdits, ...preparedSpellEdits,
+        setAbilityOverride,
     };
 
     return {

@@ -91,3 +91,10 @@ export type CharacterFullData = CharacterRowPayload & {
     character_spell_slots: SpellSlotFullData[];
     character_conditions: ConditionFullData[];
 };
+
+
+/** GET /characters/:id: the character, plus whether the signed-in user may edit it. */
+export interface CharacterSheetResponse extends CharacterFullData {
+    /** Worked out by the server (owner, or the party's DM in the DM role). Not a column. */
+    can_edit: boolean;
+}
