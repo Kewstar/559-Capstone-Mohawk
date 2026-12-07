@@ -17,4 +17,5 @@ export const FORM_ERROR_MESSAGES = {
     signUpFailed:       "Could not sign up. Please try again.",
     serverUnreachable:  "Could not reach the server. Check your connection and try again.",
     signInRateLimited:  "Too many sign in attempts. Please wait a moment and try again.",
+    signedOutInactive:  "You were signed out after an hour of inactivity. Please sign in again.",
 } as const;

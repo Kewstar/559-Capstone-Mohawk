@@ -17,6 +17,12 @@
 			radial-gradient(circle at 20% 90%, rgba(0, 0, 0, 0.25), transparent 60%),
 			linear-gradient(90deg, rgba(0, 0, 0, 0.38) 0 36px, rgba(255, 255, 255, 0.08) 36px 39px, transparent 39px);
 
+		/* How far the back book shows above the front cover. Must clear its plate after the tilt. */
+		--back-book-peek: 90px;
+
+		/* Room above the stack: the peek, plus the hover lift & a little breathing room */
+		--stack-top-space: calc(var(--back-book-peek) + 24px);
+
 		/* Centres the book stack on the desk */
 		display: flex;
 		flex-direction: column;
@@ -35,7 +41,7 @@
 		box-sizing: border-box;
 		width: 100%;
 		max-height: 100vh;
-		padding: 84px 48px 56px; 
+		padding: var(--stack-top-space) 48px 56px;
 		overflow-y: auto;
 	}
 
@@ -99,7 +105,7 @@
 	/* Back book: peeks out above and behind the front cover */
 	.TabsTrigger[data-state="inactive"] {
 		position: absolute;
-		top: -64px;
+		top: calc(-1 * var(--back-book-peek));
 		left: 8%;
 		box-sizing: border-box;
 		width: 92%;
@@ -479,6 +485,8 @@
 				radial-gradient(circle at 70% 15%, rgba(255, 255, 255, 0.13), transparent 50%),
 				radial-gradient(circle at 20% 90%, rgba(0, 0, 0, 0.25), transparent 60%),
 				linear-gradient(90deg, rgba(0, 0, 0, 0.38) 0 18px, rgba(255, 255, 255, 0.08) 18px 20px, transparent 20px);
+
+			--back-book-peek: 64px;
 		}
 
 		.TabsScrollWrapper {

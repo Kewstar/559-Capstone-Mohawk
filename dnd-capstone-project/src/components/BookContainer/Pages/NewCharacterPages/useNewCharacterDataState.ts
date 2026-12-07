@@ -320,7 +320,7 @@ export function useNewCharacterDataState(editing: CharacterFullData | null = nul
 
 
     function computeChecklist(): ChecklistItem[] {
-        return getBuildChecklist({ name, classes, race, background, startingPicks, classWealth }, proficiencies)
+        return getBuildChecklist({ name, classes, race, background, startingPicks, classWealth }, proficiencies, abilitiesWithCalculatedFields)
     }
     const checklist = useMemo(
         computeChecklist,

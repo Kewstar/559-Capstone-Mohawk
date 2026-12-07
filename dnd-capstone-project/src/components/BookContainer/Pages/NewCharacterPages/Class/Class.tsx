@@ -12,6 +12,7 @@ import { getFeaturesByLevel, getSubclassUnlockLevel, getTotalLevel } from '@/cha
 import { LEVEL_MAX } from '@/data/dnd5e_2014/levels';
 import { findProficiency, getLeafProficiencies } from '@/data/dnd5e_2014/proficiencies';
 import { getExpertiseLimit, getExpertiseOptions } from '@/character/helpers/expertiseHelpers';
+import { canMulticlassInto, describeMulticlassPrerequisites, type AbilityValues } from '@/character/helpers/multiclassHelpers';
 
 /**
  * Maps an array position to a level number (for Array.from).
@@ -25,25 +26,50 @@ function toLevel(_unused: unknown, i: number): number {
     return i + 1;
 }
 
+
+
 /**
- * Renders one option of a class select.
- * 
- * @param classDetails the class this option represents.
- * 
- * @returns an option element.
+ * Builds the option renderer for a class select. Classes the character can't multiclass into are
+ * disabled & show what they need. The row's own class is never disabled.
+ *
+ * @param classes the character's classes.
+ * @param abilities the character's final ability scores.
+ * @param rowIndex the row being edited, when changing a class instead of adding one.
+ *
+ * @returns the function that renders one class option.
  */
-function renderClassOption(classDetails: ClassDetails) {
-    return  <option key={classDetails.name} value={classDetails.name}>
-                {classDetails.label}
-            </option>;
+function buildClassOptionRenderer(classes: CharacterClass[], abilities: AbilityValues, rowIndex?: number) {
+    
+    /**
+     * Renders one option of a class select.
+     *
+     * @param classDetails The class this option represents.
+     *
+     * @returns An option element.
+     */
+    function renderClassOption(classDetails: ClassDetails) {
+        const isOwnClass = ( (rowIndex !== undefined) && (classes[rowIndex]?.name === classDetails.name) );
+        const isAllowed = ( (isOwnClass) || (canMulticlassInto(classes, classDetails.name, abilities, rowIndex) ) );
+        
+        const label = (isAllowed)
+            ? classDetails.label
+            : `${classDetails.label} (needs ${describeMulticlassPrerequisites(classDetails)})`;
+
+        return  <option key={classDetails.name} value={classDetails.name} disabled={!isAllowed}>
+                    {label}
+                </option>;
+    }
+
+
+    return renderClassOption;
 }
 
 /**
  * Renders one option of a level select.
  * 
- * @param level the level this option represents.
+ * @param level The level this option represents.
  * 
- * @returns an option element.
+ * @returns An option element.
  */
 function renderLevelOption(level: number) {
     return  <option key={level} value={level}>
@@ -124,8 +150,10 @@ type ClassRowProps = {
  * @returns The HTML elements containing the selects for a class and level. 
  */
 function ClassRow({ characterClass, index: classIdx }: ClassRowProps) {
-    const { classes, setClassName, setClassLevel, removeClass, setSubclass } = useNewCharacterData();
+    const { classes, setClassName, setClassLevel, removeClass, setSubclass, abilities } = useNewCharacterData();
     const levels = Array.from({ length: getMaxLevelForClass(classes, classIdx) }, toLevel);
+    
+    const renderClassOption = buildClassOptionRenderer(classes, abilities, classIdx);
 
     const subclassSelectId = useId();
     const classDetails = getClass(characterClass.name);
@@ -217,7 +245,10 @@ function renderClassRow(characterClass: CharacterClass, index: number) {
  * @returns The HTML placeholder row. 
  */
 function EmptyClassRow() {
-    const { classes, addClass } = useNewCharacterData();
+    const { classes, addClass, abilities } = useNewCharacterData();
+
+    const renderClassOption = buildClassOptionRenderer(classes, abilities);
+
 
     function handleClassChange(e: React.ChangeEvent<HTMLSelectElement>) {
         const value = e.target.value;
@@ -243,10 +274,13 @@ function EmptyClassRow() {
  * @returns The select option HTML. 
  */
 function AddClassSelect() {
-    const { classes, addClass } = useNewCharacterData();
+    const { classes, addClass, abilities } = useNewCharacterData();
     const available = getAvailableClasses(classes);
 
-    if (getTotalLevel(classes) >= LEVEL_MAX || available.length === 0) {
+    const renderClassOption = buildClassOptionRenderer(classes, abilities);
+
+
+    if ( (getTotalLevel(classes) >= LEVEL_MAX) || (available.length === 0) ) {
         return null;
     }
 

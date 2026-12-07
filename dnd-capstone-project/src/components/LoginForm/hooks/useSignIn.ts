@@ -3,6 +3,7 @@ import { useState } from "react";
 import supabase from "@/lib/frontend-supabase";
 import { FORM_ERROR_MESSAGES } from "../constants";
 import { isAuthRetryableFetchError, type AuthError } from "@supabase/supabase-js";
+import { INACTIVITY_SIGN_OUT_KEY } from "@/hooks/useInactivitySignOut";
 
 
 
@@ -25,6 +26,24 @@ function getSignInErrorMessage(error: AuthError): string {
 
 
 
+
+
+/**
+ * Reads & clears the inactivity sign out flag.
+ *
+ * @returns The inactivity message if the user was just signed out for inactivity, otherwise blank.
+ */
+function readInactivityMessage(): string {
+    if (sessionStorage.getItem(INACTIVITY_SIGN_OUT_KEY) === null)
+        return "";
+
+    sessionStorage.removeItem(INACTIVITY_SIGN_OUT_KEY);
+
+    return FORM_ERROR_MESSAGES.signedOutInactive;
+}
+
+
+
 /**
  * Handles the validation of inputs, error messages, and sends the the user's inputted data to the backend to sign in the user.  
  * When a user signs up successfully, they are automatically logged in and navigated to `/home`.
@@ -36,14 +55,14 @@ function getSignInErrorMessage(error: AuthError): string {
  * - `formErrorMsg`, `setFormErrorMsg`: State for the error message to render to user, when attempting to sign in. 
  */
 export function useSignIn() {
-    /** Error message for the whole form, shown when signing in fails. Blank renders no error. */
-    const [formErrorMsg, setFormErrorMsg] = useState("");
-    
     /** State that contains the user's inputted data for both input fields.  */
     const [signInData, setSignInData] = useState({
         email: "",
         password: ""
     });
+    
+    /** Error message for the whole form, shown when signing in fails. Blank renders no error. */
+    const [formErrorMsg, setFormErrorMsg] = useState(readInactivityMessage);
     
 
     /**

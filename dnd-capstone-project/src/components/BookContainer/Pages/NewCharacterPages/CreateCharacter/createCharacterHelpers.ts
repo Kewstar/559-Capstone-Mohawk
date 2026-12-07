@@ -1,11 +1,12 @@
 import { getBackground } from "@/data/dnd5e_2014/backgrounds";
-import { getClass } from "@/data/dnd5e_2014/classes";
+import { getClass, type ClassDetails } from "@/data/dnd5e_2014/classes";
 import { getRace } from "@/data/dnd5e_2014/races";
 import type { CharacterClass, CharacterData, CharacterRace } from "@/components/BookContainer/types";
 import { isSubraceMissing } from "../Race/raceEditHelpers";
 import { countStartingChoices } from "../choiceHelpers";
 import { countASI } from "../ASIEditHelpers";
 import { getRaceChoices, getSelectedSubrace } from "@/character/helpers/raceHelpers";
+import { describeMulticlassPrerequisites, getClassesMissingPrerequisites, type AbilityValues } from "@/character/helpers/multiclassHelpers";
 
 
 export type BuildData = Pick<CharacterData, "name" | "classes" | "race" | "background" | "startingPicks" | "classWealth">;
@@ -68,13 +69,34 @@ function countRacePicks(characterRace: CharacterRace): ChoiceCount {
 
 
 /**
+ * Describes a class whose multiclassing prerequisites aren't met.
+ *
+ * @param classDetails The class.
+ *
+ * @returns "`Paladin needs STR 13, CHA 13`".
+ */
+function describeMissingPrerequisites(classDetails: ClassDetails): string {
+    return `${classDetails.label} needs ${describeMulticlassPrerequisites(classDetails)}`;
+}
+
+
+/**
  * Creates the list of things a character still needs, and what is done.
  *
- * @param buildData the character's name, classes, race and background.
+ * @remarks A multiclassed character also gets a "Multiclass ability requirements" item, which isn't done
+ *          while any of their classes' prerequisites are unmet (after lowering a score on the Abilities page).
  *
- * @returns the checklist, in the order a player would do things.
+ * @param buildData The character's name, classes, race, background, starting picks and class wealth choice.
+ * @param proficiencies The character's proficiencies, used to check which starting equipment options are allowed.
+ * @param abilities The character's final ability scores (racial bonuses & ASIs included), used for the multiclass prerequisites.
+ *
+ * @returns The checklist, in the order a player would do things.
  */
-export function getBuildChecklist(buildData: BuildData, proficiencies: Set<string>): ChecklistItem[] {
+export function getBuildChecklist(
+    buildData: BuildData, 
+    proficiencies: Set<string>, 
+    abilities: AbilityValues
+): ChecklistItem[] {
     const items: ChecklistItem[] = [
         { key: "name", label: "Name your character", done: buildData.name.trim() !== "" },
         { key: "class", label: "Choose a class", done: buildData.classes.length > 0 },
@@ -88,6 +110,18 @@ export function getBuildChecklist(buildData: BuildData, proficiencies: Set<strin
         if (picks.needed > 0) {
             items.push({ key: "class-picks", label: "Class proficiencies", done: picks.chosen >= picks.needed, detail: `${picks.chosen}/${picks.needed}` });
         }
+    }
+
+    
+    if (buildData.classes.length > 1) {
+        const missing = getClassesMissingPrerequisites(buildData.classes, abilities);
+
+        items.push({
+            key: "multiclass",
+            label: "Multiclass ability requirements",
+            done: missing.length === 0,
+            detail: missing.length > 0 ? missing.map(describeMissingPrerequisites).join("; ") : undefined,
+        });
     }
 
 

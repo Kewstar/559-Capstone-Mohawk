@@ -2,6 +2,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import supabase from "@/lib/frontend-supabase";
 import type { Session, User } from "@supabase/supabase-js";
+import { useInactivitySignOut } from "@/hooks/useInactivitySignOut";
 
 /** Rules for a Supabase session; either a `Session` or `null` */
 type SupaSession = Session | null;
@@ -43,6 +44,9 @@ export function AuthProvider(
     const [supaSession, setSupaSession] = useState<SupaSession>(null); 
     const [loadingSessionFlag, setLoadingSessionFlag] = useState(true);
 
+    useInactivitySignOut(supaSession !== null, loadingSessionFlag);
+
+    
     useEffect( function() {
         // For initial load
         supabase.auth.getSession().then( ({ data }) => {
