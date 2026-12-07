@@ -10,7 +10,7 @@ import { ItemBody } from "./ItemBody";
 import { CoinPurse } from "./CoinPurse";
 import { StartingWealthChoice } from "./StartingWealthChoice";
 import { ArmorClassShield } from "./ArmorClassShield";
-import { isSingleEquip, type InventoryStack } from '@/character/helpers/equipmentHelpers';
+import { getItemAttackBonus, isSingleEquip, type InventoryStack } from '@/character/helpers/equipmentHelpers';
 import { getSelectedOption, getStartingChoices, isOptionAvailable, type StartingChoiceRef } from '@/character/helpers/startingEquipmentHelpers';
 
 
@@ -157,12 +157,13 @@ type InventoryRowProps = {
 
 /** One row of the inventory: name, quantity and an equip control. */
 function InventoryRow({ stack }: InventoryRowProps) {
-    const { setItemEquipped } = useNewCharacterData();
+    const { setItemEquipped, abilities, attributes, proficiencies } = useNewCharacterData();
     const itemDetails = findItem(stack.itemIndex);
 
     if (!itemDetails) 
         return null;
 
+    const attackBonus = getItemAttackBonus(itemDetails, abilities, attributes.proficiencyBonus, proficiencies);
     const isSingle: boolean = isSingleEquip(stack, itemDetails);
 
     function handleToggle() {
@@ -177,7 +178,7 @@ function InventoryRow({ stack }: InventoryRowProps) {
         <li className={stack.equipped > 0 ? "InventoryRow EquippedRow" : "InventoryRow"}>
             <details className="ItemDetails">
                 <summary>{itemDetails.name}{stack.quantity > 1 && ` x${stack.quantity}`}</summary>
-                <ItemBody itemDetails={itemDetails} />
+                <ItemBody itemDetails={itemDetails} attackBonus={attackBonus} />
             </details>
             <label>
                 Equipped

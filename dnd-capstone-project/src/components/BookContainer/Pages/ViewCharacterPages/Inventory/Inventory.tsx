@@ -10,7 +10,8 @@ import { ItemBody } from "../../NewCharacterPages/Equipment/ItemBody";
 import {
     getEquippedItems, groupInventoryByType, isSingleEquip,
     type EquippedItem, type InventoryGroup,
-    listInventoryByName
+    listInventoryByName,
+    getItemAttackBonus
 } from "@/character/helpers/equipmentHelpers";
 import type { ItemDetails } from "@/data/dnd5e_2014/inventory/equipment";
 import type { InventoryStack } from "@/character/helpers/equipmentHelpers";
@@ -23,6 +24,8 @@ import { applyNumberChange, type NumberChange } from "@/lib/numberHelpers";
 import { DeltaInputField, EditableNumber } from "../components/EditableNumber";
 import { PURSE_CURRENCIES } from "@/character/helpers/wealthHelpers";
 import type { CoinEdits, EquipmentEdits } from "../viewState/types";
+
+
 /**
  * Builds the handler that sets one item's equipped count, or nothing when equipment can't be edited.
  *
@@ -152,7 +155,13 @@ interface ItemCardProps {
 /** One item: name, quantity and equip status in the header; its details below when opened. */
 function ItemCard({ equippedItem }: ItemCardProps) {
     const { inventoryStack: stack, itemDetails } = equippedItem;
-    const { setItemEquipped } = useViewCharacterData();
+    const { setItemEquipped, derived } = useViewCharacterData();
+    const attackBonus = getItemAttackBonus(
+        itemDetails,
+        derived.abilitiesWithCalculatedFields,
+        derived.calculatedAttributes.proficiencyBonus,
+        derived.proficiencies
+    );
 
     return (
         <details className={stack.equipped > 0 ? "ItemCard IsEquipped" : "ItemCard"}>
@@ -161,7 +170,7 @@ function ItemCard({ equippedItem }: ItemCardProps) {
                 {stack.quantity > 1 && <span className="ItemCardQuantity">×{stack.quantity}</span>}
                 <EquipStatus stack={stack} itemDetails={itemDetails} onSetEquipped={buildEquipChange(setItemEquipped, stack.itemIndex)} />
             </summary>
-            <ItemBody itemDetails={itemDetails} />
+            <ItemBody itemDetails={itemDetails} attackBonus={attackBonus} />
         </details>
     );
 }

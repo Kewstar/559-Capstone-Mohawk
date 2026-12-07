@@ -1,11 +1,13 @@
 // equipmentHelpers.ts
 import type { InventoryItem } from "@/components/BookContainer/types";
-import { findItem, type ItemDetails } from "@/data/dnd5e_2014/inventory/equipment";
+import { findItem, type ItemDetails, type WeaponItem } from "@/data/dnd5e_2014/inventory/equipment";
 import { replaceAt } from "@/lib/arrayHelpers";
 import { clampNumber } from "@/lib/numberHelpers";
 import { searchByText } from "@/lib/searchHelpers";
 import { sortBy, type SortDirection } from "@/lib/sortHelpers";
 import type { EquippedCountChange } from "@shared/character/playStateTypes";
+import { isProficientWith } from "./proficiencyHelpers";
+import type { AbilityKey } from "@/data/dnd5e_2014/abilities";
 
 
 /** Which equipped limit an item falls under. Body armor and shields allow one each; everything else is free. */
@@ -23,6 +25,11 @@ export interface EquippedItem {
     inventoryStack: InventoryStack;
     itemDetails: ItemDetails;
 }
+
+
+/** A character's ability modifiers, keyed by ability. */
+type AbilityMods = Record<AbilityKey, { mod: number }>;
+
 
 
 /**
@@ -435,4 +442,65 @@ export function getEquippedCountChanges(previous: Record<string, number>, next: 
     }
 
     return changes;
+}
+
+
+
+
+/**
+ * Picks the ability modifier a weapon attacks with.
+ *
+ * @remarks RULES: Melee weapons use STR & ranged weapons use DEX. Finesse weapons use the higher of the two.
+ *
+ * @param weapon The weapon.
+ * @param abilities The character's ability modifiers.
+ *
+ * @returns The modifier to add to the attack roll.
+ */
+function getWeaponAttackMod(weapon: WeaponItem, abilities: AbilityMods): number {
+    const strMod = abilities.str?.mod ?? 0;
+    const dexMod = abilities.dex?.mod ?? 0;
+
+    if (weapon.properties.includes("finesse"))
+        return Math.max(strMod, dexMod);
+
+    if (weapon.weaponRange === "Ranged")
+        return dexMod;
+
+    return strMod;
+}
+
+
+/**
+ * Calculates a weapon's attack bonus, the number added to the d20 when attacking with it.
+ *
+ * @param weapon The weapon.
+ * @param abilities The character's ability modifiers.
+ * @param proficiencyBonus The character's proficiency bonus.
+ * @param proficiencies The character's proficiency indexes.
+ *
+ * @returns The ability modifier, plus the proficiency bonus when proficient with the weapon.
+ */
+export function getWeaponAttackBonus(weapon: WeaponItem, abilities: AbilityMods, proficiencyBonus: number, proficiencies: Set<string>): number {
+    const proficiency = isProficientWith(weapon, proficiencies) ? proficiencyBonus : 0;
+
+    return getWeaponAttackMod(weapon, abilities) + proficiency;
+}
+
+
+/**
+ * Calculates an item's attack bonus, when it's a weapon.
+ *
+ * @param itemDetails The item.
+ * @param abilities The character's ability modifiers.
+ * @param proficiencyBonus The character's proficiency bonus.
+ * @param proficiencies The character's proficiency indexes.
+ *
+ * @returns The weapon's attack bonus, or undefined for anything that isn't a weapon.
+ */
+export function getItemAttackBonus(itemDetails: ItemDetails, abilities: AbilityMods, proficiencyBonus: number, proficiencies: Set<string>): number | undefined {
+    if (itemDetails.type !== "weapon")
+        return undefined;
+
+    return getWeaponAttackBonus(itemDetails, abilities, proficiencyBonus, proficiencies);
 }

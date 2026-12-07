@@ -3,15 +3,24 @@ import { formatCost } from "@/data/dnd5e_2014/inventory/currency";
 import type { ItemDetails } from "@/data/dnd5e_2014/inventory/equipment";
 import { renderParagraph } from "../../HTMLRenderHelpers";
 import type { ArmorItem, Damage, WeaponItem } from "@/data/dnd5e_2014/inventory/equipment";
+import { formatSigned } from "@/lib/formatHelpers";
 
+
+
+type ItemBodyProps = {
+    itemDetails: ItemDetails;
+    
+    /** The character's attack bonus with this item, when it's a weapon. Hidden when left out. */
+    attackBonus?: number;
+};
 
 
 /** The details of one item, depending on what kind it is. */
-export function ItemBody({ itemDetails: itemDetails }: { itemDetails: ItemDetails }) {
+export function ItemBody({ itemDetails, attackBonus }: ItemBodyProps) {
     return (
         <div className="ItemBody">
             <p>{formatCost(itemDetails.cost)}, {itemDetails.weight} lb</p>
-            {itemDetails.type === "weapon" && <WeaponStats item={itemDetails} />}
+            {itemDetails.type === "weapon" && <WeaponStats item={itemDetails} attackBonus={attackBonus} />}
             {itemDetails.type === "armor" && <ArmorStats item={itemDetails} />}
             {itemDetails.type === "ammunition" && <p>Sold in bundles of {itemDetails.bundleSize}.</p>}
             {itemDetails.description.map(renderParagraph)}
@@ -72,15 +81,23 @@ function renderProperty(property: string) {
 
 type WeaponStatsProps = {
     item: WeaponItem;
+    
+    /** The character's attack bonus with this weapon. Hidden when left out. */
+    attackBonus?: number;
 };
 
-/** A weapon's category, damage, range and properties. */
-export function WeaponStats({ item }: WeaponStatsProps) {
+
+/** A weapon's category, attack bonus, damage, range and properties. */
+export function WeaponStats({ item, attackBonus }: WeaponStatsProps) {
     return (
         <div className="ItemStats">
             <p>
                 <strong>{item.weaponCategory} {item.weaponRange.toLowerCase()} weapon</strong>
             </p>
+
+            {attackBonus !== undefined && (
+                <p><strong>Attack:</strong> {formatSigned(attackBonus)} to hit</p>
+            )}
 
             {item.damage
                 ? <p><strong>Damage:</strong> {formatDamage(item.damage)}</p>
