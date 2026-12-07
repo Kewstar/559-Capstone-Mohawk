@@ -37,7 +37,7 @@ export function SettingsBlockLeft() {
     }
 
     return <>
-        <NoFlip>
+        <NoFlip className='PageBlockRight'>
             <h1 className="OutlineBlue Stylized">SETTINGS</h1>
             
             <div className="Stylized Sticker">
@@ -56,7 +56,7 @@ export function SettingsBlockLeft() {
 export function SettingsBlockRight() {
     return <>
         <NoFlip>
-            <h1>RIGHT SIDE SETTINGS</h1>
+            {/* <h1>RIGHT SIDE SETTINGS</h1> */}
             <button className="SignOutButton StickerBtn" onClick={() => handleSignOut()}>
                 Sign Out!
             </button>

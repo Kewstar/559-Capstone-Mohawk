@@ -8,6 +8,9 @@
         width: 90%;
         margin-inline: auto;
         padding-bottom: 1rem;
+
+        --tape: var(--sticker-mint);
+        --heading-outline: #2E8B57;
     }
 
     .ChoiceBubble {

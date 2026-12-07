@@ -464,7 +464,7 @@ export function ClassBlockLeft() {
     return <>
         <NoFlip>
             <h1 className="OutlineBlue Stylized">CLASS</h1>
-            <p className="UnderlineGray">Select </p>
+            <p className="UnderlineGray">Select the primary definition of what your character can do.</p>
 
             <form className="PageForm" onSubmit={preventSubmit}>
                 {<RenderTotalSummary />}
