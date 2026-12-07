@@ -278,8 +278,6 @@
     .StickerLime   { --sticker-fill: var(--sticker-lime); }
     .StickerTeal   { --sticker-fill: var(--sticker-teal); }
     
-    --selected-blue: #2f80c3;
-    
     /* Default colour by role. Zero specificity, so page files win. */
     :where(.ChoiceBubble)                             { --sticker-fill: var(--sticker-lilac); }   /* choices still to make */
     :where(.DisplayBubble, .RaceBubble, .StickerMd)   { --sticker-fill: var(--sticker-cream); }   /* information */
