@@ -5,7 +5,7 @@ import { EyeIcon, EyeOffIcon } from "@/components/icons/Icons";
 import { usePasswordVisibility } from "./hooks/usePasswordVisibility";
 
 export default function SignInForm() {
-    const { handleUserSignIn, email, password, setEmail, setPassword } = useSignIn();
+    const { handleUserSignIn, email, password, setEmail, setPassword, formErrorMsg } = useSignIn();
     const { togglePasswordVisibility, isVisible } = usePasswordVisibility();
 
     /** Stores the email as the user types. */
@@ -79,6 +79,7 @@ export default function SignInForm() {
                 </div>
             </div>
     
+            <span className="Input_Error_Message Stylized" id="signIn_form_error" role="alert">{formErrorMsg}</span>
             <button type="submit" className="StickerSubmit Stylized">SIGN IN</button>
         </form>
     );

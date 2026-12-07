@@ -1,7 +1,7 @@
 // requireCharacterOwner.ts
 import type { NextFunction, Request, Response } from 'express';
 import type { SupabaseClient, User } from '@supabase/supabase-js';
-import { parseRouteId } from '../lib/routeHelpers';
+import { parseRouteId, sendErrorResponse } from '../lib/routeHelpers';
 
 
 /**
@@ -18,7 +18,7 @@ export async function requireCharacterOwner(req: Request, res: Response, next: N
     const characterId = parseRouteId(req.params.id);
 
     if (characterId === null) {
-        res.status(400).json({ message: 'ERROR: Invalid Character Id.' });
+        res.status(400).json({ message: "ERROR: Invalid Character Id." });
         return;
     }
 
@@ -33,12 +33,12 @@ export async function requireCharacterOwner(req: Request, res: Response, next: N
         .maybeSingle();
 
     if (error) {
-        res.status(500).json({ message: 'ERROR: Could Not Check Character.', error: error.message });
+        sendErrorResponse(res, 500, "ERROR: Could Not Verify Access To This Character. Please try again.", error);
         return;
     }
 
     if (!data) {
-        res.status(404).json({ message: 'ERROR: Character Not Found.' });
+        res.status(404).json({ message: "ERROR: Character Not Found." });
         return;
     }
 

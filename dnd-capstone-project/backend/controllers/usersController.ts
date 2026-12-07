@@ -5,6 +5,7 @@ import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { requireAuth } from '../middleware/requireAuth';
 import { getUserProfile, getUserRole, updateUserRole } from '../models/usersModel';
 import type { UserRole } from '../models/usersModel';
+import { sendErrorResponse } from '../lib/routeHelpers';
 
 
 const usersController = Router();
@@ -38,9 +39,8 @@ async function getUserData(_req: Request, res: Response) {
 
     const { data, error } = await getUserProfile(supabase, user.id);
 
-    if (error || !data) {
-        console.error("ERROR: Could not Read User Data:", error?.message);
-        res.status(400).json({ message: 'ERROR: Could Not Read User Data.', error: error?.message });
+    if ( (error) || (!data) ) {
+        sendErrorResponse(res, 500, "ERROR: Could Not Load Your Account Details. Please try again.", error);
         return;
     }
 
@@ -65,16 +65,15 @@ async function changeRole(_req: Request, res: Response) {
 
     const { data, error: readError } = await getUserRole(supabase, user.id);
 
-    if (readError || !data) {
-        console.error("ERROR: Could not Read User Data:", readError?.message);
-        res.status(400).json({ message: 'ERROR: Could Not Read User Data', error: readError?.message });
+    if ( (readError) || (!data) ) {
+        sendErrorResponse(res, 500, "ERROR: Could Not Load Your Account Details. Please try again.", readError);
         return;
     }
 
     const { data: updated, error: updateError } = await updateUserRole(supabase, user.id, getOtherRole(data.role));
 
-    if (updateError || !updated) {
-        res.status(500).json({ message: updateError?.message ?? 'ERROR: Role Was Not Updated.' });
+    if ( (updateError) || (!updated) ) {
+        sendErrorResponse(res, 500, "ERROR: Could Not Change Your Role. Please try again.", updateError);
         return;
     }
 

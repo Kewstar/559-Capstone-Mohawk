@@ -12,8 +12,9 @@ export default function SignUpForm() {
         username, email, password,
         usernameErrorMsg, emailErrorMsg, passwordErrorMsg, confirmPasswordErrorMsg,
         usernameClass, emailClass, passwordClass, confirmPasswordClass,
+        formErrorMsg,
         validateUsername, validateEmail, validatePassword, validateConfirmPassword,
-        handleUserSignUp, setRole
+        handleUserSignUp, setRole,
     } = useSignUp();
     const { togglePasswordVisibility, isVisible } = usePasswordVisibility();
 
@@ -192,7 +193,8 @@ export default function SignUpForm() {
                     </FieldLabel>
                 </RadioGroup>
             </div>
-    
+
+            <span className="Input_Error_Message Stylized" id="signUp_form_error" role="alert">{formErrorMsg}</span>    
             <button type="submit" className="StickerSubmit Stylized">SIGN UP</button>
         </form>
     )

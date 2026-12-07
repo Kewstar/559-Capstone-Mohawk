@@ -16,9 +16,9 @@ export function validateBody<T>(validator: Validator<T>) {
     /**
      * Runs the validator on this request's body.
      *
-     * @param req the incoming request.
-     * @param res the response, used to reject the request or carry the payload forward.
-     * @param next calls the route's handler once the body is valid.
+     * @param req The incoming request.
+     * @param res The response, used to reject the request or carry the payload forward.
+     * @param next Calls the route's handler once the body is valid.
      */
     function validateRequestBody(req: Request, res: Response, next: NextFunction) {
         const validation = validator(req.body);

@@ -16,7 +16,7 @@ import { validateEquipmentUpdate } from '../validators/equipmentUpdateValidator'
 import { validatePreparedSpell } from '../validators/preparedSpellValidator';
 import { validateBuildUpdate } from '../validators/buildUpdateValidator';
 import { getCharacterParty } from '../models/partiesModel';
-import { parseRouteId } from '../lib/routeHelpers';
+import { parseRouteId, sendErrorResponse } from '../lib/routeHelpers';
 import type { CharacterSheetResponse } from '@shared/character/fullDataTypes';
 import { requireCharacterEditor } from '../middleware/requireCharacterEditor';
 
@@ -43,7 +43,7 @@ async function createNewCharacter(_req: Request, res: Response) {
  
     if (error) {
         console.error("ERROR: Could not save character:", error);
-        res.status(500).json({ message: 'ERROR: Could Not Save Character.' });
+        res.status(500).json({ message: "ERROR: Could Not Save Character." });
         return;
     }
  
@@ -71,7 +71,7 @@ async function loadCharactersSummary(_req: Request, res: Response) {
     const { data, error } = await getUserCharactersSummary(supabase, user.id);
 
     if (error) {
-        res.status(400).json({ message: 'ERROR: Could Not Retrieve User Character Summary Data.', error: error?.message });
+        sendErrorResponse(res, 500, "ERROR: Could Not Load Your Characters. Please try again.", error);
         return;
     }
 
@@ -91,7 +91,7 @@ async function loadCharacterFullData(req: Request, res: Response) {
     const characterId = parseRouteId(req.params.id);
 
     if (characterId === null) {
-        res.status(400).json({ message: 'ERROR: Invalid Character Id.' });
+        res.status(400).json({ message: "ERROR: Invalid Character Id." });
         return;
     }
 
@@ -99,12 +99,12 @@ async function loadCharacterFullData(req: Request, res: Response) {
     const { data, error } = await getSingleCharacterData(supabase, characterId);
 
     if (error) {
-        res.status(500).json({ message: 'ERROR: Could Not Retrieve Character Data.', error: error.message });
+        sendErrorResponse(res, 500, "ERROR: Could Not Load This Character. Please try again.", error);
         return;
     }
 
     if (!data) {
-        res.status(404).json({ message: 'ERROR: Character Not Found.' });
+        sendErrorResponse(res, 500, "ERROR: Could Not Load This Character's Party. Please try again.", error);
         return;
     }
 
@@ -135,7 +135,7 @@ async function loadCharacterParty(_req: Request, res: Response) {
     const { data, error } = await getCharacterParty(supabase, characterId);
 
     if (error) {
-        res.status(500).json({ message: 'ERROR: Could Not Load Party.', error: error.message });
+        sendErrorResponse(res, 500, "ERROR: Could Not Load This Character's Party. Please try again.", error);
         return;
     }
 
@@ -165,12 +165,12 @@ async function savePlayState(_req: Request, res: Response) {
 
     if (error) {
         console.error('savePlayState:', error);
-        res.status(500).json({ message: 'ERROR: Could Not Save Changes.' });
+        res.status(500).json({ message: "ERROR: Could Not Save Changes." });
         return;
     }
 
     if (data.length === 0) {
-        res.status(404).json({ message: 'ERROR: Character Not Found.' });
+        res.status(404).json({ message: "ERROR: Character Not Found." });
         return;
     }
 
@@ -194,7 +194,7 @@ async function saveSpellSlots(_req: Request, res: Response) {
     const { error } = await saveSpellSlotUsage(supabase, characterId, usage);
 
     if (error) {
-        res.status(500).json({ message: 'ERROR: Could Not Save Spell Slots.', error: error.message });
+        sendErrorResponse(res, 500, "ERROR: Could Not Save Spell Slots. Please try again.", error)
         return;
     }
 
@@ -218,8 +218,12 @@ async function saveHitDice(_req: Request, res: Response) {
     const { error } = await saveHitDiceUsage(supabase, characterId, usage);
 
     if (error) {
-        const status = (error.code === '23514') ? 400 : 500;
-        res.status(status).json({ message: 'ERROR: Could Not Save Hit Dice.', error: error.message });
+        if (error.code === '23514') {
+            sendErrorResponse(res, 400, "ERROR: Hit Dice Used Must Be Between 0 And Your Total Hit Dice.", error);
+            return;
+        }
+
+        sendErrorResponse(res, 500, "ERROR: Could Not Save Hit Dice. Please try again.", error);
         return;
     }
 
@@ -243,7 +247,7 @@ async function saveEquipment(_req: Request, res: Response) {
     const { error } = await saveEquippedItems(supabase, characterId, update);
 
     if (error) {
-        res.status(500).json({ message: 'ERROR: Could Not Save Equipped Items.', error: error.message });
+        sendErrorResponse(res, 500, "ERROR: Could Not Save Equipped Items. Please try again.", error);
         return;
     }
 
@@ -267,12 +271,12 @@ async function savePreparedSpells(_req: Request, res: Response) {
     const { error, notFound } = await savePreparedSpell(supabase, characterId, update);
 
     if (notFound) {
-        res.status(404).json({ message: 'ERROR: The character doesn\'t have that class.' });
+        res.status(404).json({ message: "ERROR: The character doesn\'t have that class." });
         return;
     }
 
     if (error) {
-        res.status(500).json({ message: 'ERROR: Could Not Save Prepared Spell.', error: error.message });
+        sendErrorResponse(res, 500, "ERROR: Could Not Save Prepared Spell. Please try again.", error);
         return;
     }
 
@@ -297,7 +301,7 @@ async function saveCharacterBuild(_req: Request, res: Response) {
 
     if (error) {
         console.error("ERROR: Could not update build:", error);
-        res.status(500).json({ message: 'ERROR: Could Not Save Changes.' });
+        res.status(500).json({ message: "ERROR: Could Not Save Changes." });
         return;
     }
 
@@ -322,7 +326,7 @@ async function removeCharacter(req: Request, res: Response) {
     const characterId = parseRouteId(req.params.id);
 
     if (characterId === null) {
-        res.status(400).json({ message: 'ERROR: Invalid Character Id.' });
+        res.status(400).json({ message: "ERROR: Invalid Character Id." });
         return;
     }
 
@@ -330,12 +334,12 @@ async function removeCharacter(req: Request, res: Response) {
     const { data, error } = await deleteCharacter(supabase, characterId);
 
     if (error) {
-        res.status(400).json({ message: 'ERROR: Could Not Delete Character.', error: error?.message });
+        sendErrorResponse(res, 500, "ERROR: Could Not Delete Character. Please try again.", error);
         return;
     }
 
     if (data.length === 0) {
-        res.status(404).json({ message: 'ERROR: Character Not Found.' });
+        res.status(404).json({ message: "ERROR: Character Not Found." });
         return;
     }
 

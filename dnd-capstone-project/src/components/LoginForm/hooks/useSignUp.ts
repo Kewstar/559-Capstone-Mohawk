@@ -1,10 +1,11 @@
 // useSignUp.ts
 import { useState, useRef } from "react";
 import type { SignUpData, InputClassKey, signupErrorKey } from "../types";
-import { inputClassMap } from "../constants";
+import { FORM_ERROR_MESSAGES, inputClassMap } from "../constants";
 import supabase from "@/lib/frontend-supabase";
 import { API_URL } from "@/lib/api";
-// import { useNavigate } from 'react-router-dom';
+import { PASSWORD_REGEX } from "@shared/userRules";
+
 
 /**
  * Handles the validation of inputs, error messages, and sends the the user's inputted data to the backend to register the user.  
@@ -16,6 +17,7 @@ import { API_URL } from "@/lib/api";
  * - `usernameClass`, `emailClass`, `passwordClass`, & `confirmPasswordClass`: class that renders the input field's state to user
  * - `handleUserSignUp`: handler function for when the user submits the form. 
  * - `validateUsername`, `validateEmail`, `validatePassword`, `validateConfirmPassword`, `setRole`: handler functions to pass into the form to validate each input. 
+ * - `formErrorMsg`, `setFormErrorMsg`: State for the error message to render to user, when attempting to sign up. 
  */
 export function useSignUp() {
     /** State that contains the user's inputted data for each input field. */
@@ -26,6 +28,7 @@ export function useSignUp() {
         role: "player",
     });
 
+
     /** State that contains the error message to render to user for each input field. When blank renders as no error. */
     const [signupErrorMsg, setSignupErrorMsg] = useState({
         username: "",
@@ -33,6 +36,10 @@ export function useSignUp() {
         password: "",
         confirm_password: "",
     });
+
+    /** Error message for the whole form, shown when registering fails. Blank renders no error. */
+    const [formErrorMsg, setFormErrorMsg] = useState("");
+
 
     /** State that contains the status of each input field's validaiton. Can be only `empty`, `error`, or `success` */
     const [inputClasses, setInputClasses] = useState<Record<signupErrorKey, InputClassKey>>({
@@ -43,8 +50,6 @@ export function useSignUp() {
     });
 
     const passwordRef = useRef("");
-    
-    // const navigate = useNavigate();
 
     
 
@@ -109,12 +114,11 @@ export function useSignUp() {
 
         setSignUpData({...signUpData, password: incomingPassword});
 
-        const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
         const errorMsg = "Please enter a password that contains at least 8 characters, 1 or more uppercase letters, symbol, and number.";
         
         // console.log("incomingPassword: ", incomingPassword);
 
-        inputValidationHelper(incomingPassword, "password", passwordRegex, errorMsg);
+        inputValidationHelper(incomingPassword, "password", PASSWORD_REGEX, errorMsg);
     }
 
 
@@ -190,41 +194,46 @@ export function useSignUp() {
 
 
 
-    /**
-     * When user attempts to submit their sign up, cross check their input data and if verified, 
-     * send it to the backend to register data to supabase, then begin their session & navigate to the `home` page. 
-     * 
-     * @param e the form data event. 
-     * @returns The Promise<void> for the async await. 
-     */
-    async function handleUserSignUp(e: React.FormEvent) {
-        e.preventDefault();
+/**
+ * When the user submits their sign up, checks every field passed validation, then sends the data to the backend to register them.
+ * On success, starts their session. On failure, shows the backend's message, or a general one if the server can't be reached.
+ *
+ * @param e the form data event.
+ * @returns The Promise<void> for the async await.
+ */
+async function handleUserSignUp(e: React.FormEvent) {
+    e.preventDefault();
+    setFormErrorMsg("");
 
-        if ( checkSignupDataHasError(inputClasses) ) {
-            // console.log("ERROR: Missing data fields");
-            return;
-        }
-    
+    if ( checkSignupDataHasError(inputClasses) ) {
+        setFormErrorMsg(FORM_ERROR_MESSAGES.signUpInvalid);
+        return;
+    }
+
+    try {
         const res = await fetch(`${API_URL}/signup`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(signUpData)
         });
-        
-        if (!res.ok) {
-            throw new Error(`ERROR: Could not Sign Up!`);
-        }
 
         const data = await res.json();
 
-        if (res.ok && data.session) {
-            await supabase.auth.setSession({ 
-                access_token: data.session.access_token,  
-                refresh_token: data.session.refresh_token,  
-            });
+        if ( (!res.ok) || (!data.session) ) {
+            setFormErrorMsg(data.message ?? FORM_ERROR_MESSAGES.signUpFailed);
+            return;
         }
 
-    };
+        await supabase.auth.setSession({
+            access_token: data.session.access_token,
+            refresh_token: data.session.refresh_token,
+        });
+    } 
+    catch (error) {
+        console.error("ERROR Signing up user! ", error);
+        setFormErrorMsg(FORM_ERROR_MESSAGES.serverUnreachable);
+    }
+}
 
 
 
@@ -252,7 +261,10 @@ export function useSignUp() {
         validateConfirmPassword, 
         setRole: (value: "dm" | "player") => setSignUpData(
             prev => ({ ... prev, role: value })
-        )
+        ),
+
+        formErrorMsg, 
+        setFormErrorMsg
     }; 
 
 };

@@ -1,4 +1,5 @@
 // routeHelpers.ts
+import type { Response } from 'express';
 
 
 /**
@@ -18,4 +19,22 @@ export function parseRouteId(value: string | string[] | undefined): number | nul
         return id
     
     return null;
+}
+
+
+
+
+
+/**
+ * Logs a failure with its full details on the server, then sends the user only a safe, descriptive message.
+ * Keeps database and Supabase error text out of responses (NFR5).
+ *
+ * @param res The route's response.
+ * @param status The HTTP status to send.
+ * @param message The user-facing message.
+ * @param error The underlying error, logged but never sent.
+ */
+export function sendErrorResponse(res: Response, status: number, message: string, error?: unknown): void {
+    console.error(message, error);
+    res.status(status).json({ message });
 }

@@ -11,6 +11,7 @@ import { validatePartyName } from "../validators/partyNameValidator";
 import { validateJoinParty } from "../validators/joinPartyValidator";
 import { parseRouteId } from "../lib/routeHelpers";
 
+
 const partiesController = Router();
 
 // Every route in this controller needs a signed-in user.
@@ -43,7 +44,7 @@ async function createParty(_req: Request, res: Response) {
 
     if (error) {
         console.error("ERROR: Could Not Create Party:", error);
-        res.status(500).json({ message: 'ERROR: Could Not Create Party.' });
+        res.status(500).json({ message: "ERROR: Could Not Create Party." });
         return;
     }
 
@@ -71,7 +72,7 @@ async function joinWithCode(_req: Request, res: Response) {
 
         if (!knownError) {
             console.error("ERROR: Could not join party:", error);
-            res.status(500).json({ message: 'ERROR: Could Not Join Party.' });
+            res.status(500).json({ message: "ERROR: Could Not Join Party." });
             return;
         }
 
@@ -108,7 +109,7 @@ async function listDMParties(_req: Request, res: Response) {
 
     if (error) {
         console.error("ERROR: Could Not Load Parties:", error);
-        res.status(500).json({ message: 'ERROR: Could Not Load Parties.' });
+        res.status(500).json({ message: "ERROR: Could Not Load Parties." });
         return;
     }
 
@@ -140,7 +141,7 @@ async function updatePartyName(req: Request, res: Response) {
     const { name } = res.locals.payload as PartyNamePayload;
 
     if (partyId === null) {
-        res.status(400).json({ message: 'ERROR: Invalid Party Id.' });
+        res.status(400).json({ message: "ERROR: Invalid Party Id." });
         return;
     }
 
@@ -148,12 +149,12 @@ async function updatePartyName(req: Request, res: Response) {
 
     if (error) {
         console.error("ERROR: Could Not Rename Party:", error);
-        res.status(500).json({ message: 'ERROR: Could Not Rename Party.' });
+        res.status(500).json({ message: "ERROR: Could Not Rename Party." });
         return;
     }
 
     if (data.length === 0) {
-        res.status(404).json({ message: 'ERROR: Party Not Found.' });
+        res.status(404).json({ message: "ERROR: Party Not Found." });
         return;
     }
 
@@ -173,7 +174,7 @@ async function regenerateInviteCode(req: Request, res: Response) {
     const partyId = parseRouteId(req.params.id);
 
     if (partyId === null) {
-        res.status(400).json({ message: 'ERROR: Invalid Party Id.' });
+        res.status(400).json({ message: "ERROR: Invalid Party Id." });
         return;
     }
 
@@ -181,12 +182,12 @@ async function regenerateInviteCode(req: Request, res: Response) {
 
     if (error) {
         console.error("ERROR: Could Not Change Invite Code:", error);
-        res.status(500).json({ message: 'ERROR: Could Not Change Invite Code.' });
+        res.status(500).json({ message: "ERROR: Could Not Change Invite Code." });
         return;
     }
 
     if (data.length === 0) {
-        res.status(404).json({ message: 'ERROR: Party Not Found.' });
+        res.status(404).json({ message: "ERROR: Party Not Found." });
         return;
     }
 
@@ -217,7 +218,7 @@ async function removeMember(req: Request, res: Response) {
     const memberId = parseRouteId(req.params.memberId);
 
     if ( (partyId === null) || (memberId === null) ) {
-        res.status(400).json({ message: 'ERROR: Invalid Party or Member Id.' });
+        res.status(400).json({ message: "ERROR: Invalid Party or Member Id." });
         return;
     }
 
@@ -225,12 +226,12 @@ async function removeMember(req: Request, res: Response) {
 
     if (error) {
         console.error("ERROR: Could Not Remove Member:", error);
-        res.status(500).json({ message: 'ERROR: Could Not Remove Member:' });
+        res.status(500).json({ message: "ERROR: Could Not Remove Member:" });
         return;
     }
 
     if (data.length === 0) {
-        res.status(404).json({ message: 'ERROR: Member Not Found.' });
+        res.status(404).json({ message: "ERROR: Member Not Found." });
         return;
     }
 
@@ -250,7 +251,7 @@ async function removeParty(req: Request, res: Response) {
     const partyId = parseRouteId(req.params.id);
 
     if (partyId === null) {
-        res.status(400).json({ message: 'ERROR: Invalid Party Id.' });
+        res.status(400).json({ message: "ERROR: Invalid Party Id." });
         return;
     }
 
@@ -258,12 +259,12 @@ async function removeParty(req: Request, res: Response) {
 
     if (error) {
         console.error("ERROR: Could Not Delete Party:", error);
-        res.status(500).json({ message: 'ERROR: Could Not Delete Party.' });
+        res.status(500).json({ message: "ERROR: Could Not Delete Party." });
         return;
     }
 
     if (data.length === 0) {
-        res.status(404).json({ message: 'ERROR: Party Not Found.' });
+        res.status(404).json({ message: "ERROR: Party Not Found." });
         return;
     }
 
@@ -287,7 +288,7 @@ async function leave(req: Request, res: Response) {
     const memberId = parseRouteId(req.params.memberId);
 
     if (memberId === null) {
-        res.status(400).json({ message: 'ERROR: Invalid Member Id.' });
+        res.status(400).json({ message: "ERROR: Invalid Member Id." });
         return;
     }
 
@@ -295,12 +296,12 @@ async function leave(req: Request, res: Response) {
 
     if (error) {
         console.error("ERROR: Could Not Leave Party:", error);
-        res.status(500).json({ message: 'ERROR: Could Not Leave Party.' });
+        res.status(500).json({ message: "ERROR: Could Not Leave Party." });
         return;
     }
 
     if (data.length === 0) {
-        res.status(404).json({ message: 'ERROR: Membership Not Found.' });
+        res.status(404).json({ message: "ERROR: Membership Not Found." });
         return;
     }
 

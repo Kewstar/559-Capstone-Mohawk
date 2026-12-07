@@ -1,8 +1,28 @@
 // useSignIn.ts
 import { useState } from "react";
-// import { useNavigate } from 'react-router-dom';
 import supabase from "@/lib/frontend-supabase";
-// import { API_URL } from "@/lib/api";
+import { FORM_ERROR_MESSAGES } from "../constants";
+import { isAuthRetryableFetchError, type AuthError } from "@supabase/supabase-js";
+
+
+
+/**
+ * Picks the message to show the user for a failed sign in, without exposing Supabase's own error text.
+ *
+ * @param error the error returned by `signInWithPassword`.
+ *
+ * @returns a user-facing message for the form.
+ */
+function getSignInErrorMessage(error: AuthError): string {
+    if ( isAuthRetryableFetchError(error) )
+        return FORM_ERROR_MESSAGES.serverUnreachable;
+
+    if (error.status === 429)
+        return FORM_ERROR_MESSAGES.signInRateLimited;
+
+    return FORM_ERROR_MESSAGES.signInFailed;
+}
+
 
 
 /**
@@ -12,10 +32,12 @@ import supabase from "@/lib/frontend-supabase";
  * @returns an object containing the following:
  * - `handleUserSignIn`: handler function for when the user submits the form. 
  * - `email`, `password`: the user's inputted data for the sign in fields.
- * - `setEmail`, `setPassword`: handler functions to pass into the form to validate their input. 
+ * - `setEmail`, `setPassword`: handler functions to pass into the form to validate their input.
+ * - `formErrorMsg`, `setFormErrorMsg`: State for the error message to render to user, when attempting to sign in. 
  */
 export function useSignIn() {
-    // const navigate = useNavigate();
+    /** Error message for the whole form, shown when signing in fails. Blank renders no error. */
+    const [formErrorMsg, setFormErrorMsg] = useState("");
     
     /** State that contains the user's inputted data for both input fields.  */
     const [signInData, setSignInData] = useState({
@@ -25,33 +47,36 @@ export function useSignIn() {
     
 
     /**
-     * When user attempts to submit their sign in, cross check their input data & get their email if signed in with username, 
-     * once the user is verified, send the data to the backend to sign in with supabase and navigate to the `home` page.  
-     * 
-     * @param e the form data event. 
-     * @returns The Promise<void> for the async await. 
+     * When the user submits their sign in, checks no field is empty, then signs them in with Supabase.
+     * Shows a form-level error message if a field is empty, the details are wrong, or the server can't be reached.
+     *
+     * @param e The form data event.
+     * @returns The Promise<void> for the async await.
      */
     async function handleUserSignIn(e: React.FormEvent) {
         e.preventDefault();
-        
+        setFormErrorMsg("");
+
         if ( checkSigninDataIsEmpty() ) {
+            setFormErrorMsg(FORM_ERROR_MESSAGES.signInEmpty);
             return;
         }
-        
-        
-        const {/* data, */ error} = await supabase.auth.signInWithPassword({
-            email: signInData.email,
-            password: signInData.password
-        });
-        
-        if (error) {
-            console.error("ERROR Logging in user! ", error);
-            return;
+
+        try {
+            const { error } = await supabase.auth.signInWithPassword({
+                email: signInData.email,
+                password: signInData.password
+            });
+
+            if (error) {
+                console.error("ERROR Logging in user! ", error);
+                setFormErrorMsg(getSignInErrorMessage(error));
+            }
+        } 
+        catch (error) {
+            console.error("ERROR Reaching server! ", error);
+            setFormErrorMsg(FORM_ERROR_MESSAGES.serverUnreachable);
         }
-        
-        // console.log("Login success! ", data);
-        
-        // navigate('/home');
     }
     
 
@@ -80,5 +105,7 @@ export function useSignIn() {
         setPassword: (value: string) => setSignInData(
             prev => ({ ...prev, password: value })
         ),
+        formErrorMsg, 
+        setFormErrorMsg
     };
 };
