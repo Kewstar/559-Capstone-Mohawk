@@ -75,8 +75,9 @@ function CheckRowItem({ row, showPassive }: CheckRowItemProps) {
     function handleAbilityChange(event: ChangeEvent<HTMLSelectElement>) {
         const picked = event.target.value;
 
-        if (isAbilityKey(picked))
+        if ( (setAbilityOverride) && (isAbilityKey(picked)) ) {
             setAbilityOverride(row.index, picked, row.defaultAbility);
+        }
     }
     
 
@@ -91,17 +92,28 @@ function CheckRowItem({ row, showPassive }: CheckRowItemProps) {
                 </span>
             }
 
-            <select
-                className="CheckAbility"
-                data-ability={ability}
-                data-changed={isChanged}
-                value={ability}
-                onChange={handleAbilityChange}
-                aria-label={`Ability for ${row.name}`}
-                title={isChanged ? `Default: ${row.defaultAbility.toUpperCase()}` : undefined}
-            >
-                {ABILITY_KEYS.map(renderAbilityOption)}
-            </select>
+            {setAbilityOverride
+                ? <select
+                      className="CheckAbility"
+                      data-ability={ability}
+                      data-changed={isChanged}
+                      value={ability}
+                      onChange={handleAbilityChange}
+                      aria-label={`Ability for ${row.name}`}
+                      title={isChanged ? `Default: ${row.defaultAbility.toUpperCase()}` : undefined}
+                  >
+                      {ABILITY_KEYS.map(renderAbilityOption)}
+                  </select>
+
+                : <span
+                      className="CheckAbility"
+                      data-ability={ability}
+                      data-changed={isChanged}
+                      title={isChanged ? `Default: ${row.defaultAbility.toUpperCase()}` : undefined}
+                  >
+                      {ability.toUpperCase()}
+                  </span>
+            }
             
             <span className="CheckBonus">{formatSigned(bonus)}</span>
         </li>

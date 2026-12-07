@@ -57,6 +57,15 @@
         outline-offset: 1px;
     }
 
+    span.CheckAbility {
+        display: inline-block;
+        cursor: default;
+    }
+
+    span.CheckAbility:hover {
+        background: color-mix(in srgb, var(--chip-fill) 60%, white);
+    }
+
     .CheckBonus {
         min-width: 1.75rem;
         text-align: right;

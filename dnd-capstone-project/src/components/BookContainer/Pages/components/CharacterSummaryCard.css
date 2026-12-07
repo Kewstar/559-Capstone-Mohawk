@@ -3,14 +3,16 @@
     :scope {
         --summary-blue: #2f80c3;
         --summary-red: #d62828;
-        --summary-gray: #707070;
+        --summary-gray: #707070;        
 
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
-        gap: 14px;
+        gap: 10px 14px;
         box-sizing: border-box;
         width: 100%;
         position: relative;
+        container: summary-card / inline-size;
     }
 
     /* Selectable cards show it can be clicked; the selected one gets a darker outline. */
@@ -71,11 +73,23 @@
         font-size: 0.85rem;
     }
 
+    /* The buttons get their own row across the whole card. */
     .SummaryActions {
         display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
+        flex-basis: 100%;
+        gap: 10px;
+    }
+
+    .SummaryActions > .SummaryButton {
+        flex: 1;
+        justify-content: center;
+    }
+
+    /* Too narrow for all three side by side: one per line, full width. */
+    @container summary-card (max-width: 20rem) {
+        .SummaryActions {
+            flex-direction: column;
+        }
     }
 
     .SummaryParty {
@@ -86,12 +100,6 @@
     .SummaryPartyName {
         color: var(--summary-blue);
         font-weight: 600;
-    }
-
-    .SummaryActions {
-        margin-top: 8px;
-        justify-content: flex-start;
-        gap: 10px;
     }
 
     /* View and Edit: small sticker buttons, a lighter shade of the card's own colour. */
