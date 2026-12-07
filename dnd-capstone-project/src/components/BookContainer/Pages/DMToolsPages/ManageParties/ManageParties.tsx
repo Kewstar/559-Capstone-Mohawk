@@ -6,7 +6,7 @@ import { PartyCard } from "../components/PartyCard";
 import { NoFlip } from "../../hooks/NoFlip";
 import { CreatePartyForm } from "../components/CreatePartyForm";
 import { useOpenCharacter } from '@/character/useOpenCharacter';
-import { CharacterSummaryCard } from '../../LoadCharactersPages/components/CharacterSummaryCard';
+import { CharacterSummaryCard } from '../../components/CharacterSummaryCard';
 
 
 /** 

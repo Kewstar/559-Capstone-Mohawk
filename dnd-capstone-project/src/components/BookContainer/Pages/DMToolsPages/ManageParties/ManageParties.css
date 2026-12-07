@@ -47,7 +47,4 @@
         list-style: none;
     }
 
-    .MemberList > li:nth-child(odd) > .CharacterSummaryCard  { rotate: -0.6deg; }
-    .MemberList > li:nth-child(even) > .CharacterSummaryCard { rotate: 0.6deg; }
-
 }

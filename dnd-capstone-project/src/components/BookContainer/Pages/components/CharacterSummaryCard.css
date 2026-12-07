@@ -13,6 +13,18 @@
         position: relative;
     }
 
+    /* Selectable cards show it can be clicked; the selected one gets a darker outline. */
+    :scope[aria-current],
+    :scope:has(.SummaryButton[aria-pressed]) {
+        cursor: pointer;
+    }
+
+    :scope.IsSelected {
+        outline: 3px solid var(--selected-blue);
+        outline-offset: 4px;
+        cursor: default;
+    }
+
     .SummaryPortrait {
         flex: none;
         width: 72px;
@@ -59,7 +71,6 @@
         font-size: 0.85rem;
     }
 
-    .SummaryPartyRow,
     .SummaryActions {
         display: flex;
         align-items: center;

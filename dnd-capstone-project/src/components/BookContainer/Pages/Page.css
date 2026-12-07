@@ -231,6 +231,11 @@
     .Sticker:nth-child(4n + 1) { rotate: -0.5deg; }
     .Sticker:nth-child(4n + 3) { rotate: 0.5deg; }
 
+    /* Sticker cards that each sit in their own list item
+       alternate by list item, since each card is the only child of its li. */
+    li:nth-child(odd) > .CharacterSummaryCard  { rotate: -0.5deg; }
+    li:nth-child(even) > .CharacterSummaryCard { rotate: 0.5deg; }
+
     /* Stickers that grow with the character (e.g. spell lists) stay straight:
        even a small tilt moves the corners of a very tall sticker off the page. */
     .Sticker.StickerFlat {
@@ -272,7 +277,9 @@
     .StickerRose   { --sticker-fill: var(--sticker-rose); }
     .StickerLime   { --sticker-fill: var(--sticker-lime); }
     .StickerTeal   { --sticker-fill: var(--sticker-teal); }
-
+    
+    --selected-blue: #2f80c3;
+    
     /* Default colour by role. Zero specificity, so page files win. */
     :where(.ChoiceBubble)                             { --sticker-fill: var(--sticker-lilac); }   /* choices still to make */
     :where(.DisplayBubble, .RaceBubble, .StickerMd)   { --sticker-fill: var(--sticker-cream); }   /* information */

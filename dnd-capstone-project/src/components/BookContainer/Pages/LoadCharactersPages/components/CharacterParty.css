@@ -1,0 +1,97 @@
+/* CharacterParty.css — styles for CharacterParty.tsx (the Load Character right page). */
+@scope (.CharacterPartyColumn) {
+
+    :scope {
+        display: flex;
+        flex-direction: column;
+        gap: 0.7rem;
+        width: 90%;
+        margin-inline: auto;
+        padding-bottom: 1rem;
+    }
+
+    /* Cards fill the column (already 90% of the page), rather than ChoiceBubble's own 90%. */
+    .ChoiceBubble {
+        width: 100%;
+    }
+
+    .JoinPartyForm {
+        --sticker-fill: var(--sticker-sky);
+    }
+
+    .CharacterPartyNote {
+        text-align: center;
+        color: var(--ink-soft);
+    }
+
+    .CharacterPartyError {
+        padding: 0.4rem 0.6rem;
+        color: #791F1F;
+        text-align: center;
+        background: rgba(247, 193, 193, 0.6);
+        border-radius: 8px;
+    }
+
+    .CharacterPartySlot {
+        padding: 1rem;
+        font-size: 0.85rem;
+        text-align: center;
+        color: var(--ink-soft);
+        border: 2px dashed rgba(74, 59, 34, 0.35);
+        border-radius: 12px;
+    }
+
+
+    /* —— The party sticker: name, DM and Leave together —— */
+    .PartySticker {
+        --sticker-fill: var(--sticker-butter);
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        padding: 0.6rem 0.8rem;
+    }
+
+    .PartyStickerName {
+        margin: 0;
+        font-size: 1.1rem;
+        font-weight: 700;
+    }
+
+    .PartyStickerRow {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.6rem;
+    }
+
+    .PartyStickerDetails p {
+        margin: 0;
+        font-size: 0.85rem;
+    }
+
+    .PartyStickerNote {
+        color: var(--ink-soft);
+        font-size: 0.78rem;
+    }
+
+    .PartyLeaveButton {
+        flex: none;
+        padding: 3px 12px;
+        border-width: 3px;
+        font-size: 0.75rem;
+        color: #A32D2D;
+        background-color: color-mix(in srgb, #A32D2D 14%, #FFFFFF);
+    }
+
+
+    /* —— Members, tilting alternately like the character list —— */
+    .CharacterPartyMembers {
+        display: flex;
+        flex-direction: column;
+        gap: 0.7rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+}

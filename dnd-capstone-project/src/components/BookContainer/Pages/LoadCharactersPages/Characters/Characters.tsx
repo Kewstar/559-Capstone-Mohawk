@@ -2,11 +2,13 @@
 import './Characters.css'
 import type { OwnCharacterSummary } from "@shared/character/summaryTypes";
 import { NoFlip } from "../../hooks/NoFlip"
-import { CharacterSummaryCard } from "../components/CharacterSummaryCard";
+import { CharacterSummaryCard } from "../../components/CharacterSummaryCard";
 import { useBookMode } from "@/components/BookContainer/BookModeContextProvider";
 import { NAMELESS_CHARACTER } from '@/character/helpers/describeHelpers';
-import { useCharacterList } from './useCharacterList';
 import { useOpenCharacter } from '@/character/useOpenCharacter';
+import { useLoadCharacters } from '../LoadCharactersContext';
+import { getSummaryParty } from '../components/characterSummaryHelpers';
+import { CharacterParty } from '../components/CharacterParty';
 
 
 
@@ -14,7 +16,7 @@ import { useOpenCharacter } from '@/character/useOpenCharacter';
  * Lists the signed-in user's characters as summary cards, with view and delete actions.
  */
 export function CharacterBlockLeft() {
-    const { characters, isLoading, error, reload, deleteCharacter } = useCharacterList();
+    const { characters, isLoading, error, reload, deleteCharacter, selectedCharacter, selectCharacter } = useLoadCharacters();
     const { openingCharacterId, openingMode, openError, openCharacter } = useOpenCharacter();
     const { setBookMode } = useBookMode();
  
@@ -78,11 +80,14 @@ export function CharacterBlockLeft() {
         
         return (
             <li key={characterSummary.id}>
-                <CharacterSummaryCard 
-                    chSummary={characterSummary} 
-                    onView={handleView} 
+                <CharacterSummaryCard
+                    chSummary={characterSummary}
+                    party={getSummaryParty(characterSummary)}
+                    onView={handleView}
                     onEdit={handleEdit}
-                    onDelete={handleDelete} 
+                    onDelete={handleDelete}
+                    onSelect={selectCharacter}
+                    isSelected={characterSummary.id === selectedCharacter?.id}
                     openingMode={isOpeningThisCharacter ? openingMode : null}
                     isViewDisabled={isOpeningAnyCharacter && !isOpeningThisCharacter}
                 />
@@ -139,7 +144,6 @@ export function CharacterBlockLeft() {
 
 export function CharacterBlockRight() {
     return <>
-        <h1>CHARACTER</h1>
-        <p>RIGHT SIDE CHARACTER</p>
+        <CharacterParty />
     </>
 }

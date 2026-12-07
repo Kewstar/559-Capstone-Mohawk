@@ -1,7 +1,6 @@
 // CharacterSummaryCard.tsx
 import "./CharacterSummaryCard.css";
-// import { NAMELESS_CHARACTER } from "@/character/helpers/describeHelpers";
-import { describeSummaryDetails, getSummaryStickerIndex } from "./characterSummaryHelpers";
+import { describeSummaryDetails, getSummaryStickerIndex } from "../LoadCharactersPages/components/characterSummaryHelpers";
 import type { CharacterSummary, SummaryParty } from "@shared/character/summaryTypes";
 import { Portrait } from "@/character/components/Portrait";
 import { getDisplayName } from "@/character/helpers/describeHelpers";
@@ -25,14 +24,19 @@ interface CharacterSummaryCardProps {
     /** Opens the charcter's edit page. Optional, to hide the edit button. */
     onEdit?: (characterId: number) => void
     
-    /** Deletes the character, or removes it. The parent should ask the user to confirm first. */
-    onDelete: (characterId: number) => void;
+    /** Deletes the character, or removes it. Optional, to hide the delete button.
+     * The parent should ask the user to confirm first. */
+    onDelete?: (characterId: number) => void;
 
     /** The delete button's accessible name and tooltip. Defaults to "Delete <name>". */
     deleteLabel?: string;
     
-    /** Takes the character out of its party. Only needed when `party` is given. */
-    onLeaveParty?: (partyId: number) => void;
+    /** Selects this character. Leave out when the card can't be selected. */
+    onSelect?: (characterId: number) => void;
+
+    /** Shows this card as the selected one. */
+    isSelected?: boolean;
+
     
     /** 
      * How this character is being opened, while its request is running: 
@@ -63,7 +67,8 @@ export function CharacterSummaryCard({
     onEdit,
     onDelete, 
     deleteLabel,
-    onLeaveParty, 
+    onSelect,
+    isSelected, 
     openingMode = null,
     isViewDisabled = false 
 }: CharacterSummaryCardProps) {
@@ -84,31 +89,29 @@ export function CharacterSummaryCard({
 
     /** Asks the parent to delete this character. */
     function handleDelete() {
-        onDelete(chSummary.id);
+        onDelete?.(chSummary.id);
     }
 
-    /** Asks the parent to take this character out of its party. */
-    function handleLeaveParty() {
-        if (party)
-            onLeaveParty?.(party.id);
+    /** Selects this character. */
+    function handleSelect() {
+        onSelect?.(chSummary.id);
     }
 
 
     return (
         <article
-            className="CharacterSummaryCard ChoiceBubble Stylized Sticker"
+            className={isSelected ? "CharacterSummaryCard ChoiceBubble Stylized Sticker IsSelected" : "CharacterSummaryCard ChoiceBubble Stylized Sticker"}
             data-sticker={getSummaryStickerIndex(chSummary.id)}
             aria-label={name}
+            aria-current={isSelected ? "true" : undefined}
+            onClick={onSelect ? handleSelect : undefined}
         >
-            <button 
-                type="button" 
-                className="SummaryDelete StickerTilt" 
-                onClick={handleDelete}
-                aria-label={deleteLabel ?? `Delete ${name}`} 
-                title={deleteLabel ?? "Delete"}
-            >
-                <TrashIcon size={18} />
-            </button>
+            {onDelete &&
+                <button type="button" className="SummaryDelete StickerTilt" onClick={handleDelete}
+                        aria-label={deleteLabel ?? `Delete ${name}`} title={deleteLabel ?? "Delete"}>
+                    <TrashIcon size={18} />
+                </button>
+            }
 
             <Portrait
                 name={name}
@@ -125,17 +128,9 @@ export function CharacterSummaryCard({
                 }
 
                 {party &&
-                    <div className="SummaryPartyRow">
-                        <p className="SummaryParty">
-                            <strong>Party:</strong> <span className="SummaryPartyName">{party.name}</span>
-                        </p>
-
-                        {onLeaveParty &&
-                            <button type="button" className="SummaryAction SummaryDanger" onClick={handleLeaveParty}>
-                                Leave Party
-                            </button>
-                        }
-                    </div>
+                    <p className="SummaryParty">
+                        <strong>Party:</strong> <span className="SummaryPartyName">{party.name}</span>
+                    </p>
                 }
 
                 <div className="SummaryActions">
@@ -160,6 +155,17 @@ export function CharacterSummaryCard({
                         >
                             <PencilIcon />
                             <span>{isOpeningToEdit ? "Loading…" : "Edit"}</span>
+                        </button>
+                    }
+
+                    {onSelect &&
+                        <button
+                            type="button"
+                            className="StickerBtn StickerTilt SummaryButton"
+                            onClick={handleSelect}
+                            aria-pressed={isSelected}
+                        >
+                            <span>Team</span>
                         </button>
                     }
                 </div>
