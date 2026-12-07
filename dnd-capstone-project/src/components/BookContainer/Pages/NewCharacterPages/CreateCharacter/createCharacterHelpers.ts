@@ -202,7 +202,7 @@ export function describeBuild(data: Pick<BuildData, "classes" | "race" | "backgr
 
 
     if (parts.length > 0)
-        return parts.join(" ");
+        return parts.join(" · ");
     else 
         return "Nothing chosen yet...";
 }

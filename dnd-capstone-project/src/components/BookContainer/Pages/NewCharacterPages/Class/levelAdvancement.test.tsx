@@ -3,10 +3,12 @@
 import { ClassBlockLeft } from "./Class";
 import { NewCharacterProvider, useNewCharacterData } from "../NewCharacterContext";
 
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { act, render, renderHook, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { calculateMaxHP } from "@/character/helpers/HPHelpers";
+import type { AbilityKey } from "@/data/dnd5e_2014/abilities";
+
 
 
 vi.mock("@/components/BookContainer/Pages/hooks/NoFlip", () => ({
@@ -42,10 +44,41 @@ function maxHpOf(character: CharacterHook): number {
     return calculateMaxHP(character.classes, character.abilities.con.mod, "average", character.hpBonusPerLevel);
 }
 
-/** Renders the left Class page inside the provider. */
-function renderClassPage() {
+
+type SetScoresProps = {
+    /** The base scores to set, e.g. { str: 13, int: 13 }. */
+    scores: Partial<Record<AbilityKey, number>>;
+};
+
+/**
+ * Test-only: sets base ability scores once after mounting, through the same handler the Abilities page's inputs use.
+ * Lets Class page tests give a character the scores needed to multiclass.
+ *
+ * @returns nothing; it only sets state.
+ */
+function SetScores({ scores }: SetScoresProps) {
+    const { handleOnChangeManualAbility } = useNewCharacterData();
+
+    /** Applies each score once, after the first render. */
+    function applyScoresEffect() {
+        for (const [abilityKey, score] of Object.entries(scores))
+            handleOnChangeManualAbility(abilityKey, String(score));
+    }
+
+    useEffect(applyScoresEffect, []);
+
+    return null;
+}
+
+/**
+ * Renders the left Class page inside the provider.
+ *
+ * @param scores optional base ability scores to start with, e.g. to qualify for multiclassing.
+ */
+function renderClassPage(scores?: Partial<Record<AbilityKey, number>>) {
     return render(
         <NewCharacterProvider>
+            {scores && <SetScores scores={scores} />}
             <ClassBlockLeft />
         </NewCharacterProvider>
     );
@@ -406,7 +439,7 @@ describe("Level advancement (Class page)", () => {
 
 
     it("a second class only offers the levels left under 20", async () => {
-        renderClassPage();
+        renderClassPage({ str: 13, int: 13 });
         await chooseFirstClass("fighter");
         await userEvent.selectOptions(getLevelSelects()[0]!, "5");
 
@@ -432,15 +465,26 @@ describe("Level advancement (Class page)", () => {
 
 
     it("removing a class lowers the total level", async () => {
-        renderClassPage();
+        renderClassPage({ str: 13, int: 13 });
         await chooseFirstClass("fighter");
         await userEvent.selectOptions(getLevelSelects()[0]!, "5");
         await userEvent.selectOptions(screen.getByDisplayValue("Add a new class..."), "wizard");
+
+        expect(getLevelSelects()).toHaveLength(2);
 
         const removeButtons = screen.getAllByRole("button", { name: "✖" });
         await userEvent.click(removeButtons[1]!);
 
         expect(getLevelSelects()).toHaveLength(1);
         expect(getSummaryValue("Total Level:")).toBe("5");
+    });
+
+    it("disables classes the character can't multiclass into, showing what they need", async () => {
+        renderClassPage();
+        await chooseFirstClass("fighter");
+
+        const wizardOption = screen.getByRole("option", { name: "Wizard (needs INT 13)" }) as HTMLOptionElement;
+
+        expect(wizardOption.disabled).toBe(true);
     });
 });
