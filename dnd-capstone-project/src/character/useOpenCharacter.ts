@@ -2,7 +2,7 @@
 
 import { useBookMode } from "@/components/BookContainer/BookModeContextProvider";
 import { authFetch, readErrorMessage } from "@/lib/api";
-import type { CharacterFullData, CharacterSheetResponse } from "@shared/character/fullDataTypes";
+import type { CharacterSheetResponse } from "@shared/character/fullDataTypes";
 import { useEffect, useRef, useState } from "react";
 
 
