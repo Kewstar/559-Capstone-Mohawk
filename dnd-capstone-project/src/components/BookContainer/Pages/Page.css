@@ -187,6 +187,15 @@
         border-color: #FFFFFF;
     }
 
+    /* Long words break instead of spilling out of narrow stickers,
+        with a hyphen where the browser knows how. */
+    .Sticker,
+    .StickerMd,
+    .StickerSm {
+        overflow-wrap: break-word;
+        hyphens: auto;
+    }
+
     .Sticker {
         border-radius: 22px;
         border-width: 5px;

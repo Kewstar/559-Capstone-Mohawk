@@ -206,7 +206,7 @@ function InventoryRow({ stack }: InventoryRowProps) {
 function renderInventoryRow(stack: InventoryStack) {
     return (
         <li key={stack.itemIndex} className="ClassSpellDisplay">
-            <div className="RaceBubble Stylized Sticker">
+            <div className="RaceBubble Stylized StickerFlat">
                 <InventoryRow stack={stack} />
             </div>
         </li>

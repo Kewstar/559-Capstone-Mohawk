@@ -253,8 +253,10 @@ type RolledAbilityInputsProps = {
  * @returns The roll's total, its four dice, displaying the dropped & kept, & the ability `<select>`.  
  */
 function RolledAbilityInputs({ index, rolledAbility, takenAbilities, currentSelection, handleOnChange }: RolledAbilityInputsProps) {
+    const assignedAbility = currentSelection !== "--" ? currentSelection : undefined;
+
     return (
-        <div className="RolledInputBox Sticker">
+        <div className="RolledInputBox Sticker" data-ability={assignedAbility}>
             <div className="RolledAbility">
                 {rolledAbility.dieTotal || `--`}
             </div>

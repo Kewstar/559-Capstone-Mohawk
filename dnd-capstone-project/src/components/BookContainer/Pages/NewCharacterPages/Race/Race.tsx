@@ -302,9 +302,9 @@ export function RaceBlockRight() {
                     </div>
                 </div>
 
-                {subrace && <p className="RaceBubble Stylized Sticker">{subrace.description}</p>}
+                {subrace && <p className="RaceBubble Stylized StickerFlat">{subrace.description}</p>}
 
-                <div className="RaceBubble Stylized Sticker">
+                <div className="RaceBubble Stylized StickerFlat">
                     <h2>Traits</h2>
                     <ul className="FeatureList">{getTraitViews(race).map(renderTraitView)}</ul>
 

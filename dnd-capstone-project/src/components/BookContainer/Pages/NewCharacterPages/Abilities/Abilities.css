@@ -28,6 +28,14 @@
         --sticker-fill: var(--sticker-cream);
     }
 
+    /* A roll takes its ability's sticker colour once it's assigned. */
+    .RolledInputBox[data-ability="str"] { --sticker-fill: var(--ability-str-fill); }
+    .RolledInputBox[data-ability="dex"] { --sticker-fill: var(--ability-dex-fill); }
+    .RolledInputBox[data-ability="con"] { --sticker-fill: var(--ability-con-fill); }
+    .RolledInputBox[data-ability="int"] { --sticker-fill: var(--ability-int-fill); }
+    .RolledInputBox[data-ability="wis"] { --sticker-fill: var(--ability-wis-fill); }
+    .RolledInputBox[data-ability="cha"] { --sticker-fill: var(--ability-cha-fill); }
+
 
     /* —— Method Select (Manual / Rolled) —— */
     .AbilitySelectionBox {
