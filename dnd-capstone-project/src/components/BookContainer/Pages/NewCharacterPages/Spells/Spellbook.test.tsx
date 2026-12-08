@@ -69,27 +69,27 @@ function getSpellGroup(title: string): HTMLElement {
 }
 
 /**
- * Finds a spell's checkbox inside a group.
+ * Finds a spell's button inside a group.
  *
  * @param group the fieldset.
  * @param spellName the spell's name, e.g. "Magic Missile".
  *
- * @returns the checkbox.
+ * @returns the button.
  */
 function getSpellBox(group: HTMLElement, spellName: string): HTMLElement {
-    return within(group).getByRole("checkbox", { name: new RegExp(`^${spellName} \\(`) });
+    return within(group).getByRole("button", { name: new RegExp(`^${spellName} \\(`) });
 }
 
 /**
- * Looks for a spell's checkbox inside a group.
+ * Looks for a spell's button inside a group.
  *
  * @param group the fieldset.
  * @param spellName the spell's name.
  *
- * @returns the checkbox, or null.
+ * @returns the button, or null.
  */
 function querySpellBox(group: HTMLElement, spellName: string): HTMLElement | null {
-    return within(group).queryByRole("checkbox", { name: new RegExp(`^${spellName} \\(`) });
+    return within(group).queryByRole("button", { name: new RegExp(`^${spellName} \\(`) });
 }
 
 //#endregion
@@ -239,7 +239,7 @@ describe("Spellbook (Spells page)", () => {
         renderSpellPages();
         await chooseFirstClass("wizard");
 
-        expect(within(getSpellGroup("Prepared Spells")).queryAllByRole("checkbox")).toHaveLength(0);
+        expect(within(getSpellGroup("Prepared Spells")).queryAllByRole("button")).toHaveLength(0);
     });
 
 
@@ -249,7 +249,7 @@ describe("Spellbook (Spells page)", () => {
 
         await userEvent.click(getSpellBox(getSpellGroup("Spellbook"), "Magic Missile"));
 
-        expect(getSpellBox(getSpellGroup("Prepared Spells"), "Magic Missile")).not.toBeChecked();
+        expect(getSpellBox(getSpellGroup("Prepared Spells"), "Magic Missile")).toHaveAttribute("aria-pressed", "false");
         expect(screen.getByRole("heading", { name: "Spellbook", level: 3 })).toBeInTheDocument();
     });
 

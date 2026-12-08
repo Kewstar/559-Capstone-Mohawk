@@ -6,7 +6,7 @@ import { SpellBody, SpellCard } from "./SpellCard";
 import type { CharacterClass, CharacterRace, SpellListKey } from "@/components/BookContainer/types";
 import { 
     getAlwaysPreparedSpells, getPickedSpellSections, getSpellcastingMod, getSpellGroups 
-} from "../../../../../character/helpers/spellHelpers";
+} from "@/character/helpers/spellHelpers";
 import type { SpellGroup, SpellSection } from "../../../../../character/helpers/spellHelpers";
 import { getClass } from "@/data/dnd5e_2014/classes";
 import { preventSubmit, renderSpellCard } from "../../HTMLRenderHelpers";
@@ -14,9 +14,10 @@ import { SPELL_STYLE } from "@/data/dnd5e_2014/classes/spellRules";
 import { NoFlip } from "../../hooks/NoFlip";
 import { getRacialSpells } from "@/character/helpers/raceHelpers";
 import { getRace } from "@/data/dnd5e_2014/races";
+import { SpellToggle } from '../../components/SpellToggle';
 
 
-type SpellChoiceCheckboxProps = {
+type SpellChoiceToggleProps = {
     classIdx: number;
     listKey: SpellListKey;
     spellDetails: SpellDetails;
@@ -24,25 +25,26 @@ type SpellChoiceCheckboxProps = {
     disabled: boolean;
 };
 
-/** A single checkbox <input> for one spell. Contains collapsable <details> <summary> view. */
-function SpellChoiceCheckbox({ classIdx, listKey, spellDetails, checked, disabled }: SpellChoiceCheckboxProps) {
+/** One spell in a pick list: a toggle to pick it, with its details behind a collapsible toggle. */
+function SpellChoiceToggle({ classIdx, listKey, spellDetails, checked, disabled }: SpellChoiceToggleProps) {
     const { toggleSpellChoice } = useNewCharacterData();
 
-    function handleOnChange() {
+    /** Picks the spell, or unpicks it if it's already picked. */
+    function handleToggle() {
         toggleSpellChoice(classIdx, listKey, spellDetails.index);
     }
 
+    const label = `${spellDetails.name} (${formatSpellLevel(spellDetails.level)}, ${formatSpellSchool(spellDetails.school)})`;
+
     return (
-        <div className="ChoiceRow">
-            <label className="ChoiceOption">
-                <input type="checkbox" checked={checked} disabled={disabled} onChange={handleOnChange} />
-                <span>{spellDetails.name} ({formatSpellLevel(spellDetails.level)}, {formatSpellSchool(spellDetails.school)})</span>
-            </label>
-            <details className="SpellOptionDetails">
-                <summary aria-label={`Show details for ${spellDetails.name}`}></summary>
-                <SpellBody spellDetails={spellDetails} />
-            </details>
-        </div>
+        <SpellToggle
+            label={label}
+            isOn={checked}
+            onToggle={handleToggle}
+            disabled={disabled}
+            details={<SpellBody spellDetails={spellDetails} />}
+            detailsLabel={`Show details for ${spellDetails.name}`}
+        />
     );
 }
 
@@ -62,7 +64,7 @@ function SpellGroupFieldset({ classIdx, group: spellGroup }: SpellGroupFieldsetP
         const checked = spellGroup.choices.includes(spellDetails.index);
 
         return (
-            <SpellChoiceCheckbox 
+            <SpellChoiceToggle 
                 key={spellDetails.index}
                 classIdx={classIdx}
                 listKey={spellGroup.key}

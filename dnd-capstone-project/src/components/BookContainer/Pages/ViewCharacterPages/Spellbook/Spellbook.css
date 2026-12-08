@@ -285,6 +285,12 @@
         border-top: none;
     }
 
+    /* Editable rows are stickers, so they don't need the divider line. */
+    .PoolOption:has(> .SpellToggle) {
+        border-top: none;
+        padding: 0;
+    }
+
     .PoolMark {
         flex: none;
         width: 0.7rem;
@@ -296,31 +302,6 @@
 
     .PoolMarkOn {
         background: var(--ink-soft);
-    }
-
-        /* While editing, the whole row prepares or unprepares the spell. */
-    .PoolToggle {
-        display: flex;
-        align-items: center;
-        gap: 0.4rem;
-        width: 100%;
-        padding: 0;
-        font: inherit;
-        color: inherit;
-        text-align: left;
-        background: none;
-        border: none;
-        border-radius: 4px;
-        cursor: pointer;
-    }
-
-    .PoolToggle:hover {
-        background: rgba(255, 255, 255, 0.5);
-    }
-
-    .PoolToggle:focus-visible {
-        outline: 2px solid var(--heading-outline);
-        outline-offset: 1px;
     }
 
     /* Over the prepare limit: the count turns red, and a note sits at the top of the pool. */

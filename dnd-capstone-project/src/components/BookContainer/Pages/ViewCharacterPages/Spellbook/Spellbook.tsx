@@ -15,6 +15,7 @@ import { orderByDirection } from "@/lib/sortHelpers";
 import { filterPreparePool, narrowSpellbookGroups } from "@/character/filters/spellFilters";
 import { countActiveFilters, describeNoMatches } from "@/lib/filterHelpers";
 import type { SpellSlotEdits } from "../viewState/types";
+import { SpellToggle } from "../../components/SpellToggle";
 
 
 //#region SMALL PIECES 
@@ -459,15 +460,7 @@ function PreparePoolBubble({ pool }: PreparePoolBubbleProps) {
 
         return (
             <li key={option.spell.index} className="PoolOption">
-                <button
-                    type="button"
-                    className="PoolToggle"
-                    aria-pressed={option.isPrepared}
-                    onClick={togglePrepared}
-                >
-                    {mark}
-                    <span>{option.spell.name}</span>
-                </button>
+                <SpellToggle label={option.spell.name} isOn={option.isPrepared} onToggle={togglePrepared} />
             </li>
         );
     }
