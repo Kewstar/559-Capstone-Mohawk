@@ -68,7 +68,7 @@ function PipButton({ index, total, isFilled, onSelect }: PipButtonProps) {
     return (
         <button
             type="button"
-            className={isFilled ? "Pip PipButton PipFilled" : "Pip PipButton"}
+            className={isFilled ? "PipButton IsFilled" : "PipButton"}
             aria-label={`${index + 1} of ${total}`}
             aria-pressed={isFilled}
             onClick={handleClick}

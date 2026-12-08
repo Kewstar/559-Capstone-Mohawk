@@ -167,7 +167,9 @@
 
     .HitDieCell {
         box-sizing: border-box;
-        flex: 0 0 calc((100% - 3 * var(--hit-die-gap)) / 4);
+        flex: 0 0 auto;
+        min-width: calc((100% - 3 * var(--hit-die-gap)) / 4);
+        white-space: nowrap;
         padding: 0.25rem 0.3rem;
         font-size: 0.8rem;
         text-align: center;
@@ -194,6 +196,8 @@
     /* A single die size is the only thing in the grid, so it's a little larger. */
     .HitDieGrid[data-count="1"] .HitDieCell {
         --hit-die-width: 7.75rem;
+        --hit-die-width: 7.75rem;
+        min-width: var(--hit-die-width);
         padding-block: 0.35rem;
         font-size: 0.9rem;
     }
