@@ -271,6 +271,7 @@ function RolledAbilityInputs({ index, rolledAbility, takenAbilities, currentSele
             <select 
                 name="RolledOptions" 
                 className="RolledSelect" 
+                aria-label={getRolledSelectLabel(index, rolledAbility.dieTotal)}
                 value={currentSelection}
                 onChange={ (e) => handleOnChange(index, e.target.value as AbilityAssignments) }
             >
@@ -309,6 +310,24 @@ function getDieClass(die: DieResult): string {
     else 
         return "Kept"
 };
+
+
+/**
+ * Names a rolled ability's select for screen readers, e.g. "Ability for roll 1 (total 14)".
+ *
+ * @param index The roll's position.
+ * @param dieTotal the roll's total, or 0 before rolling.
+ *
+ * @returns The select's accessible name.
+ */
+function getRolledSelectLabel(index: number, dieTotal: number): string {
+    const rollNumber = index + 1;
+
+    if (!dieTotal)
+        return `Ability for roll ${rollNumber}`;
+
+    return `Ability for roll ${rollNumber} (total ${dieTotal})`;
+}
 
 
 
