@@ -9,6 +9,9 @@ import type { OpenMode } from "@/character/useOpenCharacter";
 
 
 interface CharacterSummaryCardProps {
+    /** The heading level for the character's name, so it follows the heading above the card. Defaults to 3. */
+    headingLevel?: 2 | 3;
+
     /** The character to show. */
     chSummary: CharacterSummary;
     
@@ -60,6 +63,7 @@ interface CharacterSummaryCardProps {
  *  - button actions for: view character/edit character//delete character/view party/leave party.
  */
 export function CharacterSummaryCard({ 
+    headingLevel,
     chSummary, 
     party, 
     playedBy,
@@ -70,12 +74,16 @@ export function CharacterSummaryCard({
     onSelect,
     isSelected, 
     openingMode = null,
-    isViewDisabled = false 
+    isViewDisabled = false,
 }: CharacterSummaryCardProps) {
     const name = getDisplayName(chSummary.name)
     const isOpeningToView = openingMode === "view";
     const isOpeningToEdit = openingMode === "edit";
     const isBusy = openingMode != null;
+    
+    /** The tag for the name heading, (`h2` directly under a page's `h1`). */
+    const NameHeading = headingLevel === 2 ? "h2" : "h3";
+
 
     /** Opens this character's page. */
     function handleView() {
@@ -121,7 +129,7 @@ export function CharacterSummaryCard({
             />
 
             <div className="SummaryInfo">
-                <h3 className="SummaryName">{name}</h3>
+                <NameHeading className="SummaryName">{name}</NameHeading>
                 <p className="SummaryDetails">{describeSummaryDetails(chSummary)}</p>
                 {playedBy && 
                     <p className="SummaryPlayer">Played by {playedBy}</p>

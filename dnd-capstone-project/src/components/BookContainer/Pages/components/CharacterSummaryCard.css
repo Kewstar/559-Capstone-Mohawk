@@ -1,9 +1,9 @@
 @scope (.CharacterSummaryCard) {
 
     :scope {
-        --summary-blue: #2f80c3;
-        --summary-red: #d62828;
-        --summary-gray: #707070;        
+        --summary-blue: #1d5689;
+        --summary-red:  #d62828;
+        --summary-gray: #555555;      
 
         display: flex;
         flex-wrap: wrap;

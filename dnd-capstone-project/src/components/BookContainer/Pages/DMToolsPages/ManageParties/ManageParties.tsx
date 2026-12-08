@@ -108,6 +108,7 @@ export function ManagePartiesBlockRight() {
         return (
             <li key={partyMember.member_id}>
                 <CharacterSummaryCard
+                    headingLevel={2}
                     chSummary={partyMember.character}
                     playedBy={partyMember.user?.username}
                     onView={handleViewPartyMember}

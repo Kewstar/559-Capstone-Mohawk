@@ -81,6 +81,7 @@ export function CharacterBlockLeft() {
         return (
             <li key={characterSummary.id}>
                 <CharacterSummaryCard
+                    headingLevel={2}
                     chSummary={characterSummary}
                     party={getSummaryParty(characterSummary)}
                     onView={handleView}
