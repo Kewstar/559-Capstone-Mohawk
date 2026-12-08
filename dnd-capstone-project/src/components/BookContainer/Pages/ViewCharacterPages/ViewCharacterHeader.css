@@ -753,16 +753,15 @@
         }
     }
 
-    /* Very narrow headers (phones): abilities get their own full-width row. */
+    /* Very narrow headers (phones): 
+        everything gets the full width.
+        The header is its own container and can't query its own size, so instead of changing
+        its columns, the children span both of them. */
     @container (max-width: 24rem) {
-
-        :scope.HeaderStacked {
-            grid-template-columns: minmax(0, 1fr);
-        }
 
         /* Phone: HP, then AC/Speed/Init, then proficiency and concentration side by side. */
         :scope.HeaderStacked .HeaderSideColumn {
-            grid-column: 1;
+            grid-column: 1 / -1;
             grid-row: 2;
             display: flex;
             flex-direction: column;
@@ -779,11 +778,9 @@
         }
 
         :scope.HeaderStacked .AbilityRow {
-            grid-column: 1;
+            grid-column: 1 / -1;
             grid-row: 3;
         }
-
-        
 
     }
 
