@@ -29,7 +29,7 @@ function CoreTextField({ id, label, value, placeholder, span = 6, onChange }: Co
     return (
         <div className={`LabelInputBox Sticker FieldSpan${span}`}>
             <label htmlFor={id} className="PageLabel">
-                <span className="LabelText OutlineWhite Stylized">{label}</span>
+                <span className="LabelText Stylized">{label}</span>
             </label>
             <input type="text" className="PageInput" id={id} placeholder={placeholder} value={value} onChange={handleChange} />
         </div>

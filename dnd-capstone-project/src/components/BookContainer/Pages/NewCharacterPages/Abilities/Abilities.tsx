@@ -215,7 +215,7 @@ function ManualAbilityInputs(
     return (
         <div className="AbilityInput Sticker">
             <label htmlFor={inputId} className="PageLabel">
-                <span className="LabelText OutlineWhite Stylized">{ability.label}</span>
+                <span className="LabelText Stylized">{ability.label}</span>
             </label>
             <input type="number" className="PageInput" id={inputId}
                 min={ABILITY_INPUT_MIN} max={ABILITY_INPUT_MAX} 

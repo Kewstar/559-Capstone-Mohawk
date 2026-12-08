@@ -128,12 +128,6 @@
 		paint-order: stroke fill;
 	}
 
-	.OutlineWhite {
-		-webkit-text-stroke-width: 3px;
-		-webkit-text-stroke-color: #FFFFFF;
-		paint-order: stroke fill;
-	}
-
 	.Stylized {
 		font-family: "Signika Variable", "Signika", "Georgia", "Garamond";
 	}
