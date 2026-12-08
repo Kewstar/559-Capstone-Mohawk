@@ -77,18 +77,29 @@
     .SummaryActions {
         display: flex;
         flex-basis: 100%;
+        justify-content: center;
         gap: 10px;
     }
 
     .SummaryActions > .SummaryButton {
-        flex: 1;
+        flex: 0 1 calc((100% - 2 * 10px) / 3);
+        min-width: 0;
         justify-content: center;
     }
 
-    /* Too narrow for all three side by side: one per line, full width. */
-    @container summary-card (max-width: 20rem) {
-        .SummaryActions {
-            flex-direction: column;
+    /* Too narrow for the words: icons only, still in one row. The text stays as the buttons' accessible names. */
+    @container summary-card (max-width: 15rem) {
+        .SummaryButton {
+            padding-inline: 6px;
+        }
+
+        .SummaryButton > span {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
         }
     }
 

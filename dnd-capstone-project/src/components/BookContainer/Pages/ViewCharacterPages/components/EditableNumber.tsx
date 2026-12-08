@@ -137,11 +137,14 @@ function ReadNumber({ value, name, className, placeholder, blankWhenZero = false
     const spokenValue = formatValue ? formatValue(value) : String(value);
 
     return (
-        <span className={className ? `ReadNumber ${className}` : "ReadNumber"} aria-label={`${name}: ${spokenValue}`}>
-            {shownText === ""
-                ? <span className="ReadNumberEmpty" aria-hidden="true">{placeholder}</span>
-                : shownText
-            }
+        <span className={className ? `ReadNumber ${className}` : "ReadNumber"}>
+            <span className="VisuallyHidden">{`${name}: ${spokenValue}`}</span>
+            <span aria-hidden="true">
+                {shownText === ""
+                    ? <span className="ReadNumberEmpty">{placeholder}</span>
+                    : shownText
+                }
+            </span>
         </span>
     );
 }
