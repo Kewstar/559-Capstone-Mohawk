@@ -96,10 +96,11 @@ function fitPages(
 
 
 /**
- * Works out the page size and layout for a container. Tries a two-page spread first, falls
- * back to one page, and only goes past the container when even one page would be unusably small.
- *
- * Pure function (no React), so it can be unit tested directly.
+ * Works out the page size and layout for a container:
+ *  - A two-page spread whenever both pages fit at a usable width (tablets, desktops).
+ *  - Otherwise, on a short & wide container (a phone on its side), one wide page that fits the height.
+ *  - Otherwise, one page in the book's usual proportions (phones held upright).
+ *  - On very small screens, one page that may go past the container, rather than becoming unusably small.
  *
  * @param containerWidth width of the element the book lives in, in px
  * @param containerHeight height of the element the book lives in, in px
@@ -117,6 +118,16 @@ export function calculateBookDimensions(
     const spread = fitPages(availableWidth, availableHeight, 2, settings);
     if (spread.width >= settings.minSpreadPageWidth) {
         return { ...spread, isTwoPage: true };
+    }
+
+    // Short & wide, but too short for a spread (a phone on its side): one wide page that fits the height.
+    // The usual proportions would make a narrow page taller than the space; the page's content scrolls inside it instead.
+    if (availableWidth > availableHeight) {
+        return {
+            width: Math.min(Math.floor(availableWidth), settings.maxPageWidth),
+            height: Math.min(Math.floor(availableHeight), settings.maxPageHeight),
+            isTwoPage: false,
+        };
     }
 
     const single = fitPages(availableWidth, availableHeight, 1, settings);

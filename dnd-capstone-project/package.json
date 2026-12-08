@@ -13,7 +13,9 @@
     "preview": "vite preview",
     "test": "vitest",
     "pretest:api": "node tests/postman/getTokens.mjs",
-    "test:api": "newman run tests/postman/dnd-capstone.postman_collection.json -e tests/postman/run.postman_environment.json -r cli,htmlextra --reporter-htmlextra-export tests/postman/reports/api-report.html"
+    "test:api": "newman run tests/postman/dnd-capstone.postman_collection.json -e tests/postman/run.postman_environment.json -r cli,htmlextra --reporter-htmlextra-export tests/postman/reports/api-report.html",
+    "pretest:api:prod": "node tests/postman/getTokens.mjs prod",
+    "test:api:prod": "newman run tests/postman/dnd-capstone.postman_collection.json -e tests/postman/run.postman_environment.json -r cli,htmlextra --reporter-htmlextra-export tests/postman/reports/api-report-prod.html"
   },
   "dependencies": {
     "@dice-roller/rpg-dice-roller": "^5.5.1",

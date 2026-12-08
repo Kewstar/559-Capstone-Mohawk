@@ -15,6 +15,7 @@ scripts/
 schema.graphql
 supabase/
 tests/postman/local.postman_environment.json
+tests/postman/prod.postman_environment.json
 tests/postman/reports/
 tests/postman/getTokens.mjs
 tests/postman/run.postman_environment.json
