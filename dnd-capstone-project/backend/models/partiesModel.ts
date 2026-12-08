@@ -2,7 +2,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { CharacterParty, DMParty } from '@shared/party/partyTypes';
 import { CHARACTER_SUMMARY_COLUMNS } from './charactersModel';
-import { randomUUID } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 
 
 /** A party's members, each with their player's name and their character's summary. */
@@ -16,12 +16,12 @@ const MEMBER_COLUMNS = `
 
 
 /**
- * Makes a new invite code: 32 random letters and digits, the same shape as the column's default.
+ * Makes a party invite code: 16 random hex characters (64 bits), the same shape as DB. 
  *
- * @returns The code.
+ * @returns The new invite code.
  */
 function makeInviteCode(): string {
-    return randomUUID().replaceAll('-', '');
+    return randomBytes(8).toString("hex");
 }
 
 
@@ -32,7 +32,7 @@ function makeInviteCode(): string {
 //#region dm
 
 /**
- * Creates a party run by the signed-in user. The database fills in the DM and the invite code.
+ * Creates a party run by the signed-in user, with a new invite code. The database fills in the DM.
  *
  * @param supabase The client acting as the signed-in user.
  * @param name The party's name.
@@ -42,7 +42,7 @@ function makeInviteCode(): string {
 export async function insertParty(supabase: SupabaseClient, name: string) {
     return supabase
         .from('parties')
-        .insert({ name })
+        .insert({ name, invite_token: makeInviteCode() })
         .select('id')
         .single();
 }
