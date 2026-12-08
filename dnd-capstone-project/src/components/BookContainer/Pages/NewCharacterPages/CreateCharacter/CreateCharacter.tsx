@@ -43,7 +43,7 @@ export function CreateCharacterBlockLeft() {
         </div>
 
         <div className="ChoiceBubble Stylized Sticker">
-            <h3>{canCreateCharacter ? "Your character is ready" : "Still to do"}</h3>
+            <h2>{canCreateCharacter ? "Your character is ready" : "Still to do"}</h2>
             <ul className="BuildChecklist">{checklist.map(renderChecklistItem)}</ul>
         </div>
     </div>

@@ -198,28 +198,28 @@ export function BackgroundBlockRight() {
                 <div className="BackgroundGrid">
                 
                     <div className="DisplayBubble Stylized Sticker">
-                        <h3>Skill Proficiencies</h3>
+                        <h2>Skill Proficiencies</h2>
                         <div className="BackgroundText">
                             <ul>{backgroundDetails.skillProficiencies.map(renderSkill)}</ul>
                         </div>
                     </div>
 
                     <div className="DisplayBubble Stylized Sticker">
-                        <h3>Languages</h3>
+                        <h2>Languages</h2>
                         <div className="BackgroundText">
                             <p>Choose {backgroundDetails.languageOptions.choose} languages</p>
                         </div>
                     </div>
                     
                     <div className="DisplayBubble Stylized Sticker">
-                        <h3>Starting Equipment</h3>
+                        <h2>Starting Equipment</h2>
                         <div className="BackgroundText">
                             <ul>{backgroundDetails.startingEquipment.map(renderEqiupmentItem)}</ul>
                         </div>
                     </div>
 
                     <div className="DisplayBubble Stylized Sticker">
-                        <h3>Starting Gold</h3>
+                        <h2>Starting Gold</h2>
                         <div className="BackgroundText">
                             <p>{backgroundDetails.startingGold.quantity} {backgroundDetails.startingGold.unit}</p>
                         </div>

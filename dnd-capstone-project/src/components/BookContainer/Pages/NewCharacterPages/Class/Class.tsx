@@ -112,7 +112,7 @@ function renderFeatureItem(view: FeatureView) {
 function renderLevelGroup(group: LevelFeatures) {
     return (
         <div key={group.level} className="LevelGroup">
-            <h3 className="LevelHeading">Level {group.level}</h3>
+            <h2 className="LevelHeading">Level {group.level}</h2>
             <ul className="FeatureList">{group.features.map(renderFeatureItem)}</ul>
         </div>
     );

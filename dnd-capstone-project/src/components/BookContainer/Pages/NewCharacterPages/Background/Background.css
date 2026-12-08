@@ -40,4 +40,9 @@
         text-overflow: ellipsis;
     }
 
+    .BackgroundGrid .DisplayBubble h2 {
+        font-size: 1.17em;
+        margin: 1em 0;
+    }
+
 }

@@ -272,7 +272,7 @@ export function RaceBlockRight() {
 
                 <div className="BackgroundGrid">
                     <div className="RaceBubble Stylized Sticker">
-                        <h3>Basics</h3>
+                        <h2>Basics</h2>
                         <div className="BackgroundText">
                             <p>Size: {raceDetails.size}</p>
                             <p>Speed: {raceDetails.speed} ft.</p>
@@ -281,21 +281,21 @@ export function RaceBlockRight() {
                     </div>
 
                     <div className="RaceBubble Stylized Sticker">
-                        <h3>Ability Scores</h3>
+                        <h2>Ability Scores</h2>
                         <div className="BackgroundText">
                             <ul>{bonusLines.map(renderBonusLine)}</ul>
                         </div>
                     </div>
 
                     <div className="RaceBubble Stylized Sticker">
-                        <h3>Languages</h3>
+                        <h2>Languages</h2>
                         <div className="BackgroundText">
                             <ul>{getKnownLanguages(race).map(renderLanguage)}</ul>
                         </div>
                     </div>
 
                     <div className="RaceBubble Stylized Sticker">
-                        <h3>Choices</h3>
+                        <h2>Choices</h2>
                         <div className="BackgroundText">
                             <ul>{picked}</ul>
                         </div>
@@ -310,7 +310,7 @@ export function RaceBlockRight() {
 
                     {spells.length > 0 && (
                         <div>
-                            <h3>Spells</h3>
+                            <h2>Spells</h2>
                             <div className="FeatureList">{spells.map(renderSpellCard)}</div>
                         </div>
                     )}
