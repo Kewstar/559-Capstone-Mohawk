@@ -45,4 +45,8 @@
         margin: 1em 0;
     }
 
+    .BackgroundGrid .DisplayBubble .BackgroundText {
+        flex-basis: 100%;
+    }
+
 }

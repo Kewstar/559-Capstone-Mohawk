@@ -24,7 +24,7 @@ function JournalTextArea({ field, label, rows, hint, maxLength }: JournalTextAre
     }
 
     return (
-        <div className="JournalBox Sticker">
+        <div className="JournalBox Sticker StickerFlat">
             <label htmlFor={id} className="PageLabel">
                 <span className="LabelText Stylized">{label}</span>
             </label>

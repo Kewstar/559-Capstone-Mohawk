@@ -326,6 +326,13 @@
         transition: width 0.3s ease;
     }
 
+    /* The meter is just the bar, filling the pill behind the number. The number sits on top as a sibling,
+        so screen readers read it (& the edit input) instead of treating it as part of the meter. */
+    .HPMeterTrack {
+        position: absolute;
+        inset: 0;
+    }
+
     .HPMeterValue {
         position: relative;
         height: 100%;

@@ -166,9 +166,9 @@
         background-image: repeating-linear-gradient(
             to bottom,
             transparent 0,
-            transparent calc(var(--line-height) - 1px),
-            var(--line-color) calc(var(--line-height) - 1px),
-            var(--line-color) var(--line-height)
+            transparent calc(1lh - 1px),
+            var(--line-color) calc(1lh - 1px),
+            var(--line-color) 1lh
         );
         background-attachment: local;
     }
@@ -193,7 +193,6 @@
     .StickerMd,
     .StickerSm {
         overflow-wrap: break-word;
-        hyphens: auto;
     }
 
     .Sticker {

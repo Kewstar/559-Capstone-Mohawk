@@ -151,15 +151,19 @@ function HitPoints() {
 
     return (
         <div className="StatBubble HitPoints HPBubble" role="group" aria-label="Hit points">
-            <div
-                className="HPMeter"
-                role="meter"
-                aria-label="Current hit points"
-                aria-valuemin={0}
-                aria-valuemax={effectiveMaxHP}
-                aria-valuenow={character.currentHP}
-            >
-                <span className="HPMeterFill" style={{ width: `${fillPercent}%` }} />
+            <div className="HPMeter">
+                <span
+                    className="HPMeterTrack"
+                    role="meter"
+                    aria-label="Current hit points"
+                    aria-valuemin={0}
+                    aria-valuemax={effectiveMaxHP}
+                    aria-valuenow={character.currentHP}
+                    aria-valuetext={`${character.currentHP} of ${effectiveMaxHP} hit points`}
+                >
+                    <span className="HPMeterFill" style={{ width: `${fillPercent}%` }} />
+                </span>
+
                 <span className="HPMeterValue">
                     <EditableNumber
                         value={character.currentHP}
@@ -224,7 +228,10 @@ function CombatStats() {
         </div>
 
         <div className="StatBubble StatSquare InitBubble">
-            <span className="StatLabel">Init.</span>
+            <span className="StatLabel">
+                <span aria-hidden="true">Init.</span>
+                <span className="VisuallyHidden">Initiative</span>
+            </span>
             <span className="StatValue">{formatSigned(initiative)}</span>
         </div>
     </>;
