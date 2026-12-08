@@ -655,11 +655,17 @@
     }
 
     .BonusButton {
-        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 24px;
+        min-height: 24px;
+        margin-block: -5px;
+        padding: 0 2px;
         border: none;
         background: none;
         font: inherit;
-        color: var(--heading-outline);
+        color: var(--ability-ink, var(--ink));
         text-decoration: underline dotted;
         cursor: help;
     }

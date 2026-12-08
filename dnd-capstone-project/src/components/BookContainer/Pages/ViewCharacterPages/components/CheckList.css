@@ -66,6 +66,10 @@
         background: color-mix(in srgb, var(--chip-fill) 60%, white);
     }
 
+    select.CheckAbility {
+        min-height: 24px;
+    }
+
     .CheckBonus {
         min-width: 1.75rem;
         text-align: right;

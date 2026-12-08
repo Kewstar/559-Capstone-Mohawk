@@ -15,7 +15,7 @@
         line-height: 1;
         color: var(--ink);
         white-space: nowrap;
-        background-color: color-mix(in srgb, var(--sticker-fill, var(--sticker-sky)));
+        background-color: var(--sticker-sky);
         border: 2px solid #FFFFFF;
         border-radius: 999px;
         box-shadow:
