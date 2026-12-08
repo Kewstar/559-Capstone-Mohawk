@@ -76,7 +76,7 @@
         font-size: 1rem;
         line-height: 1.3;
         text-align: center;
-        color: var(--coin-dark);
+        color: color-mix(in srgb, var(--coin-dark) 70%, black);
         background: color-mix(in srgb, var(--coin-light) 75%, white);
         border: 2px solid #FFFFFF;
         border-radius: 999px;
@@ -91,7 +91,7 @@
 
     /* An empty coin's pill fades with its disc. */
     .CoinPurse .EmptyCoin .CoinCount {
-        filter: grayscale(0.8) brightness(1.1);
+        filter: grayscale(0.8);
     }
 
     /* Room between the coin's white ring and its count. */
