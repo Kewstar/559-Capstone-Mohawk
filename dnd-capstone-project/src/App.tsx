@@ -1,6 +1,6 @@
 // App.tsx
 // —— React Component Imports —— //
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 
 // —— Page Imports —— // 
@@ -29,6 +29,13 @@ function App() {
                             }
                         /> 
                     </Route>
+
+                    {/* Any path that isn't a page goes back to the start. 
+                        The guards above then pick sign in or Load Characters. */}
+                    <Route path='*' element={
+                        <Navigate to='/' replace />
+                    } />
+
                 </Routes>
 
             </BrowserRouter>
