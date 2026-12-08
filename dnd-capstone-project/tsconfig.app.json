@@ -28,8 +28,14 @@
     ],
     "paths": {
       "@/*": ["./src/*"],
-      "@shared/*": ["./shared/*"]
+      "@shared/*": ["./shared/*"],
+      "@tests/*": ["./tests/*"]
     }
   },
-  "include": ["src", "tests/setup.ts", "shared"]
+  "include": [
+    "src", 
+    "tests/setup.ts", 
+    "tests/test-utils", 
+    "shared"
+  ]
 }

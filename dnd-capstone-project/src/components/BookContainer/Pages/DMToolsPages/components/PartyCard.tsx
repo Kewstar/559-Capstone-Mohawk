@@ -1,6 +1,6 @@
 // PartyCard.tsx
 import "./PartyCard.css";
-import { useState, type ChangeEvent, type KeyboardEvent } from "react";
+import { useRef, useState, type ChangeEvent, type KeyboardEvent } from "react";
 import type { DMParty } from "@shared/party/partyTypes";
 import { TrashIcon } from "@/components/icons/Icons";
 import { useDMTools } from "../DMToolsContext";
@@ -24,6 +24,9 @@ interface PartyNameProps {
 function PartyName({ party, isSelected }: PartyNameProps) {
     const { renameParty } = useDMTools();
     const [draft, setDraft] = useState(party.name);
+    
+    /** True while Escape is blurring the field, so the blur cancels instead of saving. */
+    const isCancellingRef = useRef(false);
 
     if (!isSelected)
         return <h2 className="PartyName">{party.name}</h2>;
@@ -38,6 +41,11 @@ function PartyName({ party, isSelected }: PartyNameProps) {
 
     /** Saves the new name if it changed and isn't blank; otherwise puts the old one back. */
     function saveName() {
+        if (isCancellingRef.current) {
+            isCancellingRef.current = false;
+            return;
+        }
+
         const trimmed = draft.trim();
 
         if ( (trimmed === "") || (trimmed === party.name) ) {
@@ -57,6 +65,7 @@ function PartyName({ party, isSelected }: PartyNameProps) {
             event.currentTarget.blur();
 
         if (event.key === "Escape") {
+            isCancellingRef.current = true;
             setDraft(party.name);
             event.currentTarget.blur();
         }

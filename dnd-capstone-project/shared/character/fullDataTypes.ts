@@ -17,7 +17,13 @@ import type {
 
 
 /** A `character_classes` row as loaded, with its child tables nested. */
-export type ClassFullData = Omit<ClassPayload, "proficiencies" | "asi_choices" | "spells"> & {
+export type ClassFullData = Omit<
+    ClassPayload, 
+    "proficiencies" | 
+    "asi_choices"   | 
+    "expertise"     | 
+    "spells"
+> & {
     /** Hit dice spent since the last long rest. */
     hit_dice_used: number;
 
