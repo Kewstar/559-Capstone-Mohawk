@@ -3,6 +3,7 @@ import './NavBar.css';
 import { NavScrollGroup } from './NavScrollGroup';
 import type { NavRowProps, NavSlot } from "./types";
 
+
 export function NavBar({ buttons, singlePageFlag, splitEvenly, position }: NavRowProps) {
     const renderButtons = (list: NavSlot[]) => list.map((navButton: NavSlot, i) =>
         navButton ? (
@@ -25,28 +26,11 @@ export function NavBar({ buttons, singlePageFlag, splitEvenly, position }: NavRo
     );
 
 
-    const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-        if (e.deltaY === 0) 
-            return;
-
-        const target = e.currentTarget;
-        const canScrollLeft = target.scrollLeft > 0;
-        const canScrollRight = target.scrollLeft < target.scrollWidth - target.clientWidth;
-        
-        if ((e.deltaY > 0 && canScrollRight) || (e.deltaY < 0 && canScrollLeft)) {
-            target.scrollLeft += e.deltaY;
-            e.preventDefault();
-            e.stopPropagation(); 
-            // prevents the event from bubbling
-        }
-    };
-
-
 
 
     if (singlePageFlag) {
         return (
-            <NavScrollGroup className={`NavBar single ${position}`} onWheel={handleWheel}>
+            <NavScrollGroup className={`NavBar single ${position}`} wheelScroll>
                 {renderButtons(buttons)}
             </NavScrollGroup>
         )
@@ -67,8 +51,8 @@ export function NavBar({ buttons, singlePageFlag, splitEvenly, position }: NavRo
 
     return (
         <div className={`NavBar double ${position}`}>
-            <NavScrollGroup className="NavGroup" onWheel={handleWheel}>{renderButtons(left)}</NavScrollGroup>
-            <NavScrollGroup className="NavGroup" onWheel={handleWheel}>{renderButtons(right)}</NavScrollGroup>
+            <NavScrollGroup className="NavGroup" wheelScroll>{renderButtons(left)}</NavScrollGroup>
+            <NavScrollGroup className="NavGroup" wheelScroll>{renderButtons(right)}</NavScrollGroup>
         </div>
     );
 
