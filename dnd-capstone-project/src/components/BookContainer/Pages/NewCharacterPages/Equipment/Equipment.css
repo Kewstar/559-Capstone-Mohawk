@@ -71,6 +71,10 @@
         background: transparent;
     }
 
+    .InventoryRow input[type="checkbox"] { 
+        width: 20px; height: 20px; 
+    }
+
     .EquippedRow {
         border-left-color: #2F7A4B;
         background: rgba(47, 122, 75, 0.14);

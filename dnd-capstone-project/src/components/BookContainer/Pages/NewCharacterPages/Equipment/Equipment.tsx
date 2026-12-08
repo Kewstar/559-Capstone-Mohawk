@@ -175,7 +175,7 @@ function InventoryRow({ stack }: InventoryRowProps) {
     }
 
     return (
-        <li className={stack.equipped > 0 ? "InventoryRow EquippedRow" : "InventoryRow"}>
+        <div className={stack.equipped > 0 ? "InventoryRow EquippedRow" : "InventoryRow"}>
             <details className="ItemDetails">
                 <summary>{itemDetails.name}{stack.quantity > 1 && ` x${stack.quantity}`}</summary>
                 <ItemBody itemDetails={itemDetails} attackBonus={attackBonus} />
@@ -186,7 +186,7 @@ function InventoryRow({ stack }: InventoryRowProps) {
                     ? <input type="checkbox" checked={stack.equipped > 0} onChange={handleToggle} />
                     : <input type="number" min={0} max={stack.quantity} value={stack.equipped} onChange={handleCount} />}
             </label>
-        </li>
+        </div>
     );
 }
 
@@ -205,11 +205,11 @@ function InventoryRow({ stack }: InventoryRowProps) {
  */
 function renderInventoryRow(stack: InventoryStack) {
     return (
-        <div key={stack.itemIndex} className="ClassSpellDisplay">
+        <li key={stack.itemIndex} className="ClassSpellDisplay">
             <div className="RaceBubble Stylized Sticker">
                 <InventoryRow stack={stack} />
             </div>
-        </div>
+        </li>
     );
 }
 
