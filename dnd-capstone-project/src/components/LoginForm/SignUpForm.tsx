@@ -170,27 +170,39 @@ export default function SignUpForm() {
                     aria-labelledby="role-label"
                     className="RoleSelectGroup"
                     defaultValue="player"
-                    onValueChange={setRole}>
+                    onValueChange={setRole}
+                >
 
                     <FieldLabel htmlFor="dm" className="RoleSticker">
                         <Field orientation="horizontal">
-                            <RadioGroupItem value="dm" id="dm" />
+                            <RadioGroupItem
+                                value="dm"
+                                id="dm"
+                                aria-labelledby="role-dm-title"
+                                aria-describedby="role-dm-description"
+                            />
                             <FieldContent>
-                                <FieldTitle className="RoleSticker_Title Stylized">DM</FieldTitle>
-                                <FieldDescription className="RoleSticker_Description Stylized">Can create characters and parties.</FieldDescription>
+                                <FieldTitle id="role-dm-title" className="RoleSticker_Title Stylized">DM</FieldTitle>
+                                <FieldDescription id="role-dm-description" className="RoleSticker_Description Stylized">Can create characters and parties.</FieldDescription>
                             </FieldContent>
                         </Field>
                     </FieldLabel>
 
                     <FieldLabel htmlFor="player" className="RoleSticker">
                         <Field orientation="horizontal">
-                            <RadioGroupItem value="player" id="player" />
+                            <RadioGroupItem
+                                value="player"
+                                id="player"
+                                aria-labelledby="role-player-title"
+                                aria-describedby="role-player-description"
+                            />
                             <FieldContent>
-                                <FieldTitle className="RoleSticker_Title Stylized">Player</FieldTitle>
-                                <FieldDescription className="RoleSticker_Description Stylized">Can create characters.</FieldDescription>
+                                <FieldTitle id="role-player-title" className="RoleSticker_Title Stylized">Player</FieldTitle>
+                                <FieldDescription id="role-player-description" className="RoleSticker_Description Stylized">Can create characters.</FieldDescription>
                             </FieldContent>
                         </Field>
                     </FieldLabel>
+                    
                 </RadioGroup>
             </div>
 
