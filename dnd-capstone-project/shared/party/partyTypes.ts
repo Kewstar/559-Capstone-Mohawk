@@ -53,4 +53,4 @@ export interface JoinPartyPayload {
 
 /** Invite codes are a UUID without its dashes. 
  32 hexadecimal characters. */
-export const INVITE_CODE_PATTERN = /^[0-9a-f]{32}$/i;
+export const INVITE_CODE_PATTERN = /^[0-9a-f]{16}$/i;
