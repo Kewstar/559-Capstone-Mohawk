@@ -472,7 +472,7 @@ describe("Level advancement (Class page)", () => {
 
         expect(getLevelSelects()).toHaveLength(2);
 
-        const removeButtons = screen.getAllByRole("button", { name: "✖" });
+        const removeButtons = screen.getAllByRole("button", { name: /^remove/i });
         await userEvent.click(removeButtons[1]!);
 
         expect(getLevelSelects()).toHaveLength(1);

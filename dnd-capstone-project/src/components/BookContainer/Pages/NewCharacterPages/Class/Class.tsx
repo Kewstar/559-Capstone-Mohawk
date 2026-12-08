@@ -182,7 +182,12 @@ function ClassRow({ characterClass, index: classIdx }: ClassRowProps) {
 
     return (
         <div className="ClassSelectBubble Stylized Sticker">
-            <select className="ClassOptionSelect" value={characterClass.name} onChange={handleClassChange}>
+            <select
+                className="ClassOptionSelect"
+                aria-label={`Class ${classIdx + 1}`}
+                value={characterClass.name}
+                onChange={handleClassChange}
+            >
                 {getAvailableClasses(classes, classIdx).map(renderClassOption)}
             </select>
             
@@ -207,7 +212,7 @@ function ClassRow({ characterClass, index: classIdx }: ClassRowProps) {
                 </div>
             )}
             
-            <button className="RemoveClassBtn" type="button" onClick={handleRemove}>✖</button>
+            <button className="RemoveClassBtn" type="button" aria-label={`Remove ${classDetails.name}`} onClick={handleRemove}>✖</button>
         </div>
     );
 }
@@ -260,7 +265,7 @@ function EmptyClassRow() {
 
     return (
         <div className="ClassSelectBubble Stylized Sticker">
-            <select className="ClassOptionSelect" value="" onChange={handleClassChange}>
+            <select className="ClassOptionSelect" aria-label="Class" value="" onChange={handleClassChange}>
                 <option value="">--</option>
                 {getAvailableClasses(classes).map(renderClassOption)}
             </select>
@@ -292,7 +297,7 @@ function AddClassSelect() {
     }
 
     return (
-        <select className="ClassSelectBubble Stylized Sticker" value="" onChange={handleChange}>
+        <select className="ClassSelectBubble Stylized Sticker" aria-label="Add another class" value="" onChange={handleChange}>
             <option value="">Add a new class...</option>
             {available.map(renderClassOption)}
         </select>
