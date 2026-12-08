@@ -73,34 +73,22 @@
         font-size: 0.85rem;
     }
 
-    /* The buttons get their own row across the whole card. */
+    /* One row while the buttons fit, each up to a third of the row.
+        When their text doesn't fit, they wrap onto more rows instead of overflowing.
+        One or two buttons keep the third width, centred, instead of stretching. */
     .SummaryActions {
         display: flex;
+        flex-wrap: wrap;
         flex-basis: 100%;
         justify-content: center;
         gap: 10px;
     }
 
     .SummaryActions > .SummaryButton {
-        flex: 0 1 calc((100% - 2 * 10px) / 3);
-        min-width: 0;
+        flex: 1 1 0;
+        min-width: max-content;
+        max-width: calc((100% - 2 * 10px) / 3);
         justify-content: center;
-    }
-
-    /* Too narrow for the words: icons only, still in one row. The text stays as the buttons' accessible names. */
-    @container summary-card (max-width: 15rem) {
-        .SummaryButton {
-            padding-inline: 6px;
-        }
-
-        .SummaryButton > span {
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            overflow: hidden;
-            clip-path: inset(50%);
-            white-space: nowrap;
-        }
     }
 
     .SummaryParty {
