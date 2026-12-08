@@ -88,12 +88,10 @@ export function useSignIn() {
             });
 
             if (error) {
-                console.error("ERROR Logging in user! ", error);
                 setFormErrorMsg(getSignInErrorMessage(error));
             }
         } 
         catch (error) {
-            console.error("ERROR Reaching server! ", error);
             setFormErrorMsg(FORM_ERROR_MESSAGES.serverUnreachable);
         }
     }
