@@ -171,7 +171,7 @@ function BookContainer() {
         <div id='BookRoot'>
             <div className="BookOuter" ref={bookOuterRef}>
 
-                <div className="NavRoot above" style={{ height: NAV_ABOVE_HEIGHT }}>
+                <nav className="NavRoot above" aria-label="Book sections" style={{ height: NAV_ABOVE_HEIGHT }}>
                     <div className="BookAbove" style={{ width: navWidth }}>
                         <NavBar 
                             buttons={aboveButtons}
@@ -180,9 +180,9 @@ function BookContainer() {
                             position={'above'}
                         />
                     </div>
-                </div>
+                </nav>
 
-                <div className="BookInner" style={{ width: bookWidth, height: height }}>
+                <main className="BookInner" style={{ width: bookWidth, height: height }}>
                     <BookModeContextProvider bookMode={bookMode} setBookMode={setBookMode}>
                         <HTMLFlipBook  
                             ref={bookRef}
@@ -204,9 +204,9 @@ function BookContainer() {
                             {pages}
                         </HTMLFlipBook> 
                     </BookModeContextProvider>
-                </div>
+                </main>
 
-                <div className="NavRoot below" style={{ height: NAV_BELOW_HEIGHT }}>
+                <nav className="NavRoot below" aria-label="Pages" style={{ height: NAV_BELOW_HEIGHT }}>
                     <div className="BookBelow" style={{width: navWidth}}>
                         <NavBar
                             buttons={belowButtons}
@@ -215,7 +215,7 @@ function BookContainer() {
                             position={'below'}
                         />
                     </div>
-                </div>
+                </nav>
 
             </div>
         </div>

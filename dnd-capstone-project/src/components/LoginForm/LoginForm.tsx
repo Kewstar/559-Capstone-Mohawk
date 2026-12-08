@@ -6,7 +6,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent, TabsContents } from "../anima
 
 export default function LoginForm() {
     return (
-        <div className="TabsRoot" id="LoginFormRoot">
+        <main className="TabsRoot" id="LoginFormRoot">
 
             <div className="TabsScrollWrapper">
 
@@ -35,6 +35,6 @@ export default function LoginForm() {
             
             </div>
 
-        </div>
+        </main>
     )
 };
