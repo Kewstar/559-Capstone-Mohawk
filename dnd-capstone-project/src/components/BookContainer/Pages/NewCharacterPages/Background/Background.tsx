@@ -145,7 +145,7 @@ export function BackgroundBlockLeft() {
 
             <form className="PageForm" onSubmit={preventSubmit}>
                 
-                <div className="BackgroundSelectBubble Stylized StickerFlat">
+                <div className="BackgroundSelectBubble Stylized Sticker StickerFlat">
                     <label htmlFor={selectId}>Background: </label>
                     <select id={selectId} value={background?.name ?? ""} onChange={handleBackgroundOnChange}>
                         <option value={""}>--</option>
@@ -154,16 +154,16 @@ export function BackgroundBlockLeft() {
                 </div>
 
                 {background !== null && <>
-                    <div className="BackgroundChoice StickerFlat">
+                    <div className="BackgroundChoice Sticker StickerFlat">
                         <ChoiceGroup title={"Personality Traits"} choiceKey={"personalityTraitChoices"} />
                     </div>
-                    <div className="BackgroundChoice StickerFlat">
+                    <div className="BackgroundChoice Sticker StickerFlat">
                         <ChoiceGroup title={"Ideal"} choiceKey={"idealChoices"} />
                     </div>
-                    <div className="BackgroundChoice StickerFlat">
+                    <div className="BackgroundChoice Sticker StickerFlat">
                         <ChoiceGroup title={"Bond"} choiceKey={"bondChoices"} />
                     </div>
-                    <div className="BackgroundChoice StickerFlat">
+                    <div className="BackgroundChoice Sticker StickerFlat">
                         <ChoiceGroup title={"Flaw"} choiceKey={"flawChoices"} />
                     </div>
                 </>}
@@ -186,7 +186,7 @@ export function BackgroundBlockRight() {
             <h1 className="UnderlineGray Stylized">{backgroundDetails.label.toUpperCase()}</h1>
         
             <div className="DisplayBox">
-                <details className="DisplayBubble Stylized StickerFlat" open>
+                <details className="DisplayBubble Stylized Sticker StickerFlat" open>
                     <summary>
                         <span className="FeatureName">{backgroundDetails.feature.name}</span>
                     </summary>

@@ -122,7 +122,7 @@ function StartingChoiceGroup({ choiceRef }: StartingChoiceGroupProps) {
 function renderStartingChoice(choiceRef: StartingChoiceRef) {
     return  (
         <div className="ClassSpellDisplay">
-            <div className="RaceBubble Stylized Sticker">
+            <div className="RaceBubble Stylized Sticker StickerFlat">
                 <StartingChoiceGroup key={choiceRef.key} choiceRef={choiceRef} />
             </div>
         </div>
@@ -206,7 +206,7 @@ function InventoryRow({ stack }: InventoryRowProps) {
 function renderInventoryRow(stack: InventoryStack) {
     return (
         <li key={stack.itemIndex} className="ClassSpellDisplay">
-            <div className="RaceBubble Stylized StickerFlat">
+            <div className="RaceBubble Stylized Sticker StickerFlat">
                 <InventoryRow stack={stack} />
             </div>
         </li>
