@@ -51,6 +51,15 @@ export interface JoinPartyPayload {
 }
 
 
-/** Invite codes are a UUID without its dashes. 
- 32 hexadecimal characters. */
+/**
+ * How many characters long an invite code is.
+ * Used by the code pattern, the join form's input limit & the backend's code generator.
+ *
+ * @remarks Must stay even: the backend makes `INVITE_CODE_LENGTH / 2` random bytes, & each byte becomes 2 hex characters.
+ */
+export const INVITE_CODE_LENGTH = 16;
+
+
+/** Invite codes are a hexadecimal UUID without its dashes. 
+    Their length is determined by {@link INVITE_CODE_LENGTH}. */
 export const INVITE_CODE_PATTERN = /^[0-9a-f]{16}$/i;

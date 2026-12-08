@@ -5,7 +5,7 @@
 import type { ReactNode } from "react";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import type { CharacterParty as CharacterPartyData } from "@shared/party/partyTypes";
+import { INVITE_CODE_LENGTH, type CharacterParty as CharacterPartyData } from "@shared/party/partyTypes";
 import type { CharacterSummary, OwnCharacterSummary } from "@shared/character/summaryTypes";
 import { createFakeApi, never } from "@tests/test-utils/fakeApi";
 import { LoadCharactersProvider } from "../LoadCharactersContext";
@@ -45,7 +45,8 @@ vi.mock("@/components/BookContainer/Pages/hooks/NoFlip", () => ({
 
 //#region TEST DATA
 
-const VALID_CODE = "0123456789abcdef0123456789abcdef";
+const LONG_HEX = "0123456789abcdef0123456789abcdef0123456789abcdef";
+const VALID_CODE = LONG_HEX.slice(0, INVITE_CODE_LENGTH);
 
 /** The signed-in user's character, as their own character list returns it. */
 const ROWAN: OwnCharacterSummary = {
@@ -217,6 +218,16 @@ describe("CharacterParty (CT-07)", function () {
 
             expect(screen.getByRole("heading", { name: "PARTY" })).toBeInTheDocument();
             expect(screen.queryByLabelText("Join a party")).not.toBeInTheDocument();
+        });
+
+        it("stops an invite code at INVITE_CODE_LENGTH characters", async function () {
+            setUpBackend(false);
+            renderPartyPage();
+
+            const input = await screen.findByLabelText("Join a party");
+            await userEvent.type(input, LONG_HEX.slice(0, INVITE_CODE_LENGTH + 4));
+
+            expect(input).toHaveValue(VALID_CODE);
         });
     });
 

@@ -1,6 +1,6 @@
 // partiesModel.ts
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { CharacterParty, DMParty } from '@shared/party/partyTypes';
+import { INVITE_CODE_LENGTH, type CharacterParty, type DMParty } from '@shared/party/partyTypes';
 import { CHARACTER_SUMMARY_COLUMNS } from './charactersModel';
 import { randomBytes } from 'node:crypto';
 
@@ -16,12 +16,13 @@ const MEMBER_COLUMNS = `
 
 
 /**
- * Makes a party invite code: 16 random hex characters (64 bits), the same shape as DB. 
+ * Makes a party invite code: {@link INVITE_CODE_LENGTH} random hex characters. 
  *
  * @returns The new invite code.
  */
 function makeInviteCode(): string {
-    return randomBytes(8).toString("hex");
+    const byteCount = INVITE_CODE_LENGTH / 2;
+    return randomBytes(byteCount).toString("hex");
 }
 
 

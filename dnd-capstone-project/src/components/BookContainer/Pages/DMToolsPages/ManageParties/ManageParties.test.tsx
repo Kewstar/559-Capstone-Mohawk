@@ -5,7 +5,7 @@
 import type { ReactNode } from "react";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import type { DMParty } from "@shared/party/partyTypes";
+import { INVITE_CODE_LENGTH, type DMParty } from "@shared/party/partyTypes";
 import type { CharacterSummary } from "@shared/character/summaryTypes";
 import { createFakeApi } from "@tests/test-utils/fakeApi";
 import { DMToolsProvider } from "../DMToolsContext";
@@ -39,8 +39,8 @@ vi.mock("@/components/BookContainer/Pages/hooks/NoFlip", () => ({
 
 //#region TEST DATA
 
-const FELLOWSHIP_CODE = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-const NEW_CODE = "cccccccccccccccccccccccccccccccc";
+const FELLOWSHIP_CODE = "a".repeat(INVITE_CODE_LENGTH);
+const NEW_CODE = "c".repeat(INVITE_CODE_LENGTH);
 
 /**
  * Builds a character summary for a party member.
@@ -85,7 +85,7 @@ function makeParties(): DMParty[] {
         {
             id: 8,
             name: "Night Watch",
-            invite_token: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            invite_token: "b".repeat(INVITE_CODE_LENGTH),
             created_at: "2026-12-06T12:00:00Z",
             members: [],
         },
@@ -126,7 +126,7 @@ function setUpBackend(parties: DMParty[] = makeParties()) {
     function answerCreate(request: { body: unknown }) {
         const { name } = request.body as { name: string };
 
-        current = [{ id: 9, name, invite_token: "dddddddddddddddddddddddddddddddd", created_at: "2026-12-08T12:00:00Z", members: [] }, ...current];
+        current = [{ id: 9, name, invite_token: "d".repeat(INVITE_CODE_LENGTH), created_at: "2026-12-08T12:00:00Z", members: [] }, ...current];
         return { status: 201, body: { id: 9 } };
     }
 

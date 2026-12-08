@@ -1,5 +1,5 @@
 // JoinPartyForm.tsx
-import { INVITE_CODE_PATTERN } from "@shared/party/partyTypes";
+import { INVITE_CODE_LENGTH, INVITE_CODE_PATTERN } from "@shared/party/partyTypes";
 import { useLoadCharacters } from "../LoadCharactersContext";
 import { InlineSubmitForm } from "@/components/forms/InlineSubmitForm";
 
@@ -24,7 +24,7 @@ export function JoinPartyForm() {
             label="Join a party"
             hint="Ask your DM for the invite code, then paste it here."
             placeholder="Invite code..."
-            maxLength={32}
+            maxLength={INVITE_CODE_LENGTH}
             submitLabel="Join"
             busyLabel="Joining…"
             isValid={isInviteCode}
