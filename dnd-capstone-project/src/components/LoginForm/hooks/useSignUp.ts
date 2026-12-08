@@ -50,6 +50,7 @@ export function useSignUp() {
     });
 
     const passwordRef = useRef("");
+    const confirmPasswordRef = useRef("");
 
     
 
@@ -102,6 +103,32 @@ export function useSignUp() {
 
 
     /**
+     * Compares the password & confirm password, and sets both fields' states.
+     *
+     * @remarks A match only marks the password valid when it also meets {@link PASSWORD_REGEX}.
+     *          A mismatch marks both fields as errors.
+     *
+     * @param password The current password.
+     * @param confirmPassword The current confirm password.
+     */
+    function checkPasswordsMatch(password: string, confirmPassword: string) {
+        if (password === confirmPassword) {
+            const passwordState: InputClassKey = PASSWORD_REGEX.test(password) ? "success" : "error";
+
+            setSignupErrorMsg(prev => ({ ...prev, confirm_password: "" }));
+            setInputClasses(prev => ({ ...prev, confirm_password: "success", password: passwordState }));
+        }
+        else {
+            setSignupErrorMsg(prev => ({ ...prev, confirm_password: "Please match your Password to Confirm Password" }));
+            setInputClasses(prev => ({ ...prev, confirm_password: "error", password: "error" }));
+        }
+    }
+
+
+
+
+
+    /**
      * Validates the user's attempted input for the `password` field is correct according to the regex rules, 
      * renders an error message to the user if not. 
      * 
@@ -114,11 +141,13 @@ export function useSignUp() {
 
         setSignUpData({...signUpData, password: incomingPassword});
 
-        const errorMsg = "Please enter a password that contains at least 8 characters, 1 or more uppercase letters, symbol, and number.";
-        
-        // console.log("incomingPassword: ", incomingPassword);
+        const errorMsg = "Please enter a password that contains at least 10 characters, 1 or more uppercase letters, symbol, and number.";
 
         inputValidationHelper(incomingPassword, "password", PASSWORD_REGEX, errorMsg);
+
+        // Editing the password after confirming it must re-check the match
+        if (confirmPasswordRef.current !== "")
+            checkPasswordsMatch(incomingPassword, confirmPasswordRef.current);
     }
 
 
@@ -126,29 +155,17 @@ export function useSignUp() {
 
 
     /**
-     * Validates the user's attempted input for the `confirm password` field is correct according to the regex rules, 
-     * renders an error message to the user if not. 
-     * 
-     * @remarks Attached to a onChange event that calls this function as they type their input into the input field.
-     * 
-     * @param incomingConfirmPassword the user's inputted `confirmedCassword`
+     * Validates the user's `confirm password` matches their password, rendering an error message if not.
+     *
+     * @remarks Attached to an onChange event that calls this function as they type into the input field.
+     *
+     * @param incomingConfirmPassword the user's inputted `confirmPassword`
      */
     function validateConfirmPassword(incomingConfirmPassword: string) {
-        const currentPassword = passwordRef.current;
+        confirmPasswordRef.current = incomingConfirmPassword;
 
-        // console.log("incomingConfirmPassword: ", incomingConfirmPassword);
-        // console.log("currentPassword: ", currentPassword);
-        
-        if (incomingConfirmPassword === currentPassword) {
-            // console.log("success!");
-            setSignupErrorMsg(prev => ({ ...prev, confirm_password: "" }));
-            setInputClasses(prev => ({ ...prev, confirm_password: "success", password: "success" }));
-        } else {
-            // console.log("fails!");
-            setSignupErrorMsg(prev => ({ ...prev, confirm_password: "Please match your Password to Confirm Password" }));
-            setInputClasses(prev => ({ ...prev, confirm_password: "error", password: "error" }));
-        }
-    };
+        checkPasswordsMatch(passwordRef.current, incomingConfirmPassword);
+    }
 
 
     
