@@ -104,7 +104,7 @@ async function loadCharacterFullData(req: Request, res: Response) {
     }
 
     if (!data) {
-        sendErrorResponse(res, 500, "ERROR: Could Not Load This Character's Party. Please try again.", error);
+        res.status(404).json({ message: "ERROR: Character Not Found." });
         return;
     }
 
