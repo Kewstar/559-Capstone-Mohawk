@@ -210,10 +210,13 @@
 
     .HeaderName {
         grid-area: name;
+        min-width: 0;
         margin: 0;
         font-size: 1.3rem;
         line-height: 1.2;
-        overflow-wrap: anywhere;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
     /* min-width: 0 lets the class row scroll instead of stretching the bubble. */

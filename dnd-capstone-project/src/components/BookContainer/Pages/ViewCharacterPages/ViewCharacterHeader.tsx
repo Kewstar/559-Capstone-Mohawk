@@ -84,6 +84,7 @@ function renderClassCell(characterClass: CharacterClass) {
  */
 function Identity() {
     const { character, isEditing } = useViewCharacterData();
+    const displayName = getDisplayName(character.name);
 
     const originLine = [
         describeSize(character.race?.name ?? null),
@@ -98,7 +99,7 @@ function Identity() {
             <HeaderPortrait />
 
             <div className="HeaderIdentityText">
-                <h2 className="HeaderName">{getDisplayName(character.name)}</h2>
+                <h2 className="HeaderName" title={displayName}>{getDisplayName(character.name)}</h2>
 
                 {character.classes.length > 0 &&
                     <NavScrollGroup className="ClassCells">
@@ -358,8 +359,8 @@ function AbilityBubble({ abilityKey }: AbilityBubbleProps) {
             <div className="AbilityTable">
                 <span className="TableCell">
                     {ability.isProficient
-                        ? <span className="SaveCheck" aria-label="Proficient">✓</span>
-                        : <span className="SaveDot" aria-label="Not proficient" />
+                        ? <span className="SaveCheck" role="img" aria-label="Proficient">✓</span>
+                        : <span className="SaveDot" role="img" aria-label="Not proficient" />
                     }
                 </span>
                 <span className="TableCell">{formatSigned(save)}</span>

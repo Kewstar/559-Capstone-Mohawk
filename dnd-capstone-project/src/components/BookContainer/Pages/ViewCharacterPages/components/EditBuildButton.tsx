@@ -9,6 +9,7 @@ import { PencilIcon } from '@/components/icons/Icons';
 export function EditBuildButton() {
     const { character, canEdit } = useViewCharacterData();
     const { openingCharacterId, openCharacter } = useOpenCharacter();
+    const label = openingCharacterId !== null ? "Opening…" : "Edit build";
 
     if (!canEdit)
         return null;
@@ -17,9 +18,9 @@ export function EditBuildButton() {
     function handleClick() {
         openCharacter(character.id, "edit");
     }
-
     return (
         <button
+            title={label}
             type="button"
             className="EditBuildButton StickerTilt"
             onClick={handleClick}
@@ -27,7 +28,7 @@ export function EditBuildButton() {
             aria-busy={openingCharacterId !== null}
         >
             <PencilIcon size={14} />
-            <span>{openingCharacterId !== null ? "Opening…" : "Edit build"}</span>
+            <span className="VisuallyHidden">{label}</span>
         </button>
     );
 }
