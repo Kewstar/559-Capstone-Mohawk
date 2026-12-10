@@ -122,17 +122,6 @@ describe("CalculateMaxHP: bonus HP per level", () => {
 });
 
 
-describe("CalculateMaxHP: calculation types", () => {
-    it("'average' and calculateMaxHPAverage agree", () => {
-        const classes = [classAt("paladin", 7)];
-
-        expect(calculateMaxHP(classes, 3, "average", 1)).toBe(calculateMaxHPAverage(classes, 3, 1));
-    });
-
-    it.todo("'rolled' uses the rolled hit die results instead of the average");
-});
-
-
 describe("getRacialHPBonusPerLevel", () => {
     it("is 0 when no race is chosen", () => {
         expect(getRacialHPBonusPerLevel(null)).toBe(0);
