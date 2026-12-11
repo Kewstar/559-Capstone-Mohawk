@@ -49,9 +49,10 @@
     .ClassSelectBubble.Sticker {
         padding: 5px 10px;
         width: 280px;
+        max-width: 100%;
 
         display: grid;
-        grid-template-columns: 1fr auto 1fr;
+        grid-template-columns: 1.5rem minmax(0, 1fr) 1.5rem;
         grid-template-areas:
             ".        class    remove"
             "level    level    level"
@@ -63,7 +64,10 @@
     .ClassOptionSelect {
         grid-area: class;
         align-self: start;
-        justify-self: center;
+        justify-self: stretch;
+        width: 100%;
+        min-width: 0;
+        text-overflow: ellipsis;
         font-size: 1.2rem;
         font-weight: bold;
         background-color: transparent;
